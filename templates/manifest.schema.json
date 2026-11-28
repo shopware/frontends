@@ -41,6 +41,7 @@
         "scaffoldCommand",
         "deployable",
         "devcontainer",
+        "e2eSuite",
         "env",
         "node",
         "devPort",
@@ -101,6 +102,10 @@
         "devcontainer": {
           "type": "boolean",
           "description": "Whether .devcontainer/<id>/devcontainer.json exists, so it can be opened in GitHub Codespaces."
+        },
+        "e2eSuite": {
+          "type": "boolean",
+          "description": "Whether the apps/e2e-tests suite targets this template. pnpm check:e2e-test-ids fails when the template, with the workspace packages it depends on, does not render a test id the page objects use."
         },
         "env": {
           "type": "object",
