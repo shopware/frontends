@@ -29,7 +29,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `checkout`      | placing orders                                  |
 | `account`       | registration, login, password recovery, profile |
 | `wishlist`      | adding to and clearing the wishlist             |
-| `platform`      | sitemap, personalized pages                     |
+| `platform`      | sitemap, personal data isolation                |
 | `accessibility` | axe checks per page                             |
 
 A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
@@ -77,7 +77,7 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, `platform/personalized-pages.spec.ts`, which #2918 replaces, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Two specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
 
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
@@ -120,6 +120,8 @@ Every template runs against the public demo backend with no configuration. To te
 | `react-starter-template` | `SHOPWARE_ENDPOINT`             | `SHOPWARE_ACCESS_TOKEN`             | `SHOPWARE_DEV_STOREFRONT_URL`                  |
 
 Both read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
+
+The sitemap specs depend on setup outside the suite. The backend must have generated a sitemap for the sales channel (`bin/console sitemap:generate`), which a fresh local backend has not. `react-starter-template` serves no sitemap until `STOREFRONT_URL` is set; `vue-starter-template` builds its links from the request host unless `NUXT_PUBLIC_SITE_URL` is set. Either variable must name the origin of `BASE_E2E_URL`, since the specs expect every listed file on the host they test.
 
 ## Run the accessibility check
 
