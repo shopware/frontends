@@ -144,10 +144,10 @@ written there:
   coverage` exists only in `packages/composables`.
 - `pnpm run test:e2e` is `playwright test --grep @frontends` against
   `BASE_E2E_URL`. Specs sit in `tests/<shop area>/`; run one area with
-  `pnpm --filter e2e-tests test:e2e tests/checkout`. They read catalogue data
-  from the backend and select on the starter's test ids, so they fail on
-  `vue-demo-store`. CI: `.github/workflows/e2e-starter-template.yml`, nightly
-  and on manual dispatch, not on pull requests; failures only notify Slack.
+  `pnpm --filter e2e-tests test:e2e tests/checkout`. They select on the
+  starter's test ids, so they fail on `vue-demo-store`. `@writes-*` marks
+  register, sign-in and order tests; `--grep-invert "@writes-"` is the demo-safe
+  run. CI: `e2e-starter-template.yml`, nightly or dispatched; ungated, Slack only.
 - The `@accessibility` specs share those page objects and run the same way:
 
 ```bash
