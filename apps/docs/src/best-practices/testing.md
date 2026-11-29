@@ -15,8 +15,8 @@ nav:
 
 # Testing
 
-We splitted the section into different parts to cover the most important aspects of testing.
+This section covers the most important aspects of testing a Shopware Frontends storefront.
 
-- [E2E Testing with Playwright](./testing/e2e-testing.md)
-- [A/B Testing](./testing/ab-testing.md)
-- [Accessibility Testing](./testing/accessibility-testing.md)
+- [E2E Testing with Playwright](./testing/e2e-testing.md) - run one Playwright suite against any storefront by its URL, organise specs by shop area, turn optional features off with flags, and keep test ids as a contract between specs and templates.
+- [A/B Testing](./testing/ab-testing.md) - compare two variants of a component without bloating the bundle, and keep the variants small and easy to remove.
+- [Accessibility Testing](./testing/accessibility-testing.md) - scan pages with axe-core inside Playwright tests, and run the suite's accessibility checks against any storefront URL.
