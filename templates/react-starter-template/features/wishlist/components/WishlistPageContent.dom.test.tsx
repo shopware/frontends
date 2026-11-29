@@ -293,6 +293,46 @@ describe("WishlistPageContent", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it("keeps the clear button focused and busy until the wishlist is read again", async () => {
+    const clearing = deferred<{ ok: boolean; inWishlist: boolean }>();
+    const clear = vi.fn(() => clearing.promise);
+    fakeWishlist.set(wishlistView({ clear }));
+    const reread = deferred<void>();
+    const answer = wishlistAnswer();
+    let readCount = 0;
+    const { container } = await setup(signedIn, async (operation, params) => {
+      readCount += 1;
+      if (readCount === 2) await reread.promise;
+      return answer(operation, params);
+    });
+    await vi.waitFor(() =>
+      expect(queryAll(container, PRODUCT_BOX)).toHaveLength(2),
+    );
+    const button = query<HTMLButtonElement>(
+      container,
+      '[data-testid="clear-wishlist-button"]',
+    );
+    button.focus();
+
+    await interact(() => button.click());
+    await interact(() => button.click());
+
+    expect(clear).toHaveBeenCalledOnce();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(document.activeElement).toBe(button);
+
+    clearing.resolve({ ok: false, inWishlist: true });
+    await vi.waitFor(() => expect(readCount).toBe(2));
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+
+    reread.resolve();
+    await vi.waitFor(() =>
+      expect(button.hasAttribute("aria-disabled")).toBe(false),
+    );
+  });
+
   it("reports a failed clear and reads the wishlist again", async () => {
     const clear = vi.fn(async () => {
       backend.products = backend.products.slice(1);

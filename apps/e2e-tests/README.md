@@ -26,6 +26,8 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `errorPage.spec.ts`, `personalizedPages.spec.ts`, which #2918 replaces, and `sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
 To reproduce the CI run locally:

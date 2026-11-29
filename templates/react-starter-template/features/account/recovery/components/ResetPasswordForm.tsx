@@ -61,12 +61,15 @@ export function ResetPasswordForm({
   const inFlight = useRef(false);
   const mounted = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const focusedOnMount = useRef(false);
 
   const busy = pending || navigating || done;
   const errors = validateResetPassword(values, t, minLength);
 
   useEffect(() => {
-    if (focusOnMount) formRef.current?.querySelector("input")?.focus();
+    if (!focusOnMount || focusedOnMount.current) return;
+    focusedOnMount.current = true;
+    formRef.current?.querySelector("input")?.focus();
   }, [focusOnMount]);
 
   useEffect(() => {

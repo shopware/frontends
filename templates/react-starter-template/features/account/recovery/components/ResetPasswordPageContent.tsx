@@ -32,6 +32,7 @@ export function ResetPasswordPageContent({
   );
 
   const retryCheck = useCallback(async () => {
+    focusMessage.current = true;
     setRetried(true);
     retry();
   }, [retry]);

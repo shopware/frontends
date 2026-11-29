@@ -150,9 +150,11 @@ function WishlistProducts() {
   const { clear } = useWishlist();
   const { notify } = useCmsActions();
   const [clearing, setClearing] = useState(false);
+  const clearingRef = useRef(false);
 
   async function clearWishlist() {
-    if (clearing) return;
+    if (clearingRef.current) return;
+    clearingRef.current = true;
     setClearing(true);
     try {
       const result = await clear();
@@ -164,8 +166,9 @@ function WishlistProducts() {
         if (result.loggedOut) void refreshSession();
       }
       focusHeadingAfterRead.current = true;
-      void list.retry();
+      await list.retry();
     } finally {
+      clearingRef.current = false;
       setClearing(false);
     }
   }
@@ -214,9 +217,10 @@ function WishlistProducts() {
       <WishlistHeader headingRef={headingRef} />
       <BaseButton
         variant="outline"
-        className="mb-6"
+        className="mb-6 aria-disabled:cursor-progress aria-disabled:opacity-60"
         data-testid="clear-wishlist-button"
-        loading={clearing}
+        aria-disabled={clearing || undefined}
+        aria-busy={clearing || undefined}
         onClick={() => {
           void clearWishlist();
         }}

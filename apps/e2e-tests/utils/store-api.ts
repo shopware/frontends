@@ -46,18 +46,22 @@ function requireStoreApi(storeApi: { value?: StoreApi }) {
   return storeApi.value;
 }
 
+async function storeApiHeaders(page: Page, accessKey: string) {
+  const contextToken = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "sw-context-token",
+  )?.value;
+  return {
+    "sw-access-key": accessKey,
+    ...(contextToken ? { "sw-context-token": contextToken } : {}),
+  };
+}
+
 async function sessionContext(page: Page, storeApi: { value?: StoreApi }) {
   const { endpoint, accessKey } = requireStoreApi(storeApi);
   let context: SessionContext | undefined;
   await expect(async () => {
-    const contextToken = (await page.context().cookies()).find(
-      (cookie) => cookie.name === "sw-context-token",
-    )?.value;
     const response = await page.request.get(`${endpoint}/context`, {
-      headers: {
-        "sw-access-key": accessKey,
-        ...(contextToken ? { "sw-context-token": contextToken } : {}),
-      },
+      headers: await storeApiHeaders(page, accessKey),
       timeout: STORE_API_TIMEOUT,
     });
     expect(
@@ -164,7 +168,7 @@ async function findProduct(
   let product: Product | undefined;
   await expect(async () => {
     const response = await page.request.post(`${endpoint}/product`, {
-      headers: { "sw-access-key": accessKey },
+      headers: await storeApiHeaders(page, accessKey),
       timeout: STORE_API_TIMEOUT,
       data: {
         limit: 1,
@@ -180,7 +184,7 @@ async function findProduct(
     ).toBe(true);
     product = ((await response.json()) as { elements?: Product[] })
       .elements?.[0];
-  }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 30_000 });
+  }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 60_000 });
 
   if (!product) {
     throw new Error(
