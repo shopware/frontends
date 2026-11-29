@@ -30,7 +30,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `account`       | registration, login, password recovery, profile |
 | `wishlist`      | adding to and clearing the wishlist             |
 | `platform`      | sitemap, personalized pages                     |
-| `accessibility` | axe checks per page                             |
+| `accessibility` | axe checks, run with `--grep @accessibility`    |
 
 A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
 
