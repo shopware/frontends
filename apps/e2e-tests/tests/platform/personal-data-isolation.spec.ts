@@ -51,7 +51,10 @@ test.describe(
 
       const prefixes = [""];
       for (const prefix of LOCALE_PREFIXES) {
-        if ((await request.get(prefix)).ok()) prefixes.push(prefix);
+        const status = (await request.get(prefix)).status();
+        if (status === 404) continue;
+        expect(status, `${prefix} answered ${status}`).toBeLessThan(400);
+        prefixes.push(prefix);
       }
       const paths = [
         categoryPath,
@@ -61,7 +64,13 @@ test.describe(
         ),
       ];
 
-      for (const path of paths) await homePage.visit(path);
+      for (const path of paths) {
+        const response = await homePage.visit(path);
+        expect(response.ok(), `${path} answered ${response.status()}`).toBe(
+          true,
+        );
+      }
+      await expect(homePage.signedIn).toBeVisible();
 
       const visitorHome = new HomePage(visitor);
       const visitorCart = new CartPage(visitor);
@@ -72,7 +81,11 @@ test.describe(
       ];
 
       for (const path of paths) {
-        const html = await (await visitorHome.visit(path)).text();
+        const response = await visitorHome.visit(path);
+        expect(response.ok(), `${path} answered ${response.status()}`).toBe(
+          true,
+        );
+        const html = await response.text();
         for (const value of personalData) {
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
           await expect(visitorHome.content, path).not.toContainText(value);
