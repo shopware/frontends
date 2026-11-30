@@ -9,7 +9,11 @@ import openapiTS, {
 } from "openapi-typescript";
 // read .env file and load it into process.env
 import "dotenv/config";
-import type { OpenAPI3, SchemaObject } from "openapi-typescript";
+import type {
+  OpenAPI3,
+  SchemaObject,
+  TransformNodeOptions,
+} from "openapi-typescript";
 import c from "picocolors";
 import ts from "typescript";
 
@@ -170,77 +174,7 @@ export async function generate(args: {
             type GenericRecord = never | null | string | string[] | number | { [key: string]: GenericRecord };
             ${customFieldsTypes}
             `,
-        transform(schemaObject, metadata) {
-          if (!schemaObject) {
-            throw new Error(`Schema object is empty at ${metadata.path}`);
-          }
-          /**
-           * Add proper `translated` types for object fields without entity fields like id, createdAt, updatedAt etc.
-           */
-          if (
-            "type" in schemaObject &&
-            "properties" in schemaObject &&
-            schemaObject.type === "object" &&
-            !!schemaObject?.properties?.translated
-          ) {
-            const notAllowedKeys = [
-              "id",
-              "createdAt",
-              "updatedAt",
-              "translated",
-              "apiAlias",
-            ];
-            const stringFields = Object.keys(schemaObject.properties).filter(
-              (key) => {
-                if (notAllowedKeys.includes(key)) return false;
-                const property = schemaObject.properties?.[key];
-                return (
-                  !!property && "type" in property && property.type === "string"
-                );
-              },
-            );
-            const stringProperties = stringFields
-              .filter((fieldKey) => !notAllowedKeys.includes(fieldKey))
-              .reduce(
-                (acc, key) => {
-                  acc[key] = {
-                    type: "string",
-                  };
-                  return acc;
-                },
-                {} as Record<string, { type: "string" }>,
-              );
-            if (Object.keys(stringProperties).length === 0) {
-              const { translated: _, ...propertiesWithoutTranslated } =
-                schemaObject.properties;
-              schemaObject.properties = propertiesWithoutTranslated;
-            } else {
-              schemaObject.required ??= [];
-              schemaObject.required.push("translated");
-              schemaObject.properties.translated = extendedDefu(
-                {
-                  additionalProperties: false,
-                },
-                schemaObject.properties.translated,
-                {
-                  type: "object",
-                  properties: stringProperties,
-                  required: stringFields,
-                },
-              ) as SchemaObject;
-            }
-            return transformSchemaObjectWithComposition(schemaObject, {
-              ...metadata,
-              ctx: {
-                ...metadata.ctx,
-                transform: runTransformations,
-              },
-            });
-          }
-
-          // run standard transform
-          return runTransformations(schemaObject, metadata);
-        },
+        transform: transformSchema,
       });
 
       schema = astToString(astSchema);
@@ -351,6 +285,73 @@ export async function generate(args: {
   }
 }
 
+export function transformSchema(
+  schemaObject: SchemaObject,
+  metadata: TransformNodeOptions,
+) {
+  if (!schemaObject) {
+    throw new Error(`Schema object is empty at ${metadata.path}`);
+  }
+  /**
+   * Add proper `translated` types for object fields without entity fields like id, createdAt, updatedAt etc.
+   */
+  if (
+    "type" in schemaObject &&
+    "properties" in schemaObject &&
+    schemaObject.type === "object" &&
+    !!schemaObject?.properties?.translated
+  ) {
+    const notAllowedKeys = [
+      "id",
+      "createdAt",
+      "updatedAt",
+      "translated",
+      "apiAlias",
+    ];
+    const stringProperties: Record<string, SchemaObject> = {};
+    for (const [key, property] of Object.entries(schemaObject.properties)) {
+      if (
+        !notAllowedKeys.includes(key) &&
+        "type" in property &&
+        isStringSchema(property)
+      ) {
+        // a nullable string keeps its `null` in `translated`
+        stringProperties[key] = { type: property.type } as SchemaObject;
+      }
+    }
+    const stringFields = Object.keys(stringProperties);
+    if (stringFields.length === 0) {
+      const { translated: _, ...propertiesWithoutTranslated } =
+        schemaObject.properties;
+      schemaObject.properties = propertiesWithoutTranslated;
+    } else {
+      schemaObject.required ??= [];
+      schemaObject.required.push("translated");
+      schemaObject.properties.translated = extendedDefu(
+        {
+          additionalProperties: false,
+        },
+        schemaObject.properties.translated,
+        {
+          type: "object",
+          properties: stringProperties,
+          required: stringFields,
+        },
+      ) as SchemaObject;
+    }
+    return transformSchemaObjectWithComposition(schemaObject, {
+      ...metadata,
+      ctx: {
+        ...metadata.ctx,
+        transform: runTransformations,
+      },
+    });
+  }
+
+  // run standard transform
+  return runTransformations(schemaObject, metadata);
+}
+
 export function runTransformations(
   schemaObject: SchemaObject,
   metadata?: { path?: string | string[] },
@@ -358,6 +359,11 @@ export function runTransformations(
   const constLiteralType = createConstLiteralType(schemaObject);
   if (constLiteralType) {
     return constLiteralType;
+  }
+
+  const openStringEnumType = createOpenStringEnumType(schemaObject);
+  if (openStringEnumType) {
+    return openStringEnumType;
   }
 
   /**
@@ -445,6 +451,123 @@ function createConstLiteralType(schemaObject: SchemaObject) {
   }
 
   return undefined;
+}
+
+/**
+ * Open string enum: known values plus any other string, written in the schema as
+ * `anyOf` of string `enum`/`const` branches and one plain string branch. `oneOf` is
+ * handled the same way, although validators reject known values there because they
+ * match two branches.
+ *
+ * openapi-typescript emits `"invoice" | "storno" | string`, which TypeScript collapses
+ * to `string`, losing autocompletion. `string & {}` keeps the literals visible to the
+ * editor while still accepting any string.
+ *
+ * The result replaces the whole field type, so schemas with keywords it would drop
+ * (a sibling `enum` or `allOf`, or both `anyOf` and `oneOf`) are left to openapi-typescript.
+ */
+function createOpenStringEnumType(schemaObject: SchemaObject) {
+  if (
+    "enum" in schemaObject ||
+    "allOf" in schemaObject ||
+    ("anyOf" in schemaObject && "oneOf" in schemaObject)
+  ) {
+    return undefined;
+  }
+  const composition =
+    ("anyOf" in schemaObject && schemaObject.anyOf) ||
+    ("oneOf" in schemaObject && schemaObject.oneOf);
+  if (!Array.isArray(composition)) {
+    return undefined;
+  }
+
+  const knownValues: string[] = [];
+  let isOpen = false;
+  let isNullable = isNullableSchema(schemaObject);
+
+  for (const branch of composition) {
+    // boolean schemas (`true`/`false`) are valid branches in OpenAPI 3.1
+    if (!branch || typeof branch !== "object" || "$ref" in branch) {
+      return undefined;
+    }
+    isNullable ||= isNullableSchema(branch);
+    if (Array.isArray(branch.enum)) {
+      for (const value of branch.enum) {
+        if (value === null) {
+          isNullable = true;
+        } else if (typeof value === "string") {
+          knownValues.push(value);
+        } else {
+          return undefined;
+        }
+      }
+    } else if ("const" in branch) {
+      if (branch.const === null) {
+        isNullable = true;
+      } else if (typeof branch.const === "string") {
+        knownValues.push(branch.const);
+      } else {
+        return undefined;
+      }
+    } else if (isOpenStringBranch(branch)) {
+      // the null part, if any, is already handled by isNullableSchema
+      isOpen = true;
+    } else if (branch.type === "null") {
+      isNullable = true;
+    } else {
+      return undefined;
+    }
+  }
+
+  if (!isOpen || !knownValues.length) {
+    return undefined;
+  }
+
+  return ts.factory.createUnionTypeNode([
+    ...[...new Set(knownValues)].map((value) =>
+      ts.factory.createLiteralTypeNode(ts.factory.createStringLiteral(value)),
+    ),
+    ts.factory.createIntersectionTypeNode([
+      ts.factory.createKeywordTypeNode(ts.SyntaxKind.StringKeyword),
+      ts.factory.createTypeLiteralNode([]),
+    ]),
+    ...(isNullable
+      ? [ts.factory.createLiteralTypeNode(ts.factory.createNull())]
+      : []),
+  ]);
+}
+
+/**
+ * `nullable: true` is the OpenAPI 3.0 form of `"type": [..., "null"]`.
+ */
+function isNullableSchema(schemaObject: SchemaObject) {
+  return (
+    hasSchemaType(schemaObject, "null") ||
+    (schemaObject as { nullable?: boolean }).nullable === true
+  );
+}
+
+/**
+ * The open branch of an open string enum: `string`, or a type array of only `string`
+ * and `null`. `["string", "number"]` does not qualify, so its other members are not
+ * dropped from the result, and neither does `format: "binary"`, which becomes `Blob`.
+ */
+function isOpenStringBranch(schemaObject: SchemaObject) {
+  return schemaObject.format !== "binary" && isStringSchema(schemaObject);
+}
+
+/**
+ * `string`, or a type array of only `string` and `null`.
+ */
+function isStringSchema(schemaObject: SchemaObject) {
+  if (!Array.isArray(schemaObject.type)) {
+    return schemaObject.type === "string";
+  }
+  const types = schemaObject.type as readonly string[];
+  return (
+    types.includes("string") &&
+    types.every((type) => type === "string" || type === "null")
+  );
 }
 
 function hasSchemaType(schemaObject: SchemaObject, type: string) {

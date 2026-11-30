@@ -20,6 +20,37 @@ const locales = [
   { code: "de-DE", language: "de-DE", file: "de-DE.ts" },
 ];
 
+// Personalized pages are rendered in the browser and never cached. "ssr: false"
+// alone is not enough: under the "/**" ISR rule the empty app shell would still
+// be stored.
+const personalizedRule = {
+  ssr: false,
+  isr: false,
+  headers: {
+    "Cache-Control": "private, no-store",
+    "Surrogate-Control": "no-store",
+  },
+};
+const personalizedPaths = [
+  "/checkout",
+  "/checkout/**",
+  "/account",
+  "/account/**",
+  "/wishlist",
+];
+
+// Route rules match raw paths and know nothing about i18n, so each path is
+// repeated under every locale prefix. The default locale has none.
+const personalizedRules = Object.fromEntries(
+  locales
+    .map((locale) => (locale.code === defaultLocale ? "" : `/${locale.code}`))
+    .flatMap((prefix) =>
+      personalizedPaths.map(
+        (path) => [`${prefix}${path}`, personalizedRule] as const,
+      ),
+    ),
+);
+
 // Proxied to Shopware or carrying a session token (the confirm page's POST
 // sets the buyer's session cookie), so no layer may cache them: "isr" opts
 // out of the "/**" ISR on Vercel, "cache" of Nitro's cache on any preset, and
@@ -34,13 +65,14 @@ const uncached = {
 };
 
 // The confirm page carries a session token in its URL and reads the session
-// in the browser: client-rendered and never cached, under every locale prefix
-// too, since route rules do not know about i18n.
+// in the browser. The personalized rule for "/checkout/**" already renders it
+// in the browser and keeps it out of ISR and CDNs, under every locale prefix;
+// this adds the Nitro cache opt-out on the same paths.
 const continuePage = { ...uncached, ssr: false };
 const continuePageRules = Object.fromEntries(
   locales
-    .filter((locale) => locale.code !== defaultLocale)
-    .map((locale) => [`/${locale.code}/checkout/continue/**`, continuePage]),
+    .map((locale) => (locale.code === defaultLocale ? "" : `/${locale.code}`))
+    .map((prefix) => [`${prefix}/checkout/continue/**`, continuePage]),
 );
 
 export default defineNuxtConfig({
@@ -199,39 +231,8 @@ export default defineNuxtConfig({
     "/.well-known/ucp": uncached,
     "/.well-known/agent-card.json": uncached,
     "/ucp/**": uncached,
-    "/checkout/continue/**": continuePage,
+    ...personalizedRules,
     ...continuePageRules,
-    "/checkout": {
-      ssr: false,
-      headers: {
-        "Cache-Control": "no-cache, no-store, must-revalidate",
-        "Surrogate-Control": "no-store",
-      },
-    },
-    "/checkout/**": {
-      ssr: false,
-      headers: {
-        "Surrogate-Control": "no-store",
-      },
-    },
-    "/account": {
-      ssr: false,
-      headers: {
-        "Surrogate-Control": "no-store",
-      },
-    },
-    "/account/**": {
-      ssr: false,
-      headers: {
-        "Surrogate-Control": "no-store",
-      },
-    },
-    "/wishlist": {
-      ssr: false,
-      headers: {
-        "Surrogate-Control": "no-store",
-      },
-    },
   },
   imports: {
     dirs: [
@@ -243,6 +244,8 @@ export default defineNuxtConfig({
   },
   telemetry: false,
   experimental: {
+    // Deliberate for this ISR deployment. `nuxt generate` warns (NUXT_B7015)
+    // because a static build wants it on. See https://developer.shopware.com/frontends/best-practices/prerendering.html
     payloadExtraction: false,
   },
 });
