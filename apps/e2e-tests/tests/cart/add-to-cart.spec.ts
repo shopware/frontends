@@ -14,7 +14,6 @@ test.describe.parallel(
       await homePage.openCartPage();
       await productPage.addToCart();
       await cartPage.openMiniCart();
-      await cartPage.lineItemImages.waitFor();
       await expect(cartPage.lineItemImages).toBeVisible();
     });
 
