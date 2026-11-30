@@ -37,7 +37,10 @@ export class WishlistPage {
   async addFirstProductToCart() {
     await this.addToCartButton.first().click();
     await expect(
-      this.page.getByTestId("notification-element-success").last(),
+      this.page
+        .getByTestId("notification-element-success")
+        .filter({ has: this.page.getByTestId("notification-element-action") })
+        .last(),
     ).toBeVisible({ timeout: 30000 });
   }
 
