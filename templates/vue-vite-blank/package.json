@@ -19,7 +19,7 @@
     "@types/node": "22.13.14",
     "@vitejs/plugin-vue": "6.0.11",
     "typescript": "5.9.3",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "vue-tsc": "3.3.14"
   },
   "engines": {
