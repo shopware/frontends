@@ -23,6 +23,7 @@ export { getCmsLayoutConfiguration } from "./getCmsLayoutConfiguration";
 export type { LayoutConfiguration } from "./getCmsLayoutConfiguration";
 export * from "./getBackgroundImageUrl";
 export * from "./buildUrlPrefix";
+export * from "./resolveCmsNavigationUrl";
 export * from "./layoutClasses";
 export * from "./isMaintenanceMode";
 export * from "./getCmsTranslate";
