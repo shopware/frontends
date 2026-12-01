@@ -1,7 +1,6 @@
 import { createResolver } from "@nuxt/kit";
-import type { NuxtConfig } from "@nuxt/schema";
 import { defineNuxtConfig } from "nuxt/config";
-import type { LoggingFunction, RollupLog } from "rollup";
+import type { NuxtConfig } from "nuxt/config";
 
 import componentDirs from "./component-dirs.json";
 
@@ -112,7 +111,7 @@ export default defineNuxtConfig({
     rollupConfig: {
       // @vueuse/shared still embeds @__NO_SIDE_EFFECTS__ inside JSDoc (injectLocal).
       // Nitro/Rollup treats that as a misplaced annotation. Track upstream vueuse.
-      onwarn(warning: RollupLog, warn: LoggingFunction) {
+      onwarn(warning, warn) {
         if (
           warning.message?.includes("annotation that Rollup cannot interpret")
         ) {
