@@ -8,6 +8,8 @@ packages:
 minimumReleaseAge: 4320 ## 3 days
 minimumReleaseAgeExclude:
   - "@shopware/*"
+  # security fix for GHSA-ghv9-86vm-4v8m, published less than 3 days ago
+  - "cross-spawn@7.1.0"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"
@@ -50,8 +52,9 @@ overrides:
   "seroval@<1.6.11": 1.6.12
   "node-forge": 1.4.3
   "follow-redirects": 1.16.2
-  "minimatch": 11.0.1
-  "glob": 14.0.2
+  "minimatch": 11.0.9
+  "glob": 14.0.6
+  "cross-spawn@>=7.0.0 <7.1.0": 7.1.0
 
 peerDependencyRules:
   ignoreMissing:
