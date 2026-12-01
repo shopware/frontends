@@ -1,5 +1,7 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
+import { addedToCartNotification } from "./notifications";
+
 export class WishlistPage {
   readonly page: Page;
   readonly addToCartButton: Locator;
@@ -36,12 +38,9 @@ export class WishlistPage {
 
   async addFirstProductToCart() {
     await this.addToCartButton.first().click();
-    await expect(
-      this.page
-        .getByTestId("notification-element-success")
-        .filter({ has: this.page.getByTestId("notification-element-action") })
-        .last(),
-    ).toBeVisible({ timeout: 30000 });
+    await expect(addedToCartNotification(this.page)).toBeVisible({
+      timeout: 30000,
+    });
   }
 
   async removeProductFromWishlist() {

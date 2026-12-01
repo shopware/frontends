@@ -77,7 +77,14 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, `platform/personalized-pages.spec.ts`, which #2918 replaces, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. These still fail there:
+
+- `account/password-recovery.spec.ts`: "Recovery request keeps the form when the API is unreachable" and "… rate limited" expect a `notification-element-danger` notification, and React shows an inline `role="alert"` in the form. "sets a new password with a valid link" expects `reset-password-success-message`, and React shows a toast and redirects to the login page.
+- `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
+- `platform/personalized-pages.spec.ts` asserts Nuxt's `data-ssr="false"`; #2918 replaces it.
+- `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
+
+#2914 to #2922 track the rest of the work to run one suite against any storefront.
 
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
@@ -108,18 +115,19 @@ Only `BASE_E2E_URL` changes between storefronts; the command is the same for eve
 BASE_E2E_URL=http://localhost:3000/ pnpm run test:e2e --project=chromium --workers=1
 ```
 
-The suite never knows which template serves the URL. It waits for rendered state, such as the URL, visible content, a notification or a counter, never for the Store API requests a template happens to send from the browser. A listing that Next.js renders on the server sends none, and still passes the same way as one Nuxt fetches on the client. The listing pages expose what they rendered on `data-testid="listing-results"` (`data-sorting`, `data-manufacturer`, `data-properties`), and the listing page objects wait on those.
+The goal is a suite that does not know which template serves the URL. Page objects wait for rendered state, such as the URL, visible content, a notification or a counter, not for the Store API requests a template happens to send from the browser. A listing that Next.js renders on the server sends none, and still passes the same way as one Nuxt fetches on the client. The listing pages expose what they rendered on `data-testid="listing-results"` (`data-sorting`, `data-manufacturer`, `data-properties`), and the listing page objects wait on those. The known exceptions are the `storeApi` fixture, which learns the endpoint and access key from the first browser `/store-api` request, and the `react-starter-template` failures listed above.
 
 ## Switch the backend
 
-Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, such as a local one at `http://localhost:8000`, start the storefront with its environment variables set instead of editing the template's config. The names differ per framework, and [templates/manifest.json](../../templates/manifest.json) lists them in each template's `env`. For the two starters:
+Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, such as a local one at `http://localhost:8000`, start the storefront with its environment variables set instead of editing the template's config. The names differ per framework, and [templates/manifest.json](../../templates/manifest.json) lists them in each template's `env`. For `vue-starter-template`:
 
-| Template                 | Store API endpoint              | Access token                        | Storefront URL registered in the sales channel |
-| ------------------------ | ------------------------------- | ----------------------------------- | ---------------------------------------------- |
-| `vue-starter-template`   | `NUXT_PUBLIC_SHOPWARE_ENDPOINT` | `NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN` | `NUXT_PUBLIC_SHOPWARE_DEV_STOREFRONT_URL`      |
-| `react-starter-template` | `SHOPWARE_ENDPOINT`             | `SHOPWARE_ACCESS_TOKEN`             | `SHOPWARE_DEV_STOREFRONT_URL`                  |
+```sh
+NUXT_PUBLIC_SHOPWARE_ENDPOINT=http://localhost:8000/store-api/ \
+NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN=<sales channel access key> \
+  pnpm --filter vue-starter-template preview
+```
 
-Both read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
+The starters read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
 
 ## Run the accessibility check
 

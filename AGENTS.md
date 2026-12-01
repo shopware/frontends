@@ -142,12 +142,12 @@ written there:
 
 - Unit tests (Vitest) live next to their sources as `*.test.ts`. `pnpm run
   coverage` exists only in `packages/composables`.
-- `pnpm run test:e2e` (`playwright test --grep @frontends`) takes only a URL,
-  `BASE_E2E_URL`, and checks results, never which template serves it. Specs in
-  `tests/<shop area>/` that register, sign in or order are tagged `@writes-*`;
-  `--grep-invert "@writes-"` is safe against a backend you must not write to,
-  such as the demo. CI: `.github/workflows/e2e-starter-template.yml`, nightly
-  and on dispatch, not on PRs; a failure notifies Slack, nothing is gated.
+- `pnpm run test:e2e` targets `BASE_E2E_URL` and aims to check results, not
+  which template serves it, but `captureStoreApi` needs a browser `/store-api`
+  request with `sw-access-key`. Specs sit in `tests/<shop area>/`; one area:
+  `pnpm --filter e2e-tests test:e2e tests/checkout`. `@writes-*` marks register,
+  sign-in and order tests; `--grep-invert "@writes-"` is demo-safe. CI:
+  `e2e-starter-template.yml`, ungated, Slack only.
 - The `@accessibility` specs share those page objects and run the same way:
 
 ```bash

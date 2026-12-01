@@ -1,6 +1,7 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
 import { CartPage } from "./CartPage";
+import { addedToCartNotification } from "./notifications";
 
 export class ProductPage {
   readonly page: Page;
@@ -41,10 +42,7 @@ export class ProductPage {
   }
 
   async addToCart() {
-    const added = this.page
-      .getByTestId("notification-element-success")
-      .filter({ has: this.page.getByTestId("notification-element-action") })
-      .last();
+    const added = addedToCartNotification(this.page);
 
     await expect(async () => {
       await expect(this.addToCartButton).toBeVisible();
