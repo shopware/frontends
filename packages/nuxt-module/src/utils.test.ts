@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { isSecretConfigKey, stripSecretConfigKeys } from "./utils";
+import {
+  isSecretConfigKey,
+  runtimeConfigEnvName,
+  stripSecretConfigKeys,
+} from "./utils";
 
 describe("isSecretConfigKey", () => {
   it.each([
@@ -156,5 +160,20 @@ describe("stripSecretConfigKeys", () => {
     stripSecretConfigKeys(input);
 
     expect(input).toEqual({ credentials: { client_secret: "b" } });
+  });
+});
+
+describe("runtimeConfigEnvName", () => {
+  it.each([
+    ["shopware.adminApiSecret", "NUXT_SHOPWARE_ADMIN_API_SECRET"],
+    ["public.shopware.adminApiSecret", "NUXT_PUBLIC_SHOPWARE_ADMIN_API_SECRET"],
+    [
+      "shopware.credentials.client_secret",
+      "NUXT_SHOPWARE_CREDENTIALS_CLIENT_SECRET",
+    ],
+    ["shopware.apiKey", "NUXT_SHOPWARE_API_KEY"],
+    ["shopware.SSRSecret", "NUXT_SHOPWARE_SSR_SECRET"],
+  ])("maps %s to %s", (path, envName) => {
+    expect(runtimeConfigEnvName(path)).toBe(envName);
   });
 });

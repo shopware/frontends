@@ -177,3 +177,23 @@ export function stripSecretConfigKeys<T>(
   const { kept, removed } = strip(config, basePath, undefined);
   return { config: kept as T, stripped: removed ?? {}, strippedPaths };
 }
+
+/**
+ * Builds the environment variable Nitro reads for a runtime config path, the
+ * same way its `applyEnv` does: `NUXT_` plus the snake-cased, upper-cased path.
+ * Prefix the path with `public.` for public config.
+ *
+ * @example runtimeConfigEnvName("shopware.adminApiSecret") // "NUXT_SHOPWARE_ADMIN_API_SECRET"
+ */
+export function runtimeConfigEnvName(path: string): string {
+  const words = path
+    .split(/[._\-/]/)
+    .flatMap((segment) =>
+      segment
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+        .split(" "),
+    )
+    .filter(Boolean);
+  return `NUXT_${words.join("_").toUpperCase()}`;
+}

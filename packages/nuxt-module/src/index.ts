@@ -14,7 +14,11 @@ import {
 } from "@nuxt/kit";
 import { defu } from "defu";
 
-import { isConfigDeprecated, stripSecretConfigKeys } from "./utils";
+import {
+  isConfigDeprecated,
+  runtimeConfigEnvName,
+  stripSecretConfigKeys,
+} from "./utils";
 const MODULE_ID = "@shopware/nuxt3";
 
 export default defineNuxtModule<ShopwareNuxtOptions>({
@@ -51,14 +55,16 @@ export default defineNuxtModule<ShopwareNuxtOptions>({
       );
     }
     for (const path of strippedPaths) {
+      // Nitro only applies an env var to a key that exists in the built
+      // config, so a NUXT_PUBLIC_* variable for a stripped key is now ignored
+      // and the private copy keeps its build-time value (often "").
+      const location = path.includes("[")
+        ? "Values inside arrays are not moved: check that it is set in private `runtimeConfig.shopware` (module options already are). "
+        : `Its build-time value is kept in private \`runtimeConfig.shopware\`. If you set it at runtime through ${runtimeConfigEnvName(`public.${path}`)}, rename that variable to ${runtimeConfigEnvName(path)}: the public one is now ignored. `;
       logger.warn(
         `Removed "${path}" from public runtime config: it looks like a secret and public config is sent to every visitor's browser. ` +
-          // Secrets inside arrays are dropped; everything else is moved.
-          (path.includes("[")
-            ? "It sits inside an array, so it was dropped and is not available in private `runtimeConfig.shopware` either. "
-            : "It stays in private `runtimeConfig.shopware`. ") +
-          `Keep secrets such as Admin API credentials out of the \`shopware\` module options and \`runtimeConfig.public\`. ` +
-          `Declare them in private \`runtimeConfig\`, set them with NUXT_* environment variables, and read them only in \`server/\` routes. ` +
+          location +
+          `Read it only in \`server/\` routes, from \`useRuntimeConfig().shopware\`, and set secrets through NUXT_SHOPWARE_* (never NUXT_PUBLIC_*) environment variables. ` +
           `See https://developer.shopware.com/frontends/best-practices/deployment.html#credentials-and-secrets`,
       );
     }

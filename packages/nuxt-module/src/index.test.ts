@@ -346,9 +346,36 @@ describe("@shopware/nuxt-module", () => {
       const dropped = messages.find((m) =>
         m.includes('"shopware.hosts[0].password"'),
       );
-      expect(moved).toContain("It stays in private `runtimeConfig.shopware`.");
-      expect(dropped).toContain("inside an array, so it was dropped");
-      expect(dropped).not.toContain("It stays in private");
+      expect(moved).toContain(
+        "Its build-time value is kept in private `runtimeConfig.shopware`.",
+      );
+      expect(moved).toContain(
+        "through NUXT_PUBLIC_SHOPWARE_CLIENT_SECRET, rename that variable to NUXT_SHOPWARE_CLIENT_SECRET",
+      );
+      expect(dropped).toContain(
+        "Values inside arrays are not moved: check that it is set in private `runtimeConfig.shopware`",
+      );
+      expect(dropped).not.toContain("build-time value is kept");
+      for (const message of [moved, dropped]) {
+        expect(message).toContain("useRuntimeConfig().shopware");
+        expect(message).not.toContain(SECRET);
+      }
+    });
+
+    it("names the env vars for a nested key", async () => {
+      existsSyncMock.mockReturnValue(false);
+      const setup = await getModuleSetup();
+
+      await setup(
+        { credentials: { client_secret: SECRET } },
+        createNuxtMock("/tmp/test-project"),
+      );
+
+      expect(loggerMock.warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "NUXT_PUBLIC_SHOPWARE_CREDENTIALS_CLIENT_SECRET, rename that variable to NUXT_SHOPWARE_CREDENTIALS_CLIENT_SECRET",
+        ),
+      );
     });
 
     it("does not warn when there are no secrets", async () => {
