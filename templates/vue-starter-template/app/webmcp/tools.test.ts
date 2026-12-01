@@ -54,7 +54,7 @@ describe("webMcpTools", () => {
   });
 });
 
-const i18n = new URL("../../../i18n/", import.meta.url);
+const i18n = new URL("../../i18n/", import.meta.url);
 
 /** The starter's languages other than English, from its i18n folders. */
 const languages = readdirSync(i18n, { withFileTypes: true })

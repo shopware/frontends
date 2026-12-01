@@ -162,13 +162,16 @@ export function registerWebMcpTools(
               });
               // The next call waits for this handler, also after its answer went out,
               // but a request that hangs must not block the tools for good.
+              // Neither must a call that failed: `done` also takes its rejection.
+              const done = (result: unknown) => {
+                if (result !== STOPPED) return;
+                console.warn(
+                  `[WebMCP] ${tool.name} still runs, the next call starts.`,
+                );
+              };
               queue = unless(AbortSignal.timeout(2 * timeout), work).then(
-                (result) => {
-                  if (result !== STOPPED) return;
-                  console.warn(
-                    `[WebMCP] ${tool.name} still runs, the next call starts.`,
-                  );
-                },
+                done,
+                done,
               );
 
               return unless(deadline, work).then((answer) => {

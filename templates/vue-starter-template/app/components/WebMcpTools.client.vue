@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { NavigationTracker } from "../utils/webmcp/guards";
-import { createWebMcpHandlers } from "../utils/webmcp/handlers";
-import type { WebMcpToolHandler } from "../utils/webmcp/register";
-import { webMcpLabels } from "../utils/webmcp/tools";
-import type { WebMcpToolName } from "../utils/webmcp/tools";
+import type { NavigationTracker } from "../webmcp/guards";
+import { createWebMcpHandlers } from "../webmcp/handlers";
+import type { WebMcpToolHandler } from "../webmcp/register";
+import { webMcpLabels } from "../webmcp/tools";
+import type { WebMcpToolName } from "../webmcp/tools";
 
 const nuxtApp = useNuxtApp();
 const i18n = useI18n();

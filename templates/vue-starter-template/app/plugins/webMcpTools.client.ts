@@ -1,5 +1,5 @@
-import type { NavigationTracker } from "../utils/webmcp/guards";
-import type { ServeWebMcpTools } from "../utils/webmcp/register";
+import type { NavigationTracker } from "../webmcp/guards";
+import type { ServeWebMcpTools } from "../webmcp/register";
 
 export default defineNuxtPlugin({
   name: "webmcp-tools",
@@ -17,9 +17,9 @@ export default defineNuxtPlugin({
       return { provide: { serveWebMcpTools, webMcpNavigations } };
     }
     const modules = await Promise.all([
-      import("../utils/webmcp/register"),
-      import("../utils/webmcp/tools"),
-      import("../utils/webmcp/guards"),
+      import("../webmcp/register"),
+      import("../webmcp/tools"),
+      import("../webmcp/guards"),
     ]).catch((error: unknown) => {
       // The shop works without the tools, so a failed download only skips them.
       console.warn("[WebMCP] The tools did not load:", error);

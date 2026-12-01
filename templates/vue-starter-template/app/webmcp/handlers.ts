@@ -119,8 +119,9 @@ export function createWebMcpHandlers(page: WebMcpPage) {
     stop.throwIfAborted();
   }
 
-  // The tool sends the request itself, so `stop` can end it. It stores the
-  // answer with refreshCart(cart), which leaves the shared error list alone:
+  // The tool sends the request itself, so `stop` can end it: the useCart writes
+  // take no signal. It stores the answer with refreshCart(cart), which leaves
+  // the shared error list alone:
   // the shopper's next click does not show these warnings again.
   // A stopped call shows nothing more to the shopper.
   async function changeCart(
@@ -230,9 +231,15 @@ export function createWebMcpHandlers(page: WebMcpPage) {
         if (!menu.length) {
           throw new Error("The shop menu did not load. Try again later.");
         }
+        // A bare name the menu repeats, like "Shoes", lists only its labels.
+        const repeated = menu.filter(
+          ({ category }) => categoryName(category).toLowerCase() === name,
+        );
         return {
-          error: "The shop menu has no category with this name.",
-          categories: categoryLabels(menu),
+          error: repeated.length
+            ? "The shop menu has this category more than once. Use one of these labels."
+            : "The shop menu has no category with this name.",
+          categories: categoryLabels(repeated.length ? repeated : menu),
         };
       }
       const { category } = found;

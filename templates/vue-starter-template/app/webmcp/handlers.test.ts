@@ -468,6 +468,12 @@ describe("search_products and browse_category", () => {
     ];
     expect(
       await handlers.browse_category({ category: "Shoes" }, running(), now()),
+    ).toEqual({
+      error: expect.stringContaining("more than once"),
+      categories: ["Men > Shoes", "Women > Shoes"],
+    });
+    expect(
+      await handlers.browse_category({ category: "Sale" }, running(), now()),
     ).toMatchObject({
       categories: ["Men", "Women", "Men > Shoes", "Women > Shoes"],
     });

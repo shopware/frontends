@@ -360,6 +360,18 @@ describe("registerWebMcpTools", () => {
     const long = (await call("read")) as { error: string };
     expect(long.error).toHaveLength(300);
   });
+
+  it("serves the next call after one failed in a way it cannot report", async () => {
+    start()({
+      // Without toString, `String(error)` throws: the failure has no message.
+      read: async () => {
+        throw Object.create(null);
+      },
+      write: async () => "ok",
+    });
+    await expect(call("read")).rejects.toThrow(TypeError);
+    expect(await call("write")).toBe("ok");
+  });
 });
 
 describe("toolsActive", () => {
