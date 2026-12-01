@@ -43,14 +43,10 @@ describe("useUrlResolver", () => {
     );
   });
 
+  // The full URL matrix lives in @shopware/helpers' resolveCmsNavigationUrl tests.
   it.each([
     "https://example.com/foo/navigation/abc",
-    "https://example.com/navigation/abc",
-    "http://example.com/navigation/abc",
     "//example.com/navigation/abc",
-    "mailto:a@b.c?subject=x/navigation/abc",
-    "tel:123/navigation/abc",
-    "#section/navigation/abc",
   ])("leaves %s unchanged", async (url) => {
     const vm = await setup("shop");
     expect(vm.resolveUrl(url)).toBe(url);
