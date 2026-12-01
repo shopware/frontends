@@ -85,6 +85,7 @@ test.describe(
         expect(response.ok(), `${path} answered ${response.status()}`).toBe(
           true,
         );
+        await expect(visitor.getByRole("banner"), path).toBeVisible();
         const html = await response.text();
         for (const value of personalData) {
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
