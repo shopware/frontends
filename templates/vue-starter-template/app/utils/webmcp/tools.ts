@@ -34,6 +34,11 @@ const listing = {
           productId: { type: "string" },
           name: { type: "string" },
           options: strings,
+          hasVariants: {
+            type: "boolean",
+            description:
+              "Only sent when true. To buy it, call get_product and add the productId it returns.",
+          },
           price: { type: "number", description: "Price of one item." },
           priceFrom: {
             type: "number",
@@ -104,6 +109,7 @@ export const webMcpTools = [
       required: ["query"],
     },
     outputSchema: listing,
+    annotations: { untrustedContentHint: true },
   },
   {
     name: "browse_category",
@@ -115,13 +121,15 @@ export const webMcpTools = [
       properties: {
         category: {
           type: "string",
-          description: "A category name from the shop menu.",
+          description:
+            "A category name from the shop menu. A name the menu repeats comes as 'Parent > Child'.",
         },
         ...priceRange,
       },
       required: ["category"],
     },
     outputSchema: listing,
+    annotations: { untrustedContentHint: true },
   },
   {
     name: "get_product",
@@ -137,7 +145,7 @@ export const webMcpTools = [
         },
       },
     },
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
   },
   {
     name: "add_to_cart",
@@ -156,6 +164,7 @@ export const webMcpTools = [
       },
       required: ["productId"],
     },
+    annotations: { untrustedContentHint: true },
   },
   {
     name: "get_cart",
@@ -164,7 +173,7 @@ export const webMcpTools = [
       "Get the shopper's cart: items with productId and quantity, the subtotal, and the total with shipping.",
     inputSchema: noInput,
     outputSchema: cart,
-    annotations: { readOnlyHint: true },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
   },
   {
     name: "update_cart_item",
@@ -182,6 +191,7 @@ export const webMcpTools = [
       },
       required: ["productId", "quantity"],
     },
+    annotations: { untrustedContentHint: true },
   },
   {
     name: "go_to_checkout",

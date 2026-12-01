@@ -23,7 +23,7 @@ export type WebMcpTool = {
   description: string;
   inputSchema?: Record<string, unknown>;
   outputSchema?: Record<string, unknown>;
-  annotations?: { readOnlyHint?: boolean };
+  annotations?: { readOnlyHint?: boolean; untrustedContentHint?: boolean };
 };
 
 type ModelContext = {
@@ -46,6 +46,8 @@ const WAITING =
   "An earlier call is still running, so this one did not run. Try again in a minute.";
 const NOT_READY =
   "The page is still loading, so the tool did not run. Try again in a few seconds.";
+const NOT_SET_UP =
+  "The tools are not set up on this page, so the tool did not run.";
 const TOO_SLOW =
   "The shop did not answer in time. The call may still finish, so check the result before you try again.";
 const NO_ANSWER = "The shop did not answer. Wait a minute, then try again.";
@@ -56,13 +58,18 @@ const STOPPED = Symbol("stopped");
  * Keeps the tools registered while `active` is true. Call it from a client plugin,
  * so agents see the tools before the page hydrates. Returns the function that
  * hands over the handlers; it returns its own undo.
- * VueUse's `useWebMCP` is not used: it wraps answers in MCP content blocks,
- * and Chrome passes those to the agent as JSON inside JSON.
+ * VueUse's `useWebMCP` and Nuxt 4.7's `experimental.webmcp` are not used: both
+ * wrap answers in MCP content blocks, and Chrome passes those to the agent as
+ * JSON inside JSON. Nuxt also drops `title` and `outputSchema`.
  */
 export function registerWebMcpTools(
   tools: readonly WebMcpTool[],
   active: Ref<boolean>,
-  { timeout = 30_000 } = {},
+  {
+    timeout = 30_000,
+    mounted,
+    grace = 5_000,
+  }: { timeout?: number; mounted?: Promise<unknown>; grace?: number } = {},
 ) {
   const { modelContext } = document as Document & {
     modelContext?: ModelContext;
@@ -70,17 +77,31 @@ export function registerWebMcpTools(
   let handlers: WebMcpToolHandlers | undefined;
   let wake: (() => void) | undefined;
 
+  // The handlers come soon after the app mounts, or after a layout change. A call
+  // still waiting `grace` later is on a page that renders no <WebMcpTools />.
+  let unserved = false;
+  function expectHandlers() {
+    unserved = false;
+    setTimeout(() => {
+      unserved = !handlers;
+      wake?.();
+    }, grace);
+  }
+  mounted?.then(expectHandlers);
+
   function serve(next: WebMcpToolHandlers) {
     handlers = next;
     wake?.();
     return () => {
-      if (handlers === next) handlers = undefined;
+      if (handlers !== next) return;
+      handlers = undefined;
+      expectHandlers();
     };
   }
 
   const served = () =>
     new Promise<void>((resolve) => {
-      if (handlers) resolve();
+      if (handlers || unserved) resolve();
       else wake = resolve;
     });
   let queue: Promise<unknown> = Promise.resolve();
@@ -94,7 +115,7 @@ export function registerWebMcpTools(
         "[WebMCP] No tool handlers. Is <WebMcpTools /> on this page?",
       );
     }
-    return NOT_READY;
+    return unserved ? NOT_SET_UP : NOT_READY;
   };
 
   watch(

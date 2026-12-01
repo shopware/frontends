@@ -68,6 +68,15 @@ describe("productSummary", () => {
     );
     expect(summary).toMatchObject({ options: ["Red", "XL"], available: false });
   });
+
+  it("marks a parent whose variants are the products to buy", () => {
+    expect(productSummary(product({ childCount: 3 }))).toMatchObject({
+      hasVariants: true,
+    });
+    expect(productSummary(product({ childCount: 0 }))).not.toHaveProperty(
+      "hasVariants",
+    );
+  });
 });
 
 describe("LISTING_INCLUDES", () => {
@@ -201,7 +210,12 @@ describe("shorten", () => {
     const items = ["aaaa", "bbbb", "cccc"];
     expect(shorten(items, 100)).toEqual(items);
     expect(shorten(items, 15)).toEqual(["aaaa", "bbbb"]);
-    expect(shorten(items, 3)).toEqual([]);
+  });
+
+  it("keeps the first item when it alone is too big, cut when it is text", () => {
+    expect(shorten(["a".repeat(50), "b"], 13)).toEqual(["a".repeat(10)]);
+    const product = { long: "a".repeat(50) };
+    expect(shorten([product, product], 10)).toEqual([product]);
   });
 });
 

@@ -5,13 +5,18 @@ import type { Schemas } from "#shopware";
 const PRODUCT_ID = /^[0-9a-f]{32}$/i;
 
 /** Cuts a list to what fits in `room` characters of JSON. Chrome advises at most 1.5K per answer. */
-export function shorten<T>(items: T[], room: number) {
+export function shorten<T>(items: T[], room: number): T[] {
   let size = 0;
   const end = items.findIndex((item) => {
     size += JSON.stringify(item).length + 1;
     return size > room;
   });
-  return end === -1 ? items : items.slice(0, end);
+  if (end !== 0) return end === -1 ? items : items.slice(0, end);
+  // An empty answer helps no one: the first item stays, cut when it is text.
+  const [first] = items;
+  return typeof first === "string"
+    ? [first.slice(0, Math.max(1, room - 3)) as T]
+    : [first as T];
 }
 
 // Agents often send numbers as text.
@@ -57,6 +62,7 @@ export const LISTING_INCLUDES = {
     "calculatedPrice",
     "calculatedPrices",
     "calculatedCheapestPrice",
+    "childCount",
     "options",
   ],
   calculated_price: ["unitPrice", "quantity"],
@@ -78,6 +84,8 @@ export function productSummary(product: Schemas["Product"]) {
     productId: product.id,
     name: getTranslatedProperty(product, "name"),
     ...(options.length ? { options } : {}),
+    // A parent with variants cannot go into the cart. get_product returns a variant.
+    ...(product.childCount ? { hasVariants: true } : {}),
     price: unitPrice,
     ...(lowest !== undefined && unitPrice !== undefined && lowest < unitPrice
       ? { priceFrom: lowest }

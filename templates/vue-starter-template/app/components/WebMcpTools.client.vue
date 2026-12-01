@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NavigationTracker } from "../utils/webmcp/guards";
 import { createWebMcpHandlers } from "../utils/webmcp/handlers";
 import type { WebMcpToolHandler } from "../utils/webmcp/register";
 import { webMcpLabels } from "../utils/webmcp/tools";
@@ -20,7 +21,8 @@ function nextPage() {
   });
 }
 
-const { handlers, dispose } = createWebMcpHandlers({
+// The layout renders this component only after the plugin provided both.
+const handlers = createWebMcpHandlers({
   apiClient: useShopwareContext().apiClient,
   invokeRead: useCacheableRead().invokeRead,
   cart: useCart(),
@@ -33,7 +35,7 @@ const { handlers, dispose } = createWebMcpHandlers({
   router: useRouter(),
   navigate: navigateTo,
   nextPage,
-  navigations: nuxtApp.$webMcpNavigations,
+  navigations: nuxtApp.$webMcpNavigations as NavigationTracker,
 });
 
 // The shopper sees every step, also the ones that change nothing on the page.
@@ -65,7 +67,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   stopServing();
-  dispose();
   clearTimeout(fade);
 });
 </script>

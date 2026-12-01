@@ -37,7 +37,7 @@ describe("registerWebMcpTools", () => {
   const active = ref(true);
   let scope: EffectScope;
 
-  function start(options?: { timeout?: number }) {
+  function start(options?: Parameters<typeof registerWebMcpTools>[2]) {
     const serve = scope.run(() => registerWebMcpTools(TOOLS, active, options));
     if (!serve) throw new Error("The scope is not active.");
     return serve;
@@ -118,6 +118,30 @@ describe("registerWebMcpTools", () => {
     await call("write");
     expect(warn).toHaveBeenCalledOnce();
     expect(warn.mock.calls[0]?.[0]).toContain("<WebMcpTools />");
+  });
+
+  it("stops waiting soon after the app mounted when the page serves no handlers", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    start({ timeout: 1000, mounted: Promise.resolve(), grace: 10 });
+    expect(await call("read")).toEqual({
+      error: expect.stringContaining("not set up"),
+    });
+  });
+
+  it("waits for the handlers again after a layout change", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const serve = start({
+      timeout: 1000,
+      mounted: Promise.resolve(),
+      grace: 10,
+    });
+    await settle(15);
+    // Served and gone again, like a layout change.
+    serve({ read: async () => "read" })();
+    const answer = call("read");
+    await settle();
+    serve({ read: async () => "read again" });
+    expect(await answer).toBe("read again");
   });
 
   it("lets a call wait for the handlers", async () => {

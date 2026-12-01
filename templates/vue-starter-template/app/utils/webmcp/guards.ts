@@ -1,23 +1,4 @@
-import { toValue, watch } from "vue";
-import type { MaybeRefOrGetter } from "vue";
 import type { RouteLocationRaw, Router } from "vue-router";
-
-/** Resolves when `source` first has a value, or after `timeout` ms. */
-export function whenSet(source: MaybeRefOrGetter<unknown>, timeout: number) {
-  return new Promise<void>((resolve) => {
-    if (toValue(source)) return resolve();
-    const timer = setTimeout(done, timeout);
-    const unwatch = watch(
-      () => toValue(source),
-      (value) => value && done(),
-    );
-    function done() {
-      clearTimeout(timer);
-      unwatch();
-      resolve();
-    }
-  });
-}
 
 /** Settles like `promise`, or rejects with the stop reason when `stop` fires first. */
 export function unlessStopped<T>(stop: AbortSignal, promise: Promise<T>) {

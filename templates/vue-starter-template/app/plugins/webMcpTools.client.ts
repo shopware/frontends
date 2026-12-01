@@ -7,7 +7,7 @@ export default defineNuxtPlugin({
   enforce: "pre",
   dependsOn: ["nuxt:router"],
   parallel: true,
-  async setup() {
+  async setup(nuxtApp) {
     let serveWebMcpTools: ServeWebMcpTools | undefined;
     let webMcpNavigations: NavigationTracker | undefined;
     // Off unless NUXT_PUBLIC_WEBMCP_ENABLED is true. Browsers without WebMCP
@@ -48,7 +48,11 @@ export default defineNuxtPlugin({
       title: labels[tool.name],
     }));
 
-    serveWebMcpTools = registerWebMcpTools(tools, active);
+    // The handlers come from <WebMcpTools /> in the layout, right after the app mounts.
+    const mounted = new Promise<void>((resolve) => {
+      nuxtApp.hook("app:mounted", () => resolve());
+    });
+    serveWebMcpTools = registerWebMcpTools(tools, active, { mounted });
     return { provide: { serveWebMcpTools, webMcpNavigations } };
   },
 });

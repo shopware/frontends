@@ -41,6 +41,25 @@ function cartOf(lineItems: object[], errors = {}) {
   return { lineItems, errors } as unknown as Schemas["Cart"];
 }
 
+/** Answers the cart writes the way the Store API does: with the whole cart. */
+function cartWrite(operation: string, body?: Record<string, unknown>) {
+  const [item] = (body?.items as { quantity?: number }[] | undefined) ?? [];
+  if (operation.startsWith("removeLineItem")) return cartOf([]);
+  if (/^(add|update)LineItem/.test(operation)) {
+    return cartOf([line(item?.quantity)]);
+  }
+  return undefined;
+}
+
+function category(id: string, name: string, children?: Schemas["Category"][]) {
+  return {
+    id,
+    type: "page",
+    translated: { name },
+    children,
+  } as unknown as Schemas["Category"];
+}
+
 /** A promise the test settles by hand. */
 function gate<T>() {
   let open = (_value: T) => {};
@@ -74,10 +93,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** A page with a real router and a cart kept in memory. */
 /**
- * `beforeTools` runs between app start and the tools' setup. The tracker then
- * starts with the app, like the plugin starts it.
+ * A page with a real router and a cart kept in memory. The navigation tracker
+ * starts with the app, like the plugin starts it. `beforeTools` runs between
+ * app start and the tools' setup.
  */
 async function shop(
   stored?: Schemas["Cart"],
@@ -88,15 +107,23 @@ async function shop(
     routes: [{ path: "/:path(.*)*", component: {} }],
   });
   await router.push("/");
-  const navigations = beforeTools ? trackNavigations(router) : undefined;
+  const navigations = trackNavigations(router);
   if (beforeTools) await beforeTools(router);
   const cart = ref(stored);
   const keep = (next: Schemas["Cart"]) => {
     cart.value = next;
     return next;
   };
+  const invoke = vi.fn(
+    async (
+      operation: string,
+      options?: { body?: Record<string, unknown> },
+    ): Promise<{ data: unknown }> => ({
+      data: cartWrite(operation, options?.body),
+    }),
+  );
   const page = {
-    apiClient: { invoke: vi.fn() },
+    apiClient: { invoke },
     invokeRead: vi.fn(),
     cart: {
       cart,
@@ -104,19 +131,13 @@ async function shop(
       isEmpty: computed(() => !cart.value?.lineItems?.length),
       subtotal: computed(() => 0),
       totalPrice: computed(() => 0),
-      refreshCart: vi.fn(async () => keep(cart.value ?? cartOf([]))),
-      addProduct: vi.fn(async () => keep(cartOf([line()]))),
-      changeProductQuantity: vi.fn(async ({ quantity }: { quantity: number }) =>
-        keep(cartOf([line(quantity)])),
+      refreshCart: vi.fn(async (next?: Schemas["Cart"]) =>
+        keep(next ?? cart.value ?? cartOf([])),
       ),
-      removeItemById: vi.fn(async () => keep(cartOf([]))),
-      consumeCartErrors: vi.fn(),
     },
     currency: ref({ isoCode: "EUR" }),
     navigation: {
-      navigationElements: ref([
-        { id: "c1", type: "page", translated: { name: "Candles" } },
-      ]),
+      navigationElements: ref([category("c1", "Candles")]),
       loadNavigationElements: vi.fn(async () => {}),
     },
     resolvePath: vi.fn(async () => null),
@@ -134,30 +155,43 @@ async function shop(
   };
   const scope = effectScope();
   scopes.push(scope);
-  const created = scope.run(() =>
+  const handlers = scope.run(() =>
     createWebMcpHandlers(page as unknown as WebMcpPage),
   );
-  if (!created) throw new Error("The scope is not active.");
-  return { page, cart, keep, router, handlers: created.handlers };
+  if (!handlers) throw new Error("The scope is not active.");
+  return { page, cart, keep, router, handlers };
 }
+
+const ADD = "addLineItem post /checkout/cart/line-item";
+const ADD_ONE = { body: { items: [{ id: ID, quantity: 1, type: "product" }] } };
 
 describe("add_to_cart", () => {
   it("waits for the page's first cart read before it writes", async () => {
     const { page, cart, handlers } = await shop();
     const answer = handlers.add_to_cart({ productId: ID }, running());
     await settle();
-    expect(page.cart.addProduct).not.toHaveBeenCalled();
+    expect(page.apiClient.invoke).not.toHaveBeenCalled();
 
     cart.value = cartOf([]);
     await answer;
-    expect(page.cart.addProduct).toHaveBeenCalledWith({ id: ID, quantity: 1 });
-    expect(page.cart.refreshCart).not.toHaveBeenCalled();
+    expect(page.apiClient.invoke).toHaveBeenCalledWith(
+      ADD,
+      expect.objectContaining(ADD_ONE),
+    );
+    // The write's own answer is stored, no re-read.
+    expect(page.cart.refreshCart).not.toHaveBeenCalledWith();
   });
 
   it("confirms a clean add with the shop's own message", async () => {
-    const { page, handlers } = await shop(cartOf([]));
-    const answer = await handlers.add_to_cart({ productId: ID }, running());
+    const { page, cart, handlers } = await shop(cartOf([]));
+    const signal = running();
+    const answer = await handlers.add_to_cart({ productId: ID }, signal);
+    expect(page.apiClient.invoke).toHaveBeenCalledWith(ADD, {
+      ...ADD_ONE,
+      fetchOptions: { signal },
+    });
     expect(answer).toMatchObject({ items: [{ productId: ID }], warnings: [] });
+    expect(cart.value?.lineItems).toHaveLength(1);
     expect(page.notifications.pushSuccess).toHaveBeenCalledWith(
       "Wooden iPlug t(product.addedToCart)",
       expect.anything(),
@@ -165,22 +199,39 @@ describe("add_to_cart", () => {
   });
 
   it("tells the shopper and the agent about the cart's problems", async () => {
-    const { page, keep, handlers } = await shop(cartOf([]));
-    page.cart.addProduct.mockImplementationOnce(async () =>
-      keep(cartOf([line()], STOCK)),
-    );
+    const { page, handlers } = await shop(cartOf([]));
+    page.apiClient.invoke.mockResolvedValueOnce({
+      data: cartOf([line()], STOCK),
+    });
     const answer = await handlers.add_to_cart({ productId: ID }, running());
     expect(answer.warnings).toEqual(["t(errors.product-stock-reached)"]);
     expect(page.notifications.pushWarning).toHaveBeenCalledWith(
       "t(errors.product-stock-reached)",
     );
     expect(page.notifications.pushSuccess).not.toHaveBeenCalled();
-    expect(page.cart.consumeCartErrors).toHaveBeenCalled();
+    // Stored as the write answered, not through the shop's shared error list.
+    expect(page.cart.refreshCart).toHaveBeenCalledWith(
+      expect.objectContaining({ errors: STOCK }),
+    );
+  });
+
+  it("shows no success message when the only warning is too long for the answer", async () => {
+    const { page, handlers } = await shop(cartOf([]));
+    page.i18n.t = () => "x".repeat(400);
+    page.apiClient.invoke.mockResolvedValueOnce({
+      data: cartOf([line()], STOCK),
+    });
+    const answer = await handlers.add_to_cart({ productId: ID }, running());
+    expect(answer.warnings).toEqual(["x".repeat(297)]);
+    expect(page.notifications.pushWarning).toHaveBeenCalledWith(
+      "x".repeat(400),
+    );
+    expect(page.notifications.pushSuccess).not.toHaveBeenCalled();
   });
 
   it("says why when the product did not land in the cart", async () => {
-    const { page, keep, handlers } = await shop(cartOf([]));
-    page.cart.addProduct.mockImplementationOnce(async () => keep(cartOf([])));
+    const { page, handlers } = await shop(cartOf([]));
+    page.apiClient.invoke.mockResolvedValueOnce({ data: cartOf([]) });
     await expect(
       handlers.add_to_cart({ productId: ID }, running()),
     ).rejects.toThrow("If it has variants");
@@ -195,15 +246,15 @@ describe("add_to_cart", () => {
 
     cart.value = cartOf([]);
     await settle();
-    expect(page.cart.addProduct).not.toHaveBeenCalled();
+    expect(page.apiClient.invoke).not.toHaveBeenCalled();
   });
 
   it("shows nothing more and reads the cart again when the call stops during the write", async () => {
-    const { page, keep, handlers } = await shop(cartOf([]));
+    const { page, handlers } = await shop(cartOf([]));
     const controller = new AbortController();
-    page.cart.addProduct.mockImplementationOnce(async () => {
+    page.apiClient.invoke.mockImplementationOnce(async () => {
       controller.abort();
-      return keep(cartOf([line()], STOCK));
+      return { data: cartOf([line()], STOCK) };
     });
     const answer = await handlers.add_to_cart(
       { productId: ID },
@@ -212,13 +263,26 @@ describe("add_to_cart", () => {
     expect(answer.items).toHaveLength(1);
     expect(page.notifications.pushWarning).not.toHaveBeenCalled();
     expect(page.notifications.pushSuccess).not.toHaveBeenCalled();
-    expect(page.cart.refreshCart).toHaveBeenCalled();
+    expect(page.cart.refreshCart).toHaveBeenCalledWith();
+  });
+
+  it("reads the cart again when a stopped write fails, as the shop may have applied it", async () => {
+    const { page, handlers } = await shop(cartOf([]));
+    const controller = new AbortController();
+    page.apiClient.invoke.mockImplementationOnce(async () => {
+      controller.abort(new Error("cancelled"));
+      throw controller.signal.reason;
+    });
+    await expect(
+      handlers.add_to_cart({ productId: ID }, controller.signal),
+    ).rejects.toThrow("cancelled");
+    expect(page.cart.refreshCart).toHaveBeenCalledWith();
   });
 });
 
 describe("update_cart_item", () => {
   it("fills the stock message with the name and quantity the shop sends", async () => {
-    const { page, keep, handlers } = await shop(cartOf([line()]));
+    const { page, handlers } = await shop(cartOf([line()]));
     page.i18n.t = (key: string, params?: Record<string, unknown>) =>
       `${key}: ${params?.name} x ${params?.quantity}`;
     // The shape Shopware sends, also the fields the generated type leaves out.
@@ -229,9 +293,9 @@ describe("update_cart_item", () => {
       quantity: 100,
       parameters: { name: "Wooden iPlug", quantity: 100 },
     };
-    page.cart.changeProductQuantity.mockImplementationOnce(async () =>
-      keep(cartOf([line(100)], { "product-stock-reached-1": stock })),
-    );
+    page.apiClient.invoke.mockResolvedValueOnce({
+      data: cartOf([line(100)], { "product-stock-reached-1": stock }),
+    });
     const answer = await handlers.update_cart_item(
       { productId: ID, quantity: 500 },
       running(),
@@ -243,14 +307,21 @@ describe("update_cart_item", () => {
 
   it("changes the quantity, and 0 removes the item", async () => {
     const { page, handlers } = await shop(cartOf([line(2)]));
-    await handlers.update_cart_item({ productId: ID, quantity: 3 }, running());
-    expect(page.cart.changeProductQuantity).toHaveBeenCalledWith({
-      id: "line-1",
-      quantity: 3,
-    });
+    const signal = running();
+    await handlers.update_cart_item({ productId: ID, quantity: 3 }, signal);
+    expect(page.apiClient.invoke).toHaveBeenCalledWith(
+      "updateLineItem patch /checkout/cart/line-item",
+      {
+        body: { items: [{ id: "line-1", quantity: 3 }] },
+        fetchOptions: { signal },
+      },
+    );
 
     await handlers.update_cart_item({ productId: ID, quantity: 0 }, running());
-    expect(page.cart.removeItemById).toHaveBeenCalledWith("line-1");
+    expect(page.apiClient.invoke).toHaveBeenCalledWith(
+      "removeLineItem post /checkout/cart/line-item/delete",
+      expect.objectContaining({ body: { ids: ["line-1"] } }),
+    );
   });
 
   it("refuses a product that is not in the cart", async () => {
@@ -258,7 +329,7 @@ describe("update_cart_item", () => {
     await expect(
       handlers.update_cart_item({ productId: ID, quantity: 1 }, running()),
     ).rejects.toThrow("not in the cart");
-    expect(page.cart.changeProductQuantity).not.toHaveBeenCalled();
+    expect(page.apiClient.invoke).not.toHaveBeenCalled();
   });
 });
 
@@ -387,6 +458,30 @@ describe("search_products and browse_category", () => {
       error: "The shop menu has no category with this name.",
       categories: ["Candles"],
     });
+  });
+
+  it("tell two categories with the same name apart by their parent", async () => {
+    const { page, handlers } = await shop();
+    page.navigation.navigationElements.value = [
+      category("men", "Men", [category("men-shoes", "Shoes")]),
+      category("women", "Women", [category("women-shoes", "Shoes")]),
+    ];
+    expect(
+      await handlers.browse_category({ category: "Shoes" }, running(), now()),
+    ).toMatchObject({
+      categories: ["Men", "Women", "Men > Shoes", "Women > Shoes"],
+    });
+
+    page.apiClient.invoke.mockResolvedValueOnce({ data: LISTING });
+    await handlers.browse_category(
+      { category: "women > shoes" },
+      running(),
+      now(),
+    );
+    expect(page.apiClient.invoke).toHaveBeenCalledWith(
+      "readProductListing post /product-listing/{categoryId}",
+      expect.objectContaining({ pathParams: { categoryId: "women-shoes" } }),
+    );
   });
 
   it("say so when the shop menu did not load", async () => {

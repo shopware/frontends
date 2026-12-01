@@ -3,6 +3,7 @@ import {
   getProductRoute,
   getTranslatedProperty,
 } from "@shopware/helpers";
+import { until } from "@vueuse/core";
 import { computed } from "vue";
 import type { RouteLocationRaw, Router } from "vue-router";
 
@@ -21,7 +22,7 @@ import {
   readText,
   shorten,
 } from "./answers";
-import { trackNavigations, unlessStopped, whenSet } from "./guards";
+import { unlessStopped } from "./guards";
 import type { NavigationTracker } from "./guards";
 import type { WebMcpToolHandler } from "./register";
 import type { WebMcpToolName } from "./tools";
@@ -32,16 +33,7 @@ export type WebMcpPage = {
   invokeRead: ReturnType<typeof useCacheableRead>["invokeRead"];
   cart: Pick<
     ReturnType<typeof useCart>,
-    | "addProduct"
-    | "cart"
-    | "cartItems"
-    | "changeProductQuantity"
-    | "consumeCartErrors"
-    | "isEmpty"
-    | "refreshCart"
-    | "removeItemById"
-    | "subtotal"
-    | "totalPrice"
+    "cart" | "cartItems" | "isEmpty" | "refreshCart" | "subtotal" | "totalPrice"
   >;
   currency: ReturnType<typeof useSessionContext>["currency"];
   navigation: Pick<
@@ -60,36 +52,43 @@ export type WebMcpPage = {
   /** Resolves when the next page has rendered. */
   nextPage: () => Promise<void>;
   /** The plugin starts it with the app, so a click during page load counts. */
-  navigations?: NavigationTracker;
+  navigations: NavigationTracker;
 };
 
-/** The tool handlers. Call `dispose` when the page goes away. */
+/** The tool handlers. */
 export function createWebMcpHandlers(page: WebMcpPage) {
-  const { i18n, localePath, notifications, router } = page;
-  const {
-    addProduct,
-    cart,
-    cartItems,
-    changeProductQuantity,
-    consumeCartErrors,
-    isEmpty,
-    refreshCart,
-    removeItemById,
-    subtotal,
-    totalPrice,
-  } = page.cart;
+  const { i18n, localePath, navigations, notifications, router } = page;
+  const { cart, cartItems, isEmpty, refreshCart, subtotal, totalPrice } =
+    page.cart;
 
-  const categories = computed(() => {
-    const menu = page.navigation.navigationElements.value ?? [];
-    return [
-      ...menu,
-      ...menu.flatMap((category) => category.children ?? []),
-    ].filter((category) => category.type === "page");
-  });
   const categoryName = (category: Schemas["Category"]) =>
     getTranslatedProperty(category, "name");
-  const categoryNames = (menu: Schemas["Category"][]) =>
-    shorten([...new Set(menu.map(categoryName))], 1000);
+  // The menu and its second level. A name the menu repeats, like "Shoes" under
+  // "Men" and "Women", is labelled "Parent > Child" so the agent can tell them apart.
+  const categories = computed(() => {
+    const menu = page.navigation.navigationElements.value ?? [];
+    const entries = [
+      ...menu.map((category) => ({ category, parent: undefined })),
+      ...menu.flatMap((parent) =>
+        (parent.children ?? []).map((category) => ({ category, parent })),
+      ),
+    ].filter(({ category }) => category.type === "page");
+    const count = new Map<string, number>();
+    for (const { category } of entries) {
+      const name = categoryName(category);
+      count.set(name, (count.get(name) ?? 0) + 1);
+    }
+    return entries.map(({ category, parent }) => {
+      const name = categoryName(category);
+      const repeated = (count.get(name) ?? 0) > 1;
+      return {
+        category,
+        label: parent && repeated ? `${categoryName(parent)} > ${name}` : name,
+      };
+    });
+  });
+  const categoryLabels = (menu: { label: string }[]) =>
+    shorten([...new Set(menu.map(({ label }) => label))], 1000);
 
   async function loadCategories() {
     if (!categories.value.length) {
@@ -112,7 +111,7 @@ export function createWebMcpHandlers(page: WebMcpPage) {
 
   // app.vue reads the cart after it mounts and does not wait for the answer.
   // A cart change made before that answer lands would be undone on screen.
-  const firstCartRead = whenSet(cart, 10_000);
+  const firstCartRead = until(cart).toBeTruthy({ timeout: 10_000 });
 
   async function loadCart(stop: AbortSignal) {
     await unlessStopped(stop, firstCartRead);
@@ -120,18 +119,20 @@ export function createWebMcpHandlers(page: WebMcpPage) {
     stop.throwIfAborted();
   }
 
-  // So a call never moves a shopper who opened another page after the call was made.
-  const navigations = page.navigations ?? trackNavigations(router);
-
-  // The warnings come from the write's own answer. The shared error list is
-  // emptied after it, so the shopper's next click does not show them again.
+  // The tool sends the request itself, so `stop` can end it. It stores the
+  // answer with refreshCart(cart), which leaves the shared error list alone:
+  // the shopper's next click does not show these warnings again.
   // A stopped call shows nothing more to the shopper.
   async function changeCart(
-    write: () => Promise<Schemas["Cart"]>,
+    write: (signal: AbortSignal) => Promise<{ data: Schemas["Cart"] }>,
     stop: AbortSignal,
   ) {
-    const result = await write();
-    consumeCartErrors();
+    const { data: result } = await write(stop).catch(async (error: unknown) => {
+      // The shop may have applied a write whose answer never arrived.
+      if (stop.aborted) await refreshCart().catch(() => {});
+      throw error;
+    });
+    await refreshCart(result);
     // A late answer can be older than a cart that a later call already changed.
     // The next call waits for the re-read, so the re-read cannot land after it.
     if (stop.aborted) await refreshCart().catch(() => {});
@@ -142,7 +143,7 @@ export function createWebMcpHandlers(page: WebMcpPage) {
     if (!stop.aborted) {
       for (const message of warnings) notifications.pushWarning(message);
     }
-    return shorten(warnings, 300);
+    return warnings;
   }
 
   // The tool reads the list itself, so its answer does not depend on when the
@@ -179,7 +180,7 @@ export function createWebMcpHandlers(page: WebMcpPage) {
       shown,
       categories: listing.total
         ? undefined
-        : categoryNames(await loadCategories()),
+        : categoryLabels(await loadCategories()),
     });
   }
 
@@ -224,18 +225,17 @@ export function createWebMcpHandlers(page: WebMcpPage) {
       const movedOn = navigations.since(madeAt);
       const name = readText(input.category, "category").toLowerCase();
       const menu = await unlessStopped(stop, loadCategories());
-      const category = menu.find(
-        (item) => categoryName(item).toLowerCase() === name,
-      );
-      if (!category) {
+      const found = menu.find(({ label }) => label.toLowerCase() === name);
+      if (!found) {
         if (!menu.length) {
           throw new Error("The shop menu did not load. Try again later.");
         }
         return {
           error: "The shop menu has no category with this name.",
-          categories: categoryNames(menu),
+          categories: categoryLabels(menu),
         };
       }
+      const { category } = found;
       const minPrice = readPrice(input.minPrice, "minPrice");
       const maxPrice = readPrice(input.maxPrice, "maxPrice");
       const filters = { "min-price": minPrice, "max-price": maxPrice };
@@ -286,7 +286,11 @@ export function createWebMcpHandlers(page: WebMcpPage) {
           : readCount(input.quantity, "quantity", 1);
       await loadCart(stop);
       const warnings = await changeCart(
-        () => addProduct({ id, quantity }),
+        (signal) =>
+          page.apiClient.invoke("addLineItem post /checkout/cart/line-item", {
+            body: { items: [{ id, quantity, type: "product" }] },
+            fetchOptions: { signal },
+          }),
         stop,
       );
       const line = cartLine(id);
@@ -307,7 +311,7 @@ export function createWebMcpHandlers(page: WebMcpPage) {
           },
         );
       }
-      return { ...currentCart(), warnings };
+      return { ...currentCart(), warnings: shorten(warnings, 300) };
     },
 
     async get_cart(_input, stop) {
@@ -327,13 +331,22 @@ export function createWebMcpHandlers(page: WebMcpPage) {
         );
       }
       const warnings = await changeCart(
-        () =>
+        (signal) =>
           quantity === 0
-            ? removeItemById(line.id)
-            : changeProductQuantity({ id: line.id, quantity }),
+            ? page.apiClient.invoke(
+                "removeLineItem post /checkout/cart/line-item/delete",
+                { body: { ids: [line.id] }, fetchOptions: { signal } },
+              )
+            : page.apiClient.invoke(
+                "updateLineItem patch /checkout/cart/line-item",
+                {
+                  body: { items: [{ id: line.id, quantity }] },
+                  fetchOptions: { signal },
+                },
+              ),
         stop,
       );
-      return { ...currentCart(), warnings };
+      return { ...currentCart(), warnings: shorten(warnings, 300) };
     },
 
     async go_to_checkout(_input, stop, madeAt) {
@@ -353,8 +366,5 @@ export function createWebMcpHandlers(page: WebMcpPage) {
     },
   } satisfies Record<WebMcpToolName, WebMcpToolHandler>;
 
-  return {
-    handlers,
-    dispose: page.navigations ? () => {} : navigations.stop,
-  };
+  return handlers;
 }

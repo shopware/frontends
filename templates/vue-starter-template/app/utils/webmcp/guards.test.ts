@@ -1,42 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
-import { nextTick, ref } from "vue";
+import { describe, expect, it } from "vitest";
 import type { NavigationGuard } from "vue-router";
 
-import { trackNavigations, unlessStopped, whenSet } from "./guards";
-
-describe("whenSet", () => {
-  it("resolves at once when the value is there", async () => {
-    const done = vi.fn();
-    void whenSet(ref({ lineItems: [] }), 1000).then(done);
-    await nextTick();
-    await Promise.resolve();
-    expect(done).toHaveBeenCalled();
-  });
-
-  it("waits until the value arrives", async () => {
-    const cart = ref<object>();
-    const done = vi.fn();
-    void whenSet(cart, 1000).then(done);
-    await nextTick();
-    expect(done).not.toHaveBeenCalled();
-
-    cart.value = { lineItems: [] };
-    await nextTick();
-    await Promise.resolve();
-    expect(done).toHaveBeenCalled();
-  });
-
-  it("gives up after the time limit", async () => {
-    vi.useFakeTimers();
-    const done = vi.fn();
-    void whenSet(ref(), 10_000).then(done);
-    await vi.advanceTimersByTimeAsync(9_999);
-    expect(done).not.toHaveBeenCalled();
-    await vi.advanceTimersByTimeAsync(1);
-    expect(done).toHaveBeenCalled();
-    vi.useRealTimers();
-  });
-});
+import { trackNavigations, unlessStopped } from "./guards";
 
 describe("unlessStopped", () => {
   it("gives the answer when nothing stops it", async () => {
