@@ -8,6 +8,8 @@ packages:
 minimumReleaseAge: 4320 ## 3 days
 minimumReleaseAgeExclude:
   - "@shopware/*"
+  # security fix for GHSA-ghv9-86vm-4v8m, published less than 3 days ago
+  - "cross-spawn@7.1.0"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"
@@ -18,16 +20,16 @@ overrides:
   "@vueuse/shared": 15.0.0
   "@vueuse/metadata": 15.0.0
   "@vueuse/integrations": 15.0.0
-  vue: 3.5.45
-  "@vue/compiler-core": 3.5.45
-  "@vue/compiler-dom": 3.5.45
-  "@vue/compiler-sfc": 3.5.45
-  "@vue/compiler-ssr": 3.5.45
-  "@vue/reactivity": 3.5.45
-  "@vue/runtime-core": 3.5.45
-  "@vue/runtime-dom": 3.5.45
-  "@vue/server-renderer": 3.5.45
-  "@vue/shared": 3.5.45
+  vue: 3.5.46
+  "@vue/compiler-core": 3.5.46
+  "@vue/compiler-dom": 3.5.46
+  "@vue/compiler-sfc": 3.5.46
+  "@vue/compiler-ssr": 3.5.46
+  "@vue/reactivity": 3.5.46
+  "@vue/runtime-core": 3.5.46
+  "@vue/runtime-dom": 3.5.46
+  "@vue/server-renderer": 3.5.46
+  "@vue/shared": 3.5.46
   "@tiptap/core": 3.30.5
   "js-yaml@>=4.0.0 <4.3.2": 4.3.2
   "sharp@<0.35.5": 0.35.5
@@ -48,10 +50,14 @@ overrides:
   "@intlify/core-base@<11.4.14": 11.4.16
   "@intlify/shared@<11.4.14": 11.4.16
   "seroval@<1.6.11": 1.6.12
-  "node-forge": 1.4.3
+  "node-forge": 1.4.4
   "follow-redirects": 1.16.2
-  "minimatch": 11.0.1
-  "glob": 14.0.2
+  "minimatch": 11.0.9
+  "glob": 14.0.6
+  "cross-spawn@>=7.0.0 <7.1.0": 7.1.0
+  "tar@<8.0.2": 8.0.2
+  "ws@>=8.0.0 <8.23.0": 8.23.1
+  "terser@>=5.0.0 <5.51.3": 5.51.4
 
 peerDependencyRules:
   ignoreMissing:
