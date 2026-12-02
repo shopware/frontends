@@ -24,7 +24,7 @@
     "@types/js-cookie": "3.0.6",
     "@types/node": "22.13.14",
     "@unocss/nuxt": "66.13.0",
-    "@vueuse/core": "15.0.0",
+    "@vueuse/core": "15.1.0",
     "typescript": "5.9.3",
     "vue-tsc": "3.3.14",
     "oxfmt": "0.78.0",
