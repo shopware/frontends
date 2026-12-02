@@ -123,7 +123,7 @@ Nuxt and Nitro emit these headers. A CDN such as Fastly still has to be configur
 
 ## Agent Tools (WebMCP)
 
-The starter registers shop tools for AI agents in the browser with [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web API that Chrome tests behind a flag. An agent can search, open a category, read a product, change the cart and open checkout. Searches and categories open on the page, and cart changes show in the cart. A small status line names every step, also the ones that change nothing on the page. No tool places an order. The shopper does that on the checkout page, and the cart and checkout pages have no tools.
+The starter registers shop tools for AI agents in the browser with [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web API that Chrome tests behind a flag. An agent can search, open a category, read a product, change the cart and open checkout. Searches and categories open on the page, and cart changes show in the cart. A small status line names every step, also the ones that change nothing on the page. No tool places an order. The shopper does that on the checkout page, and the cart and checkout pages have no tools. The order confirmation page has them again.
 
 The tools are off by default. Set `NUXT_PUBLIC_WEBMCP_ENABLED=true` to offer them.
 

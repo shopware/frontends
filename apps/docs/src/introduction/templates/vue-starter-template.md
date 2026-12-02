@@ -229,7 +229,7 @@ The Vue Starter Template can be extended using [Nuxt layers](https://nuxt.com/do
 
 The starter can offer shop tools to AI agents in the browser through [WebMCP](https://webmachinelearning.github.io/webmcp/), a proposed web API that Chrome tests behind a flag. An agent can search, open a category, read a product, change the cart and open checkout. It cannot place the order.
 
-The tools are off by default. Set `NUXT_PUBLIC_WEBMCP_ENABLED=true` to turn them on. The default layout serves them, so cart and checkout pages, which use their own layout, have no tools.
+The tools are off by default. Set `NUXT_PUBLIC_WEBMCP_ENABLED=true` to turn them on. The default layout serves them, so cart and checkout pages, which use their own layout, have no tools. The order confirmation page uses the default layout and has them again.
 
 The [template README](https://github.com/shopware/frontends/blob/main/templates/vue-starter-template/README.md#agent-tools-webmcp) explains each tool and how to try them.
 

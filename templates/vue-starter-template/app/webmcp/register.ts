@@ -80,9 +80,11 @@ export function registerWebMcpTools(
   // The handlers come soon after the app mounts, or after a layout change. A call
   // still waiting `grace` later is on a page that renders no <WebMcpTools />.
   let unserved = false;
+  let graceTimer: ReturnType<typeof setTimeout> | undefined;
   function expectHandlers() {
     unserved = false;
-    setTimeout(() => {
+    clearTimeout(graceTimer);
+    graceTimer = setTimeout(() => {
       unserved = !handlers;
       wake?.();
     }, grace);
@@ -120,8 +122,10 @@ export function registerWebMcpTools(
 
   watch(
     active,
-    (isActive, _wasActive, onCleanup) => {
+    (isActive, wasActive, onCleanup) => {
       if (!isActive || !modelContext) return;
+      // Back from cart or checkout: the new page brings its handlers.
+      if (wasActive === false && !handlers) expectHandlers();
       const page = new AbortController();
       onCleanup(() => page.abort());
 

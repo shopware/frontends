@@ -144,6 +144,40 @@ describe("registerWebMcpTools", () => {
     expect(await answer).toBe("read again");
   });
 
+  it("waits for the handlers again when the tools come back after a long stay elsewhere", async () => {
+    const serve = start({ timeout: 1000, grace: 10 });
+    const leave = serve({ read: async () => "read" });
+    // Like the cart page for longer than `grace`, then back to the shop.
+    active.value = false;
+    await nextTick();
+    leave();
+    await settle(15);
+    active.value = true;
+    await nextTick();
+
+    const answer = call("read");
+    await settle();
+    serve({ read: async () => "read again" });
+    expect(await answer).toBe("read again");
+  });
+
+  it("starts the wait anew when the tools come back sooner", async () => {
+    const serve = start({ timeout: 1000, grace: 50 });
+    const leave = serve({ read: async () => "read" });
+    active.value = false;
+    await nextTick();
+    leave();
+    await settle(30);
+    active.value = true;
+    await nextTick();
+
+    // The wait that began on leaving would end here.
+    const answer = call("read");
+    await settle(30);
+    serve({ read: async () => "read again" });
+    expect(await answer).toBe("read again");
+  });
+
   it("lets a call wait for the handlers", async () => {
     const serve = start();
     const answer = call("read");
