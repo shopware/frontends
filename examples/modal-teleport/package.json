@@ -12,7 +12,6 @@
   },
   "devDependencies": {
     "@unocss/nuxt": "66.13.0",
-    "@unocss/reset": "66.13.0",
     "@vueuse/core": "15.1.0",
     "nuxt": "4.7.0",
     "unocss": "66.13.0",
