@@ -1,6 +1,6 @@
-import { expect, test } from "../fixtures";
+import { expect, test } from "../../fixtures";
 
-test.describe("Add review", { tag: "@frontends" }, () => {
+test.describe("Add review", { tag: ["@frontends", "@writes-customer"] }, () => {
   test.beforeEach(async ({ homePage, registrationPage }) => {
     await homePage.visitMainPage();
     // A fresh customer: the backend takes one review per customer and product.
@@ -9,10 +9,14 @@ test.describe("Add review", { tag: "@frontends" }, () => {
     await registrationPage.createUser();
   });
 
-  test("Add product review", async ({ page, homePage, productPage }) => {
+  test("Add product review", async ({
+    homePage,
+    productPage,
+    wishlistPage,
+  }) => {
     await homePage.openCartPage();
-    await page.getByTestId("header-wishlist-button").waitFor();
+    await wishlistPage.wishlistButton.waitFor();
     await productPage.fillReviewForm();
-    await expect(page.getByTestId("review-success-message")).toBeVisible();
+    await expect(productPage.reviewSuccessMessage).toBeVisible();
   });
 });

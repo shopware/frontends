@@ -42,11 +42,12 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nuxt/devtools-kit": "4.2.0",
+    "@nuxt/devtools-kit": "4.2.2",
     "@nuxt/kit": "4.7.0",
     "@shopware/composables": "workspace:*",
     "@shopware/helpers": "workspace:*",
     "@shopware/api-client": "workspace:*",
+    "@types/js-cookie": "3.0.6",
     "defu": "6.1.7",
     "h3": "1.15.11",
     "js-cookie": "3.0.7"

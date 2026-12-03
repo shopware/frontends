@@ -46,18 +46,22 @@ function requireStoreApi(storeApi: { value?: StoreApi }) {
   return storeApi.value;
 }
 
+async function storeApiHeaders(page: Page, accessKey: string) {
+  const contextToken = (await page.context().cookies()).find(
+    (cookie) => cookie.name === "sw-context-token",
+  )?.value;
+  return {
+    "sw-access-key": accessKey,
+    ...(contextToken ? { "sw-context-token": contextToken } : {}),
+  };
+}
+
 async function sessionContext(page: Page, storeApi: { value?: StoreApi }) {
   const { endpoint, accessKey } = requireStoreApi(storeApi);
   let context: SessionContext | undefined;
   await expect(async () => {
-    const contextToken = (await page.context().cookies()).find(
-      (cookie) => cookie.name === "sw-context-token",
-    )?.value;
     const response = await page.request.get(`${endpoint}/context`, {
-      headers: {
-        "sw-access-key": accessKey,
-        ...(contextToken ? { "sw-context-token": contextToken } : {}),
-      },
+      headers: await storeApiHeaders(page, accessKey),
       timeout: STORE_API_TIMEOUT,
     });
     expect(
@@ -140,4 +144,80 @@ export async function registerCustomer(
     );
   }
   return customer as Customer;
+}
+
+type Product = {
+  id: string;
+  name?: string | null;
+  translated?: { name?: string | null };
+};
+
+async function findProduct(
+  page: Page,
+  storeApi: { value?: StoreApi },
+  filter: Record<string, unknown>[],
+) {
+  await expect
+    .poll(() => storeApi.value, {
+      message: "The storefront sent no store-api request with an access key.",
+      timeout: 30_000,
+    })
+    .toBeTruthy();
+  const { endpoint, accessKey } = requireStoreApi(storeApi);
+
+  let product: Product | undefined;
+  await expect(async () => {
+    const response = await page.request.post(`${endpoint}/product`, {
+      headers: await storeApiHeaders(page, accessKey),
+      timeout: STORE_API_TIMEOUT,
+      data: {
+        limit: 1,
+        filter: [
+          { type: "equals", field: "available", value: true },
+          ...filter,
+        ],
+      },
+    });
+    expect(
+      response.ok(),
+      `Product lookup failed with ${response.status()}: ${(await response.text()).slice(0, 200)}`,
+    ).toBe(true);
+    product = ((await response.json()) as { elements?: Product[] })
+      .elements?.[0];
+  }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 60_000 });
+
+  if (!product) {
+    throw new Error(
+      `No available product in this sales channel matches ${JSON.stringify(filter)}.`,
+    );
+  }
+  return product;
+}
+
+export async function productSearchTerm(
+  page: Page,
+  storeApi: { value?: StoreApi },
+) {
+  const product = await findProduct(page, storeApi, [
+    { type: "equals", field: "parentId", value: null },
+  ]);
+  const name = (product.translated?.name || product.name || "").trim();
+  if (!name) {
+    throw new Error(`Product ${product.id} has no name to search for.`);
+  }
+  return name.split(/\s+/).find((word) => word.length >= 3) ?? name;
+}
+
+export async function variantProductId(
+  page: Page,
+  storeApi: { value?: StoreApi },
+) {
+  const product = await findProduct(page, storeApi, [
+    {
+      type: "not",
+      queries: [{ type: "equals", field: "parentId", value: null }],
+    },
+    { type: "range", field: "parent.childCount", parameters: { gte: 2 } },
+  ]);
+  return product.id;
 }

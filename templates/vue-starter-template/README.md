@@ -147,8 +147,10 @@ The public demo backend has no UCP. To try it against your own Shopware:
 
    ```bash
    cd apps/e2e-tests
-   E2E_REQUIRE_UCP=1 BASE_E2E_URL=http://localhost:3000/ pnpm exec playwright test tests/agenticHandoff --project=chromium
+   E2E_REQUIRE_UCP=1 BASE_E2E_URL=http://localhost:3000/ pnpm exec playwright test tests/checkout/agent-handoff --project=chromium
    ```
+
+   `tests/checkout/agent-handoff-round-trip.spec.ts` goes one step further: the buyer places the order through this shop, and the agent's checkout read has to answer `completed` with the order. That needs a version of the plugin newer than 1.4.0, which records the orders buyers place themselves (shopware/agentic-commerce#391).
 
 In production, set `NUXT_AGENTIC_HANDOFF_STOREFRONT_HOSTS` to the shop's hosts. The server warns at startup while the handoff is on and the list is empty. Shopware resolves the sales channel from the host the proxy forwards, for discovery and for every UCP call, and builds `continue_url` from that channel's template. The proxy and the continue page answer only on the listed hosts, so a request cannot pick another channel. All of those hosts must belong to the sales channel of the configured access key: discovery, the adopt route and the browser use that one channel.
 

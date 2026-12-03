@@ -113,6 +113,15 @@ describe("ucp-proxy", () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
+  it("is off on a host that is not the shop's", async () => {
+    const response = await send("/.well-known/ucp", {
+      headers: { "x-forwarded-host": "other.example.com" },
+    });
+
+    expect(response.status).toBe(404);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
   it("is off while the handoff is off", async () => {
     config.public.agenticHandoff.enabled = false;
 

@@ -1,6 +1,6 @@
 import type { APIRequestContext, BrowserContext } from "@playwright/test";
 
-import { expect, test } from "../fixtures";
+import { expect, test } from "../../fixtures";
 
 /**
  * The full agent journey against a Shopware with the agentic-commerce plugin:
@@ -19,8 +19,6 @@ const CONTINUE_URL = /\/checkout\/continue\/([A-Za-z0-9]{32})$/;
 const CONTINUE_BUTTON = { name: "Continue with this cart" };
 const REPLACES_NOTICE =
   "It replaces the cart in this browser and signs you out if you are signed in.";
-const SIGNED_IN =
-  '[data-testid="header-account-button"][data-logged-in="true"]';
 
 type JsonRpc = {
   result?: {
@@ -233,38 +231,36 @@ test.describe("Agent checkout handoff over UCP", { tag: "@frontends" }, () => {
     expect(await sessionToken(page.context())).toBe(own.token);
   });
 
-  test("a signed-in customer is told, and is signed out after confirming", async ({
-    page,
-    request,
-    baseURL,
-    customer,
-    homePage,
-    loginForm,
-    storeApi,
-  }) => {
-    await homePage.visitMainPage();
-    await homePage.clickOnSignIn();
-    await loginForm.login(customer.email, customer.password);
-    await expect(page.locator(SIGNED_IN)).toHaveCount(1, { timeout: 30_000 });
+  test(
+    "a signed-in customer is told, and is signed out after confirming",
+    {
+      tag: "@writes-customer",
+    },
+    async ({ page, request, baseURL, customer, homePage, storeApi }) => {
+      await homePage.loginAs(customer.email, customer.password);
 
-    const { url, token, title } = await agentCheckout(request, baseURL ?? "");
-    await page.goto(url);
-    await expect(page.getByText(REPLACES_NOTICE)).toBeVisible();
+      const { url, token, title } = await agentCheckout(request, baseURL ?? "");
+      await page.goto(url);
+      await expect(page.getByText(REPLACES_NOTICE)).toBeVisible();
 
-    await page.getByRole("button", CONTINUE_BUTTON).click();
-    await expect(page).toHaveURL(/\/checkout$/);
-    await expect(page.getByText(title).first()).toBeVisible();
-    expect(await sessionToken(page.context())).toBe(token);
+      await page.getByRole("button", CONTINUE_BUTTON).click();
+      await expect(page).toHaveURL(/\/checkout$/);
+      await expect(page.getByText(title).first()).toBeVisible();
+      expect(await sessionToken(page.context())).toBe(token);
 
-    // The agent's session holds no customer.
-    const { endpoint, accessKey } = storeApi.value ?? {};
-    expect(endpoint, "the Store API endpoint was not captured").toBeTruthy();
-    const context = await page.request.get(`${endpoint}/context`, {
-      headers: { "sw-access-key": accessKey ?? "", "sw-context-token": token },
-    });
-    expect(context.ok()).toBe(true);
-    expect(
-      ((await context.json()) as { customer?: unknown }).customer,
-    ).toBeFalsy();
-  });
+      // The agent's session holds no customer.
+      const { endpoint, accessKey } = storeApi.value ?? {};
+      expect(endpoint, "the Store API endpoint was not captured").toBeTruthy();
+      const context = await page.request.get(`${endpoint}/context`, {
+        headers: {
+          "sw-access-key": accessKey ?? "",
+          "sw-context-token": token,
+        },
+      });
+      expect(context.ok()).toBe(true);
+      expect(
+        ((await context.json()) as { customer?: unknown }).customer,
+      ).toBeFalsy();
+    },
+  );
 });

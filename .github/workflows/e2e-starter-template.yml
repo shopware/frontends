@@ -32,7 +32,7 @@ jobs:
           # skips.
           - leg: handoff-on
             handoff: "true"
-            specs: tests/agenticHandoff
+            specs: tests/checkout/agent-handoff
     # Above the step timeout below, so a slow run fails on the step.
     timeout-minutes: 45
     env:

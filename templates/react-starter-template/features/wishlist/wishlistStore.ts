@@ -36,6 +36,7 @@ export type WishlistStore = {
   refresh(): Promise<void>;
   add(productId: string): Promise<WishlistActionResult>;
   remove(productId: string): Promise<WishlistActionResult>;
+  clear(): Promise<WishlistActionResult>;
 };
 
 export const loadingWishlist: WishlistState = {
@@ -137,8 +138,8 @@ export function createWishlistStore(
   function write(
     productId: string,
     adding: boolean,
+    writeGeneration = generation,
   ): Promise<WishlistActionResult> {
-    const writeGeneration = generation;
     return enqueue(async () => {
       if (writeGeneration !== generation || !hasCustomer()) {
         return { ok: false, inWishlist: has(productId) };
@@ -168,6 +169,36 @@ export function createWishlistStore(
     });
   }
 
+  async function clear(): Promise<WishlistActionResult> {
+    const clearGeneration = generation;
+    const failure = (): WishlistActionResult => ({
+      ok: false,
+      inWishlist: true,
+      message: translate("messages.error"),
+    });
+    const removed = new Set<string>();
+    for (;;) {
+      if (
+        removed.size === 0 ||
+        snapshot.status !== "ready" ||
+        snapshot.count > 0
+      ) {
+        await refresh();
+      }
+      if (clearGeneration !== generation || snapshot.status !== "ready") {
+        return failure();
+      }
+      const batch = snapshot.productIds.filter((id) => !removed.has(id));
+      if (batch.length === 0) return { ok: true, inWishlist: false };
+      for (const id of batch) {
+        const result = await write(id, false, clearGeneration);
+        if (clearGeneration !== generation) return failure();
+        if (!result.ok) return result;
+        removed.add(id);
+      }
+    }
+  }
+
   return {
     getSnapshot: () => snapshot,
     subscribe(listener) {
@@ -194,5 +225,6 @@ export function createWishlistStore(
     refresh,
     add: (productId) => write(productId, true),
     remove: (productId) => write(productId, false),
+    clear,
   };
 }
