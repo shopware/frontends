@@ -8,7 +8,7 @@
     "test:e2e:ui": "playwright test --ui --grep @frontends",
     "test:examples": "playwright test -c examples.config.ts checkCodeExamples.spec.ts",
     "lint": "oxlint . && oxfmt --check . && pnpm run lint:selectors",
-    "lint:selectors": "if grep -rnE 'getByTestId|data-testid' tests; then echo 'Move these selectors into page-objects/.' >&2; exit 1; fi",
+    "lint:selectors": "test -d tests || { echo 'tests/ not found.' >&2; exit 1; }; if grep -rnE 'getByTestId|data-testid' tests; then echo 'Move these selectors into page-objects/.' >&2; exit 1; fi",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
     "start": "npx http-server"
   },
