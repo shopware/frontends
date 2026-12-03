@@ -30,7 +30,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `account`       | registration, login, password recovery, profile |
 | `wishlist`      | adding to and clearing the wishlist             |
 | `platform`      | sitemap, personal data isolation                |
-| `accessibility` | axe checks per page                             |
+| `accessibility` | axe checks, run with `--grep @accessibility`    |
 
 A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
 
@@ -50,7 +50,7 @@ Fixtures live in `fixtures/`, and specs import `test` and `expect` from `fixture
 
 ### Selectors live in page objects
 
-Specs under `tests/` never select by test id. Every `getByTestId` call and `data-testid` selector belongs in a page object under `page-objects/`, and specs use its locators and methods. The test ids are a contract shared by the starter templates, so keeping them in one place keeps a renamed id to a one-line change. `pnpm run lint` fails when either appears under `tests/`.
+Specs under `tests/` never select by test id. Every `getByTestId` call and `data-testid` selector belongs in a page object under `page-objects/`, and specs use its locators and methods. The test ids are a contract shared by the starter templates, so a renamed id never touches a spec. `pnpm run lint` fails when either appears under `tests/`.
 
 ## Tags
 
@@ -61,11 +61,13 @@ Specs under `tests/` never select by test id. Every `getByTestId` call and `data
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
-Area is the folder, not a tag. A test that creates data on the backend carries a `@writes-*` tag, so a run against a shared backend you must not write to, such as the public demo, leaves them out:
+Area is the folder, not a tag. A test that creates a customer or an order carries a `@writes-*` tag. The nightly runs them against the public demo, which we own. On a backend you do not own, leave them out:
 
 ```sh
 pnpm run test:e2e --grep-invert "@writes-" --project=chromium --workers=1
 ```
+
+The tags are enforced: the `customer` and `registrationPage` fixtures fail a test that lacks `@writes-customer`, and `checkoutPage` fails one that lacks `@writes-order`, so no test writes unmarked.
 
 ## Run tests
 
@@ -77,7 +79,12 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Two specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Two specs still fail there:
+
+- `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
+- `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
+
+#2914 to #2922 track the rest of the work to run one suite against any storefront.
 
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
@@ -108,18 +115,19 @@ Only `BASE_E2E_URL` changes between storefronts; the command is the same for eve
 BASE_E2E_URL=http://localhost:3000/ pnpm run test:e2e --project=chromium --workers=1
 ```
 
-The suite never knows which template serves the URL. It waits for rendered state, such as the URL, visible content, a notification or a counter, never for the Store API requests a template happens to send from the browser. A listing that Next.js renders on the server sends none, and still passes the same way as one Nuxt fetches on the client. The listing pages expose what they rendered on `data-testid="listing-results"` (`data-sorting`, `data-manufacturer`, `data-properties`), and the listing page objects wait on those.
+The goal is a suite that does not know which template serves the URL. Page objects wait for rendered state, such as the URL, visible content, a notification or a counter, not for the Store API requests a template happens to send from the browser. A listing that Next.js renders on the server sends none, and still passes the same way as one Nuxt fetches on the client. The listing pages expose what they rendered on `data-testid="listing-results"` (`data-sorting`, `data-manufacturer`, `data-properties`), and the listing page objects wait on those. The known exceptions are the `storeApi` fixture, which learns the endpoint and access key from the first browser `/store-api` request, and the `react-starter-template` failures listed above.
 
 ## Switch the backend
 
-Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, such as a local one at `http://localhost:8000`, start the storefront with its environment variables set instead of editing the template's config. The names differ per framework, and [templates/manifest.json](../../templates/manifest.json) lists them in each template's `env`. For the two starters:
+Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, such as a local one at `http://localhost:8000`, start the storefront with its environment variables set instead of editing the template's config. The names differ per framework, and [templates/manifest.json](../../templates/manifest.json) lists them in each template's `env`. For `vue-starter-template`:
 
-| Template                 | Store API endpoint              | Access token                        | Storefront URL registered in the sales channel |
-| ------------------------ | ------------------------------- | ----------------------------------- | ---------------------------------------------- |
-| `vue-starter-template`   | `NUXT_PUBLIC_SHOPWARE_ENDPOINT` | `NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN` | `NUXT_PUBLIC_SHOPWARE_DEV_STOREFRONT_URL`      |
-| `react-starter-template` | `SHOPWARE_ENDPOINT`             | `SHOPWARE_ACCESS_TOKEN`             | `SHOPWARE_DEV_STOREFRONT_URL`                  |
+```sh
+NUXT_PUBLIC_SHOPWARE_ENDPOINT=http://localhost:8000/store-api/ \
+NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN=<sales channel access key> \
+  pnpm --filter vue-starter-template preview
+```
 
-Both read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
+The starters read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
 
 The sitemap specs depend on setup outside the suite. The backend must have generated a sitemap for the sales channel (`bin/console sitemap:generate`), which a fresh local backend has not. `react-starter-template` serves no sitemap until `STOREFRONT_URL` is set; `vue-starter-template` builds its links from the request host unless `NUXT_PUBLIC_SITE_URL` is set. Either variable must name the origin of `BASE_E2E_URL`, since the specs expect every listed file on the host they test.
 

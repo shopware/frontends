@@ -1,3 +1,5 @@
+import { expect } from "@playwright/test";
+
 import { CartPage } from "../page-objects/CartPage";
 import { CategoryPage } from "../page-objects/CategoryPage";
 import { CheckoutPage } from "../page-objects/CheckoutPage";
@@ -48,13 +50,19 @@ export const test = base.extend<{
   cartPage: async ({ page }, use) => {
     await use(new CartPage(page));
   },
-  checkoutPage: async ({ page, storeApi }, use) => {
+  checkoutPage: async ({ page, storeApi }, use, testInfo) => {
+    expect(testInfo.tags, "tag this test @writes-order").toContain(
+      "@writes-order",
+    );
     await use(new CheckoutPage(page, storeApi));
   },
   loginForm: async ({ page }, use) => {
     await use(new LoginForm(page));
   },
-  registrationPage: async ({ page, storeApi }, use) => {
+  registrationPage: async ({ page, storeApi }, use, testInfo) => {
+    expect(testInfo.tags, "tag this test @writes-customer").toContain(
+      "@writes-customer",
+    );
     await use(new RegisterForm(page, storeApi));
   },
   myAccountPage: async ({ page }, use) => {

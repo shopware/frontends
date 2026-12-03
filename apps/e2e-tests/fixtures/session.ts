@@ -21,7 +21,10 @@ export const test = base.extend<{
   ],
 
   customer: [
-    async ({ page, storeApi }, use) => {
+    async ({ page, storeApi }, use, testInfo) => {
+      expect(testInfo.tags, "tag this test @writes-customer").toContain(
+        "@writes-customer",
+      );
       if (!page.url().startsWith("http")) await page.goto("/");
       await expect
         .poll(() => storeApi.value, {
