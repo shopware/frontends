@@ -33,14 +33,18 @@ export class PasswordRecoveryPage {
       "reset-password-confirm-password-input",
     );
     this.resetSubmitButton = page.getByTestId("reset-password-submit-button");
-    this.resetSuccessMessage = page.getByTestId(
-      "reset-password-success-message",
-    );
+    this.resetSuccessMessage = page
+      .getByTestId("reset-password-success-message")
+      .or(page.getByTestId("notification-element-success"))
+      .first();
     this.resetExpiredMessage = page.getByTestId(
       "reset-password-expired-message",
     );
     this.resetRetryButton = page.getByTestId("reset-password-retry-button");
-    this.errorNotification = page.getByTestId("notification-element-danger");
+    this.errorNotification = page
+      .getByTestId("notification-element-danger")
+      .or(this.recoverForm.getByRole("alert"))
+      .first();
   }
 
   async visitRecoverPage() {
