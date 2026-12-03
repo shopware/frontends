@@ -14,7 +14,11 @@ import {
 } from "@nuxt/kit";
 import { defu } from "defu";
 
-import { isConfigDeprecated } from "./utils";
+import {
+  isConfigDeprecated,
+  runtimeConfigEnvName,
+  stripSecretConfigKeys,
+} from "./utils";
 const MODULE_ID = "@shopware/nuxt3";
 
 export default defineNuxtModule<ShopwareNuxtOptions>({
@@ -30,10 +34,40 @@ export default defineNuxtModule<ShopwareNuxtOptions>({
       nuxt.options.runtimeConfig.shopware || {},
       options || {},
     );
-    nuxt.options.runtimeConfig.public.shopware = defu(
-      nuxt.options.runtimeConfig.public.shopware || {},
-      options || {},
+    // Public runtime config is serialized into the page payload, so anything
+    // secret-like (Admin API credentials, passwords...) is removed from it and
+    // moved to the private `runtimeConfig.shopware`, where values already set
+    // there win. This runs at build time only: NUXT_PUBLIC_* env vars applied
+    // at runtime are not filtered.
+    const {
+      config: publicShopwareConfig,
+      stripped,
+      strippedPaths,
+    } = stripSecretConfigKeys(
+      defu(nuxt.options.runtimeConfig.public.shopware || {}, options || {}),
+      "shopware",
     );
+    nuxt.options.runtimeConfig.public.shopware = publicShopwareConfig;
+    if (strippedPaths.length) {
+      nuxt.options.runtimeConfig.shopware = defu(
+        nuxt.options.runtimeConfig.shopware,
+        stripped,
+      );
+    }
+    for (const path of strippedPaths) {
+      // Nitro only applies an env var to a key that exists in the built
+      // config, so a NUXT_PUBLIC_* variable for a stripped key is now ignored
+      // and the private copy keeps its build-time value (often "").
+      const location = path.includes("[")
+        ? "Values inside arrays are not moved: check that it is set in private `runtimeConfig.shopware` (module options already are). "
+        : `Its build-time value is kept in private \`runtimeConfig.shopware\`. If you set it at runtime through ${runtimeConfigEnvName(`public.${path}`)}, rename that variable to ${runtimeConfigEnvName(path)}: the public one is now ignored. `;
+      logger.warn(
+        `Removed "${path}" from public runtime config: it looks like a secret and public config is sent to every visitor's browser. ` +
+          location +
+          `Read it only in \`server/\` routes, from \`useRuntimeConfig().shopware\`, and set secrets through NUXT_SHOPWARE_* (never NUXT_PUBLIC_*) environment variables. ` +
+          `See https://developer.shopware.com/frontends/best-practices/deployment.html#credentials-and-secrets`,
+      );
+    }
     const resolvedPublicShopwareConfig = nuxt.options.runtimeConfig.public
       .shopware as ShopwareNuxtOptions;
     const resolvedPrivateShopwareConfig = nuxt.options.runtimeConfig

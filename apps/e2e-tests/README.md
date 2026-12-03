@@ -50,7 +50,7 @@ Fixtures live in `fixtures/`, and specs import `test` and `expect` from `fixture
 
 ### Selectors live in page objects
 
-Specs under `tests/` never select by test id. Every `getByTestId` call and `data-testid` selector belongs in a page object under `page-objects/`, and specs use its locators and methods. The test ids are a contract shared by the starter templates, so keeping them in one place keeps a renamed id to a one-line change. `pnpm run lint` fails when either appears under `tests/`.
+Specs under `tests/` never select by test id. Every `getByTestId` call and `data-testid` selector belongs in a page object under `page-objects/`, and specs use its locators and methods. The test ids are a contract shared by the starter templates, so a renamed id never touches a spec. `pnpm run lint` fails when either appears under `tests/`.
 
 ## Tags
 
@@ -61,11 +61,13 @@ Specs under `tests/` never select by test id. Every `getByTestId` call and `data
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
-Area is the folder, not a tag. A test that creates data on the backend carries a `@writes-*` tag, so a run against a shared backend you must not write to, such as the public demo, leaves them out:
+Area is the folder, not a tag. A test that creates a customer or an order carries a `@writes-*` tag. The nightly runs them against the public demo, which we own. On a backend you do not own, leave them out:
 
 ```sh
 pnpm run test:e2e --grep-invert "@writes-" --project=chromium --workers=1
 ```
+
+The tags are enforced: the `customer` and `registrationPage` fixtures fail a test that lacks `@writes-customer`, and `checkoutPage` fails one that lacks `@writes-order`, so no test writes unmarked.
 
 ## Run tests
 
@@ -77,9 +79,8 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. These still fail there:
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there:
 
-- `account/password-recovery.spec.ts`: "Recovery request keeps the form when the API is unreachable" and "… rate limited" expect a `notification-element-danger` notification, and React shows an inline `role="alert"` in the form. "sets a new password with a valid link" expects `reset-password-success-message`, and React shows a toast and redirects to the login page.
 - `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
 - `platform/personalized-pages.spec.ts` asserts Nuxt's `data-ssr="false"`; #2918 replaces it.
 - `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
