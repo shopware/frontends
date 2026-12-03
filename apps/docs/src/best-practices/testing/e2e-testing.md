@@ -67,7 +67,7 @@ test.describe("Login user", { tag: ["@frontends", "@writes-customer"] }, () => {
 
 <!-- /automd -->
 
-A test that creates data on the backend carries a `@writes-*` tag. Against a backend you must not write to, such as the public demo, leave those tests out:
+A test that creates a customer or an order carries a `@writes-*` tag. The nightly run includes them against the public demo. Against a backend you do not own, leave those tests out:
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/best-practices/testing/e2e-testing/run-demo-safe.sh" code lang="bash" no-name -->
 
