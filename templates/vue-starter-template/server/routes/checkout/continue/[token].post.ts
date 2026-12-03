@@ -15,9 +15,14 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, statusMessage: "Forbidden" });
   }
 
+  // The form carries the language of the confirm page, so the buyer stays in it.
+  const form = await readBody<{ locale?: unknown } | undefined>(event);
+  const prefix = getRequestLocalePrefix(event, form?.locale);
+  const cart = `${prefix}/checkout/cart`;
+
   const token = getRouterParam(event, "token") ?? "";
   if (!CONTEXT_TOKEN_PATTERN.test(token)) {
-    return sendRedirect(event, "/checkout/cart?handoff=invalid", 303);
+    return sendRedirect(event, `${cart}?handoff=invalid`, 303);
   }
 
   const apiClient = createServerApiClient({ contextToken: token });
@@ -36,8 +41,8 @@ export default defineEventHandler(async (event) => {
     // registration or a placed order) with an empty cart. Adopting it would
     // only replace the buyer's current cart with nothing.
     if (!signedIn) {
-      const cart = await apiClient.invoke("readCart get /checkout/cart");
-      lineItemCount = cart.data.lineItems?.length ?? 0;
+      const agentCart = await apiClient.invoke("readCart get /checkout/cart");
+      lineItemCount = agentCart.data.lineItems?.length ?? 0;
     }
   } catch (error) {
     // A backend failure is not an expired link. Say so, and leave a trace
@@ -51,11 +56,11 @@ export default defineEventHandler(async (event) => {
     console.error(
       `[agentic-handoff] could not read the agent's session: ${reason}`,
     );
-    return sendRedirect(event, "/checkout/cart?handoff=error", 303);
+    return sendRedirect(event, `${cart}?handoff=error`, 303);
   }
 
   if (signedIn || lineItemCount === 0) {
-    return sendRedirect(event, "/checkout/cart?handoff=unavailable", 303);
+    return sendRedirect(event, `${cart}?handoff=unavailable`, 303);
   }
 
   // Same cookie, and same Secure rule, as the nuxt-module writes on context
@@ -68,5 +73,5 @@ export default defineEventHandler(async (event) => {
     maxAge: 60 * 60 * 24 * 365,
   });
 
-  return sendRedirect(event, "/checkout", 303);
+  return sendRedirect(event, `${prefix}/checkout`, 303);
 });

@@ -99,6 +99,33 @@ export function isStorefrontHost(event: H3Event): boolean {
   );
 }
 
+// The path prefix of the language the buyer confirmed in. The value comes from
+// the form, so only a configured locale gets one; the default locale has none.
+export function getLocalePrefix(
+  locale: unknown,
+  codes: (string | undefined)[],
+  defaultLocale: string | undefined,
+): string {
+  return typeof locale === "string" &&
+    locale !== defaultLocale &&
+    codes.includes(locale)
+    ? `/${locale}`
+    : "";
+}
+
+export function getRequestLocalePrefix(
+  event: H3Event,
+  locale: unknown,
+): string {
+  const { locales = [], defaultLocale } = useRuntimeConfig(event).public.i18n;
+
+  return getLocalePrefix(
+    locale,
+    locales.map((entry) => (typeof entry === "string" ? entry : entry.code)),
+    defaultLocale,
+  );
+}
+
 export function getShopwareOrigin(event: H3Event): string {
   const origin =
     useRuntimeConfig(event).agenticHandoff.shopwareOrigin ||

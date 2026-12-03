@@ -104,6 +104,16 @@ describe("ucp-proxy", () => {
     expect(headers["sw-context-token"]).toBe("agentsession0000000000000000001");
   });
 
+  it("keeps the shopper's cookies on the storefront", async () => {
+    await send("/ucp/mcp", {
+      method: "POST",
+      body: "{}",
+      headers: { cookie: "sw-context-token=buyersession00000000000000000001" },
+    });
+
+    expect(forwarded().headers.cookie).toBeUndefined();
+  });
+
   it("does not proxy other paths", async () => {
     for (const path of ["/", "/ucp", "/ucpx/y", "/.well-known/ucpx"]) {
       const response = await send(path);

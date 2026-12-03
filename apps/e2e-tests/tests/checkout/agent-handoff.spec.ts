@@ -305,6 +305,26 @@ test.describe("Agent checkout handoff", { tag: "@frontends" }, () => {
     expect(await sessionToken(page.context())).toBe(before);
   });
 
+  test("the redirects keep the language of the confirm page", async ({
+    page,
+    request,
+  }) => {
+    test.skip(!enabled, "the handoff is off on this host");
+    const response = await request.post(`${CONTINUE}not-a-token`, {
+      headers: SAME_ORIGIN,
+      form: { locale: "de-DE" },
+      maxRedirects: 0,
+    });
+    expect(response.headers().location).toBe(
+      "/de-DE/checkout/cart?handoff=invalid",
+    );
+
+    // The page sends its own locale with the form.
+    await page.goto(`/de-DE${CONTINUE}${UNKNOWN_TOKEN}`);
+    await page.locator('form[method="post"] button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/de-DE\/checkout\/cart$/);
+  });
+
   test("the cart explains a rejected link and cleans the URL", async ({
     page,
   }) => {

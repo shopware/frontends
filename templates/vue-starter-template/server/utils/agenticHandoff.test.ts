@@ -2,6 +2,7 @@ import type { H3Event } from "h3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  getLocalePrefix,
   getShopwareOrigin,
   isAllowedHost,
   isSameOriginPost,
@@ -55,6 +56,21 @@ describe("isAllowedHost", () => {
     expect(isAllowedHost("localhost", list)).toBe(false);
     expect(isAllowedHost("localhost:3001", list)).toBe(false);
   });
+});
+
+describe("getLocalePrefix", () => {
+  const codes = ["en-GB", "de-DE"];
+
+  it("prefixes a configured locale that is not the default", () => {
+    expect(getLocalePrefix("de-DE", codes, "en-GB")).toBe("/de-DE");
+  });
+
+  it.each(["en-GB", "fr-FR", "/evil.test", "", undefined, ["de-DE"]])(
+    "gives no prefix for %j",
+    (locale) => {
+      expect(getLocalePrefix(locale, codes, "en-GB")).toBe("");
+    },
+  );
 });
 
 describe("isSameOriginPost", () => {

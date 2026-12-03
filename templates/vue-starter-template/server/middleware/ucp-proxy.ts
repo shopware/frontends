@@ -5,8 +5,9 @@
 const PAYLOAD_METHODS = new Set(["PATCH", "POST", "PUT", "DELETE"]);
 
 // Shopware trusts what this server says about the hop, so nothing the client
-// says about it may pass through. proxyRequest would forward all of these.
-const HOP_HEADERS = /^(?:forwarded|x-forwarded-.*|x-real-ip)$/;
+// says about it may pass through. The cookies belong to the storefront: UCP
+// reads its session from headers. proxyRequest would forward all of these.
+const DROPPED_HEADERS = /^(?:forwarded|x-forwarded-.*|x-real-ip|cookie)$/;
 
 export default defineEventHandler(async (event) => {
   if (!isHandoffEnabled(event) || !isStorefrontHost(event)) {
@@ -26,7 +27,7 @@ export default defineEventHandler(async (event) => {
 
   const headers: Record<string, string> = {};
   for (const [name, value] of Object.entries(getProxyRequestHeaders(event))) {
-    if (typeof value === "string" && !HOP_HEADERS.test(name)) {
+    if (typeof value === "string" && !DROPPED_HEADERS.test(name)) {
       headers[name] = value;
     }
   }

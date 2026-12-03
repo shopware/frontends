@@ -13,6 +13,10 @@ const config = {
   agenticHandoff: { shopwareOrigin: "", storefrontHosts: HOST },
   public: {
     agenticHandoff: { enabled: true },
+    i18n: {
+      defaultLocale: "en-GB",
+      locales: [{ code: "en-GB" }, { code: "de-DE" }],
+    },
     shopware: { endpoint: "https://api.example.com/store-api" },
   },
 };
@@ -23,6 +27,7 @@ for (const name of [
   "createError",
   "getRequestHeaders",
   "getRouterParam",
+  "readBody",
   "sendRedirect",
   "setCookie",
   "getRequestHost",
@@ -44,11 +49,17 @@ const handle = h3.toWebHandler(
     .use(h3.createRouter().post("/checkout/continue/:token", adopt)),
 );
 
-function post(token: string, headers: Record<string, string> = SAME_ORIGIN) {
+function post(
+  token: string,
+  headers: Record<string, string> = SAME_ORIGIN,
+  locale?: string,
+) {
   return handle(
     new Request(`https://${HOST}/checkout/continue/${token}`, {
       method: "POST",
       headers,
+      // What the confirm page's form sends.
+      body: locale === undefined ? undefined : new URLSearchParams({ locale }),
     }),
   );
 }
@@ -188,6 +199,26 @@ describe("POST /checkout/continue/[token]", () => {
     expect(cookie).toContain("Secure");
     expect(cookie).not.toContain("HttpOnly");
   });
+
+  it.each([
+    ["de-DE", "/de-DE"],
+    ["en-GB", ""],
+    ["fr-FR", ""],
+    ["/evil.test", ""],
+  ])(
+    "keeps the buyer in the language of the form: %s",
+    async (locale, prefix) => {
+      backend({ lineItems: [{}] });
+
+      const adopted = await post(TOKEN, SAME_ORIGIN, locale);
+      expect(adopted.headers.get("location")).toBe(`${prefix}/checkout`);
+
+      const refused = await post("not-a-token", SAME_ORIGIN, locale);
+      expect(refused.headers.get("location")).toBe(
+        `${prefix}/checkout/cart?handoff=invalid`,
+      );
+    },
+  );
 
   it("accepts a same-origin post that carries Origin instead of Sec-Fetch-Site", async () => {
     backend({ lineItems: [{}] });

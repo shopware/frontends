@@ -6,6 +6,7 @@ definePageMeta({
 // A UCP continue_url lands here. Nothing changes until the buyer submits the
 // form: the POST route then adopts the agent's cart as this browser's session.
 const route = useRoute();
+const { locale } = useI18n();
 const localePath = useLocalePath();
 const { formatLink } = useInternationalization(localePath);
 
@@ -52,6 +53,7 @@ useHead({
       :action="`/checkout/continue/${encodeURIComponent(token)}`"
       class="mt-10 flex flex-col sm:flex-row justify-center gap-4"
     >
+      <input type="hidden" name="locale" :value="locale" />
       <button
         type="submit"
         class="bg-brand-primary text-brand-on-primary text-center font-bold leading-6 py-3 px-4 rounded-md"

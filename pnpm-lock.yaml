@@ -1707,6 +1707,9 @@ importers:
       '@vue/compiler-sfc':
         specifier: 3.5.46
         version: 3.5.46
+      h3:
+        specifier: 1.15.11
+        version: 1.15.11
       oxfmt:
         specifier: 0.78.0
         version: 0.78.0(@astrojs/compiler-rs@0.5.2)
