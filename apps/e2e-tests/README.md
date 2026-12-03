@@ -57,11 +57,13 @@ Fixtures live in `fixtures/`, and specs import `test` and `expect` from `fixture
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
-Area is the folder, not a tag. A test that creates data on the backend carries a `@writes-*` tag, so a run against a shared backend you must not write to, such as the public demo, leaves them out:
+Area is the folder, not a tag. A test that creates a customer or an order carries a `@writes-*` tag. The nightly runs them against the public demo, which we own. On a backend you do not own, leave them out:
 
 ```sh
 pnpm run test:e2e --grep-invert "@writes-" --project=chromium --workers=1
 ```
+
+The tags are enforced: the `customer` and `registrationPage` fixtures fail a test that lacks `@writes-customer`, and `checkoutPage` fails one that lacks `@writes-order`, so no test writes unmarked.
 
 ## Run tests
 

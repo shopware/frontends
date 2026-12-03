@@ -146,8 +146,8 @@ written there:
   `BASE_E2E_URL`. Specs sit in `tests/<shop area>/`; run one area with
   `pnpm --filter e2e-tests test:e2e tests/checkout`. They select on the
   starter's test ids, so they fail on `vue-demo-store`. `@writes-*` marks
-  register, sign-in and order tests; `--grep-invert "@writes-"` is the demo-safe
-  run. CI: `e2e-starter-template.yml`, nightly or dispatched; ungated, Slack only.
+  register, sign-in and order tests; skip them on a backend you do not own.
+  CI: `e2e-starter-template.yml`, nightly or dispatched; ungated, Slack only.
 - The `@accessibility` specs share those page objects and run the same way:
 
 ```bash
