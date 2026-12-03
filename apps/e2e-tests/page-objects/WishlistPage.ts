@@ -37,8 +37,10 @@ export class WishlistPage {
   }
 
   async addFirstProductToCart() {
+    const added = addedToCartNotification(this.page);
+    await expect(added).toBeHidden();
     await this.addToCartButton.first().click();
-    await expect(addedToCartNotification(this.page)).toBeVisible({
+    await expect(added).toBeVisible({
       timeout: 30000,
     });
   }

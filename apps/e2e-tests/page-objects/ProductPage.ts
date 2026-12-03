@@ -43,6 +43,7 @@ export class ProductPage {
 
   async addToCart() {
     const added = addedToCartNotification(this.page);
+    await expect(added).toBeHidden();
 
     await expect(async () => {
       await expect(this.addToCartButton).toBeVisible();
