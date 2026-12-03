@@ -62,11 +62,13 @@ Specs under `tests/` never select by test id. Every `getByTestId` call and `data
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
-Area is the folder, not a tag. A test that creates data on the backend carries a `@writes-*` tag, so a run against a shared backend you must not write to, such as the public demo, leaves them out:
+Area is the folder, not a tag. A test that creates a customer or an order carries a `@writes-*` tag. The nightly runs them against the public demo, which we own. On a backend you do not own, leave them out:
 
 ```sh
 pnpm run test:e2e --grep-invert "@writes-" --project=chromium --workers=1
 ```
+
+The tags are enforced: the `customer` and `registrationPage` fixtures fail a test that lacks `@writes-customer`, and `checkoutPage` fails one that lacks `@writes-order`, so no test writes unmarked.
 
 ## Feature flags
 
@@ -100,7 +102,7 @@ To run the suite in CI against a deployed storefront instead, such as a pull req
 gh workflow run e2e-starter-template.yml --ref <branch> -f base_url=<url>
 ```
 
-With `base_url` the workflow skips building and starting the starter. Add `-f grep_invert=@writes-` when the storefront talks to a backend you do not own, such as the public demo. A dispatch from a branch other than `main` does not notify Slack when it fails.
+With `base_url` the workflow skips building and starting the starter. Add `-f grep_invert=@writes-` when the storefront talks to a backend you do not own. A dispatch from a branch other than `main` does not notify Slack when it fails.
 
 `react-starter-template` has no scheduled run; point `BASE_E2E_URL` or the workflow's `base_url` at it. Two specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
 
