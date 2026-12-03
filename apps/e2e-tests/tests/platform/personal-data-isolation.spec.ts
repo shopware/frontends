@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { test as base, expect } from "../../fixtures";
 import { CartPage } from "../../page-objects/CartPage";
 import { HomePage } from "../../page-objects/HomePage";
+import { LoginForm } from "../../page-objects/LoginPage";
 
 const PERSONAL_ROUTES = [
   "/checkout",
@@ -12,6 +13,7 @@ const PERSONAL_ROUTES = [
   "/wishlist",
 ];
 const LOCALE_PREFIXES = ["/de-DE", "/pl-PL"];
+const LOCALE_ROUTES = ["/checkout/cart", "/account"];
 
 const test = base.extend<{ visitor: Page }>({
   visitor: async ({ browser }, use) => {
@@ -34,7 +36,7 @@ test.describe(
       cartPage,
       request,
       visitor,
-    }) => {
+    }, testInfo) => {
       await homePage.loginAs(customer.email, customer.password);
       await homePage.visit("/account");
       await expect(homePage.content).toContainText(customer.email, {
@@ -49,18 +51,25 @@ test.describe(
         timeout: 30_000,
       });
 
-      const prefixes = [""];
+      const prefixes: string[] = [];
       for (const prefix of LOCALE_PREFIXES) {
         const status = (await request.get(prefix)).status();
-        if (status === 404) continue;
+        if (status === 404) {
+          testInfo.annotations.push({
+            type: "skipped-locale",
+            description: `${prefix} answered 404`,
+          });
+          continue;
+        }
         expect(status, `${prefix} answered ${status}`).toBeLessThan(400);
         prefixes.push(prefix);
       }
       const paths = [
         categoryPath,
         productPath,
+        ...PERSONAL_ROUTES,
         ...prefixes.flatMap((prefix) =>
-          PERSONAL_ROUTES.map((route) => `${prefix}${route}`),
+          LOCALE_ROUTES.map((route) => `${prefix}${route}`),
         ),
       ];
 
@@ -86,6 +95,12 @@ test.describe(
           true,
         );
         await expect(visitor.getByRole("banner"), path).toBeVisible();
+        if (/\/account(\/|$)/.test(path)) {
+          await expect(
+            new LoginForm(visitor).usernameInput,
+            path,
+          ).toBeVisible();
+        }
         const html = await response.text();
         for (const value of personalData) {
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
