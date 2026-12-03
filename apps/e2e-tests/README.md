@@ -16,6 +16,30 @@ Copy `.env.template` to `.env` and fill in the values. `BASE_E2E_URL` points at 
 
 No account has to exist on that storefront. Tests that sign in to an existing account take the `customer` fixture from `fixtures.ts`, which registers a fresh one through the Store API. The other signed-in tests register through the storefront's own form. Either way, the sales channel must not require double opt-in for registration.
 
+## Layout
+
+Specs are grouped by shop area, one folder per area under `tests/`:
+
+| Folder          | Covers                                          |
+| --------------- | ----------------------------------------------- |
+| `navigation`    | error pages, client-side routing                |
+| `catalog`       | category listing, search                        |
+| `product`       | variants, reviews                               |
+| `cart`          | adding to the cart                              |
+| `checkout`      | placing orders                                  |
+| `account`       | registration, login, password recovery, profile |
+| `wishlist`      | adding to and clearing the wishlist             |
+| `platform`      | sitemap, personalized pages                     |
+| `accessibility` | axe checks, run with `--grep @accessibility`    |
+
+A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
+
+```sh
+pnpm run test:e2e tests/checkout
+```
+
+`tooling/` holds the StackBlitz and code-example checks. They run through `examples.config.ts`, not `test:e2e`.
+
 ## Run tests
 
 ```sh
@@ -26,7 +50,7 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `errorPage.spec.ts`, `personalizedPages.spec.ts`, which #2918 replaces, and `sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, `platform/personalized-pages.spec.ts`, which #2918 replaces, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
 
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
