@@ -4,6 +4,7 @@ import { test as base, expect } from "../../fixtures";
 import { CartPage } from "../../page-objects/CartPage";
 import { HomePage } from "../../page-objects/HomePage";
 import { LoginForm } from "../../page-objects/LoginPage";
+import { readContextToken } from "../../utils/store-api";
 
 const PERSONAL_ROUTES = [
   "/checkout",
@@ -80,6 +81,8 @@ test.describe(
         );
       }
       await expect(homePage.signedIn).toBeVisible();
+      const customerToken = await readContextToken(homePage.page);
+      expect(customerToken, "the customer has no session cookie").toBeTruthy();
 
       const visitorHome = new HomePage(visitor);
       const visitorCart = new CartPage(visitor);
@@ -106,6 +109,15 @@ test.describe(
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
           await expect(visitorHome.content, path).not.toContainText(value);
         }
+        await expect
+          .poll(() => readContextToken(visitor), {
+            message: `${path} left the visitor without a session cookie`,
+          })
+          .toBeTruthy();
+        expect(
+          await readContextToken(visitor),
+          `${path} handed the customer's session to the visitor`,
+        ).not.toBe(customerToken);
         await expect(visitorHome.signedIn, path).toHaveCount(0);
         await expect(
           visitorCart.miniCartButton.filter({ hasText: /[1-9]/ }),

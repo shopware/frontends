@@ -51,10 +51,14 @@ function requireStoreApi(storeApi: { value?: StoreApi }) {
   return storeApi.value;
 }
 
-async function storeApiHeaders(page: Page, accessKey: string) {
-  const contextToken = (await page.context().cookies()).find(
+export async function readContextToken(page: Page) {
+  return (await page.context().cookies()).find(
     (cookie) => cookie.name === "sw-context-token",
   )?.value;
+}
+
+async function storeApiHeaders(page: Page, accessKey: string) {
+  const contextToken = await readContextToken(page);
   return {
     "sw-access-key": accessKey,
     ...(contextToken ? { "sw-context-token": contextToken } : {}),
