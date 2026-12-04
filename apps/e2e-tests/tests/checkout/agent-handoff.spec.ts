@@ -8,10 +8,10 @@ import type {
 } from "@playwright/test";
 
 import { expect, test } from "../../fixtures";
+import { isHandoffEnabled } from "../../utils/agent-handoff";
 import { registerCustomer } from "../../utils/store-api";
 
 const CONTINUE = "/checkout/continue/";
-const UCP_LINK = '</.well-known/ucp>; rel="service-meta"';
 const SAME_ORIGIN = { "sec-fetch-site": "same-origin" };
 // A valid shape the backend has never seen, so it answers with an empty cart.
 const UNKNOWN_TOKEN = "e2eHandoffUnknownToken0000000001";
@@ -83,9 +83,7 @@ test.describe("Agent checkout handoff", { tag: "@frontends" }, () => {
   let enabled = false;
 
   test.beforeAll(async ({ request }) => {
-    // The Link header is the public sign that the handoff is on.
-    const home = await request.get("/");
-    enabled = (home.headers().link ?? "").includes(UCP_LINK);
+    enabled = await isHandoffEnabled(request);
   });
 
   test("the continue page and route exist only while the handoff is on", async ({

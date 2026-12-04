@@ -143,11 +143,11 @@ The public demo backend has no UCP. To try it against your own Shopware:
 
 2. If Shopware answers the proxied requests with its domain-mapping error, let it trust this server as a proxy: `SYMFONY_TRUSTED_PROXIES=127.0.0.1,::1` and `SYMFONY_TRUSTED_HEADERS=x-forwarded-for,x-forwarded-host,x-forwarded-proto,x-forwarded-port` in its environment. Shopware's MCP endpoint also checks the upstream `Host` header, so the hostname of the Store API endpoint must be one of Shopware's allowed MCP hosts.
 3. Point `.env` at that instance, see above, set `NUXT_PUBLIC_AGENTIC_HANDOFF_ENABLED=true` and run `pnpm dev`.
-4. Run the end-to-end checks against it. The storefront host has to be one of the sales channel's domains, or the UCP calls behind the proxy fail. `E2E_REQUIRE_UCP=1` makes the UCP journey fail instead of skip when the shop turns out to have no UCP:
+4. Run the end-to-end checks against it. The storefront host has to be one of the sales channel's domains, or the UCP calls behind the proxy fail. `E2E_REQUIRE_UCP=1` makes the UCP journey fail instead of skip when the shop turns out to have no UCP. `E2E_HANDOFF_ENABLED=true` does the same for the handoff itself: the run fails when the storefront answers as if it is off.
 
    ```bash
    cd apps/e2e-tests
-   E2E_REQUIRE_UCP=1 BASE_E2E_URL=http://localhost:3000/ pnpm exec playwright test tests/checkout/agent-handoff --project=chromium
+   E2E_HANDOFF_ENABLED=true E2E_REQUIRE_UCP=1 BASE_E2E_URL=http://localhost:3000/ pnpm exec playwright test tests/checkout/agent-handoff --project=chromium
    ```
 
    `tests/checkout/agent-handoff-round-trip.spec.ts` goes one step further: the buyer places the order through this shop, and the agent's checkout read has to answer `completed` with the order. That needs a version of the plugin newer than 1.4.0, which records the orders buyers place themselves (shopware/agentic-commerce#391).

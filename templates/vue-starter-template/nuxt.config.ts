@@ -41,14 +41,15 @@ const personalizedPaths = [
 
 // Route rules match raw paths and know nothing about i18n, so each path is
 // repeated under every locale prefix. The default locale has none.
+const localePrefixes = locales.map((locale) =>
+  locale.code === defaultLocale ? "" : `/${locale.code}`,
+);
 const personalizedRules = Object.fromEntries(
-  locales
-    .map((locale) => (locale.code === defaultLocale ? "" : `/${locale.code}`))
-    .flatMap((prefix) =>
-      personalizedPaths.map(
-        (path) => [`${prefix}${path}`, personalizedRule] as const,
-      ),
+  localePrefixes.flatMap((prefix) =>
+    personalizedPaths.map(
+      (path) => [`${prefix}${path}`, personalizedRule] as const,
     ),
+  ),
 );
 
 // Proxied to Shopware or carrying a session token (the confirm page's POST
@@ -70,9 +71,10 @@ const uncached = {
 // this adds the Nitro cache opt-out on the same paths.
 const continuePage = { ...uncached, ssr: false };
 const continuePageRules = Object.fromEntries(
-  locales
-    .map((locale) => (locale.code === defaultLocale ? "" : `/${locale.code}`))
-    .map((prefix) => [`${prefix}/checkout/continue/**`, continuePage]),
+  localePrefixes.map((prefix) => [
+    `${prefix}/checkout/continue/**`,
+    continuePage,
+  ]),
 );
 
 export default defineNuxtConfig({

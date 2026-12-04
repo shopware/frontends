@@ -10,12 +10,12 @@ const PAYLOAD_METHODS = new Set(["PATCH", "POST", "PUT", "DELETE"]);
 const DROPPED_HEADERS = /^(?:forwarded|x-forwarded-.*|x-real-ip|cookie)$/;
 
 export default defineEventHandler(async (event) => {
-  if (!isHandoffEnabled(event) || !isStorefrontHost(event)) {
+  const target = resolveUcpTarget(event);
+  if (!target) {
     return;
   }
 
-  const target = resolveUcpTarget(event);
-  if (!target) {
+  if (!isHandoffEnabled(event) || !isStorefrontHost(event)) {
     return;
   }
 

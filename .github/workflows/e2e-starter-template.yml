@@ -98,6 +98,10 @@ jobs:
         # notify. Nothing is gated on it, since this is scheduled only.
         # 13 min for the suite, plus a 30 s cool-down before every retry.
         timeout-minutes: 30
+        env:
+          # The leg knows the answer. The specs otherwise ask the app, and a
+          # switch that never reached it would pass by skipping.
+          E2E_HANDOFF_ENABLED: ${{ matrix.handoff }}
         run: |
           cd apps/e2e-tests
           # pnpm forwards these straight through; `--` would swallow them.
