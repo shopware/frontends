@@ -26,7 +26,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `catalog`       | category listing, search                        |
 | `product`       | variants, reviews                               |
 | `cart`          | adding to the cart                              |
-| `checkout`      | placing orders                                  |
+| `checkout`      | placing orders, the agent checkout handoff      |
 | `account`       | registration, login, password recovery, profile |
 | `wishlist`      | adding to and clearing the wishlist             |
 | `platform`      | sitemap, personalized pages                     |
