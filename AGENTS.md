@@ -143,11 +143,11 @@ written there:
 - Unit tests (Vitest) live next to their sources as `*.test.ts`. `pnpm run
   coverage` exists only in `packages/composables`.
 - `pnpm run test:e2e` is `playwright test --grep @frontends` against
-  `BASE_E2E_URL`. Specs sit in `tests/<shop area>/`; run one area with
-  `pnpm --filter e2e-tests test:e2e tests/checkout`. They select on the
-  starter's test ids, so they fail on `vue-demo-store`. `@writes-*` marks
-  register, sign-in and order tests; skip them on a backend you do not own.
-  CI: `e2e-starter-template.yml`, nightly or dispatched; ungated, Slack only.
+  `BASE_E2E_URL`. Page objects wait for rendered state, not Store API
+  responses; only `captureStoreApi` needs a browser `/store-api` request.
+  Specs sit in `tests/<shop area>/` and fail on `vue-demo-store`. `@writes-*`
+  marks register, sign-in and order tests; skip them on a backend you do not
+  own. CI: `e2e-starter-template.yml`, nightly, not on PRs, Slack only.
 - The `@accessibility` specs share those page objects and run the same way:
 
 ```bash
