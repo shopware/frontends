@@ -1,6 +1,6 @@
 # E2E tests
 
-Playwright suite for `vue-starter-template` and the templates built on it.
+Playwright suite for the Shopware Frontends storefronts. It takes one URL and checks what a shopper sees there, so the same specs run against `vue-starter-template`, `react-starter-template` and the templates built on them.
 
 All commands below run from this directory, `apps/e2e-tests`. Playwright resolves its config from there.
 
@@ -75,11 +75,17 @@ The tags are enforced: the `customer` and `registrationPage` fixtures fail a tes
 pnpm run test:e2e
 ```
 
-`test:e2e` is `playwright test --grep @frontends` and takes its target from `BASE_E2E_URL`. The specs take catalogue data from the backend instead of hardcoding it, but they select on `vue-starter-template`'s `data-testid` attributes. They run against the starter, templates that extend it, such as `vue-starter-template-extended`, and `react-starter-template`, which keeps the same test ids. Next.js keeps up to three soft-navigated pages mounted but hidden, so the `page` fixture in `fixtures/pages.ts` makes `page.getByTestId` match visible elements only; a raw `[data-testid=…]` locator needs `.filter({ visible: true })` itself. The deprecated `vue-demo-store` renders different test ids and is not covered.
+`test:e2e` is `playwright test --grep @frontends` and takes its target from `BASE_E2E_URL`. The specs take catalogue data from the backend instead of hardcoding it, and select on `data-testid` attributes: the test ids are a contract both starters keep, so templates that extend them, such as `vue-starter-template-extended`, run too. Next.js keeps up to three soft-navigated pages mounted but hidden, so the `page` fixture in `fixtures/pages.ts` makes `page.getByTestId` match visible elements only; a raw `[data-testid=…]` locator needs `.filter({ visible: true })` itself. The deprecated `vue-demo-store` renders different test ids and is not covered.
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there: the maintenance page in `navigation/error-page.spec.ts`, `platform/personalized-pages.spec.ts`, which #2918 replaces, and `platform/sitemap.spec.ts`, which needs the backend setup #2919 documents. #2914 to #2922 track the rest of the work to run one suite against any storefront.
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Three specs still fail there:
+
+- `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
+- `platform/personalized-pages.spec.ts` asserts Nuxt's `data-ssr="false"`; #2918 replaces it.
+- `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
+
+#2914 to #2922 track the rest of the work to run one suite against any storefront.
 
 The run passes against the starter. Nothing is gated on it, since it does not run on pull requests; a failing run notifies Slack through `failed-job-check.yml`. Company registration skips itself when the shop turns off account type selection.
 
@@ -101,6 +107,28 @@ until curl -sf -o /dev/null http://localhost:3000/; do sleep 2; done
 
 BASE_E2E_URL=http://localhost:3000/ pnpm run test:e2e --project=chromium
 ```
+
+## Run against any storefront
+
+Only `BASE_E2E_URL` changes between storefronts; the command is the same for every one of them:
+
+```sh
+BASE_E2E_URL=http://localhost:3000/ pnpm run test:e2e --project=chromium --workers=1
+```
+
+The goal is a suite that does not know which template serves the URL. Page objects wait for rendered state, such as the URL, visible content, a notification or a counter, not for the Store API requests a template happens to send from the browser. A listing that Next.js renders on the server sends none, and still passes the same way as one Nuxt fetches on the client. The listing pages expose what they rendered on `data-testid="listing-results"` (`data-sorting`, `data-manufacturer`, `data-properties`), and the listing page objects wait on those. The known exceptions are the `storeApi` fixture, which learns the endpoint and access key from the first browser `/store-api` request, and the `react-starter-template` failures listed above.
+
+## Switch the backend
+
+Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, such as a local one at `http://localhost:8000`, start the storefront with its environment variables set instead of editing the template's config. The names differ per framework, and [templates/manifest.json](../../templates/manifest.json) lists them in each template's `env`. For `vue-starter-template`:
+
+```sh
+NUXT_PUBLIC_SHOPWARE_ENDPOINT=http://localhost:8000/store-api/ \
+NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN=<sales channel access key> \
+  pnpm --filter vue-starter-template preview
+```
+
+The starters read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
 
 ## Run the accessibility check
 
