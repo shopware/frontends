@@ -105,6 +105,9 @@ test.describe(
           ).toBeVisible();
         }
         const html = await response.text();
+        expect(html, `${path} delivered the session token`).not.toContain(
+          customerToken as string,
+        );
         for (const value of personalData) {
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
           await expect(visitorHome.content, path).not.toContainText(value);
