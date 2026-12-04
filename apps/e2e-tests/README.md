@@ -79,10 +79,11 @@ pnpm run test:e2e
 
 CI runs them against `vue-starter-template` nightly and on manual dispatch, not on pull requests. See [.github/workflows/e2e-starter-template.yml](../../.github/workflows/e2e-starter-template.yml).
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Two specs still fail there:
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` at it by hand. Two specs still fail there, and a third fails now and then:
 
 - `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
 - `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
+- `platform/personal-data-isolation.spec.ts`: a cart response that arrives after login can restore the anonymous session (#2944).
 
 #2914 to #2922 track the rest of the work to run one suite against any storefront.
 
