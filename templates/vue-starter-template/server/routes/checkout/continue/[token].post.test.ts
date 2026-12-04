@@ -21,6 +21,9 @@ const config = {
   },
 };
 const invoke = vi.fn();
+const createServerApiClient = vi.fn((_options?: { contextToken?: string }) => ({
+  invoke,
+}));
 
 for (const name of [
   "defineEventHandler",
@@ -40,7 +43,7 @@ for (const [name, helper] of Object.entries(agenticHandoff)) {
 }
 vi.stubGlobal("CONTEXT_TOKEN_PATTERN", CONTEXT_TOKEN_PATTERN);
 vi.stubGlobal("useRuntimeConfig", () => config);
-vi.stubGlobal("createServerApiClient", () => ({ invoke }));
+vi.stubGlobal("createServerApiClient", createServerApiClient);
 
 const { default: adopt } = await import("./[token].post");
 const handle = h3.toWebHandler(
@@ -74,6 +77,7 @@ function backend(session: { customer?: object; lineItems?: object[] }) {
 
 beforeEach(() => {
   invoke.mockReset();
+  createServerApiClient.mockClear();
   config.agenticHandoff.storefrontHosts = HOST;
   config.public.agenticHandoff.enabled = true;
   config.public.shopware.endpoint = "https://api.example.com/store-api";
@@ -187,6 +191,7 @@ describe("POST /checkout/continue/[token]", () => {
 
     const response = await post(TOKEN);
 
+    expect(createServerApiClient).toHaveBeenCalledWith({ contextToken: TOKEN });
     expect(response.status).toBe(303);
     expect(response.headers.get("location")).toBe("/checkout");
     const cookie = response.headers.get("set-cookie") ?? "";
