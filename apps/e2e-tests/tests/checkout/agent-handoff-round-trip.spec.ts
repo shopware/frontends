@@ -56,7 +56,12 @@ type Checkout = {
 test.describe(
   "Agent handoff round trip",
   {
-    tag: ["@frontends", "@writes-customer", "@writes-order"],
+    tag: [
+      "@frontends",
+      "@writes-customer",
+      "@writes-order",
+      "@ff:guestCheckout",
+    ],
   },
   () => {
     let skipReason: string | undefined;

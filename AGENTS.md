@@ -146,8 +146,8 @@ written there:
   `BASE_E2E_URL`. Page objects wait for rendered state, not Store API
   responses; only `captureStoreApi` needs a browser `/store-api` request.
   Specs sit in `tests/<shop area>/` and fail on `vue-demo-store`. `@writes-*`
-  marks register, sign-in and order tests; skip them on a backend you do not
-  own. CI: `e2e-starter-template.yml`, nightly, not on PRs, Slack only.
+  marks writing tests (skip on a backend you don't own); `@ff:<flag>` skips
+  per `e2e.config.ts`. CI: `e2e-starter-template.yml`, nightly, Slack only.
 - The `@accessibility` specs share those page objects and run the same way:
 
 ```bash

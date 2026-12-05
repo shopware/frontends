@@ -107,27 +107,26 @@ test.describe(
       expect(signIn.status(), await signIn.text()).toBe(200);
     });
 
-    test("Create new order as a guest user", async ({
-      homePage,
-      productPage,
-      cartPage,
-      checkoutPage,
-    }) => {
-      await homePage.openCartPage();
-      await productPage.addToCart();
-      await cartPage.openMiniCart();
-      await checkoutPage.goToCheckout();
-      await checkoutPage.fillGuestUserData(
-        `e2e ${faker.person.firstName()}`,
-        `e2e ${faker.person.lastName()}`,
-        uniqueEmail(),
-        faker.location.street(),
-        faker.location.zipCode(),
-        faker.location.city(),
-      );
-      await checkoutPage.markTerms();
-      await checkoutPage.placeOrder();
-      await expect(checkoutPage.orderTotal).toHaveCount(1);
-    });
+    test(
+      "Create new order as a guest user",
+      { tag: "@ff:guestCheckout" },
+      async ({ homePage, productPage, cartPage, checkoutPage }) => {
+        await homePage.openCartPage();
+        await productPage.addToCart();
+        await cartPage.openMiniCart();
+        await checkoutPage.goToCheckout();
+        await checkoutPage.fillGuestUserData(
+          `e2e ${faker.person.firstName()}`,
+          `e2e ${faker.person.lastName()}`,
+          uniqueEmail(),
+          faker.location.street(),
+          faker.location.zipCode(),
+          faker.location.city(),
+        );
+        await checkoutPage.markTerms();
+        await checkoutPage.placeOrder();
+        await expect(checkoutPage.orderTotal).toHaveCount(1);
+      },
+    );
   },
 );
