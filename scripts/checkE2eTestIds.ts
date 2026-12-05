@@ -13,13 +13,31 @@ const manifest: { templates: Template[] } = JSON.parse(
 const dynamicIds: Record<string, string[]> = {
   "listing-filter-": ["listing-filter-${"],
   "listing-filter-manufacturer": ["listing-filter-${"],
-  "notification-element-success": ["notification-element-${"],
-  "notification-element-danger": ["notification-element-${"],
-  "checkout-pi-first-name-input": ["${testIdPrefix}-first-name-input"],
-  "checkout-pi-last-name-input": ["${testIdPrefix}-last-name-input"],
-  "checkout-pi-street-address-input": ["${testIdPrefix}-street-address-input"],
-  "checkout-pi-zip-code-input": ["${testIdPrefix}-zip-code-input"],
-  "checkout-pi-city-input": ["${testIdPrefix}-city-input"],
+  "notification-element-success": [
+    "notification-element-${",
+    'type: "success"',
+  ],
+  "notification-element-danger": ["notification-element-${", 'type: "danger"'],
+  "checkout-pi-first-name-input": [
+    "${testIdPrefix}-first-name-input",
+    'testIdPrefix = "checkout-pi"',
+  ],
+  "checkout-pi-last-name-input": [
+    "${testIdPrefix}-last-name-input",
+    'testIdPrefix = "checkout-pi"',
+  ],
+  "checkout-pi-street-address-input": [
+    "${testIdPrefix}-street-address-input",
+    'testIdPrefix = "checkout-pi"',
+  ],
+  "checkout-pi-zip-code-input": [
+    "${testIdPrefix}-zip-code-input",
+    'testIdPrefix = "checkout-pi"',
+  ],
+  "checkout-pi-city-input": [
+    "${testIdPrefix}-city-input",
+    'testIdPrefix = "checkout-pi"',
+  ],
 };
 
 const optionalIds = new Set([
@@ -117,7 +135,7 @@ function sourceDirs(dir: string, seen = new Set<string>()): Set<string> {
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function rendersId(source: string, id: string): boolean {
-  if (dynamicIds[id]?.some((fragment) => source.includes(fragment))) {
+  if (dynamicIds[id]?.every((fragment) => source.includes(fragment))) {
     return true;
   }
   const literal = `["'\`]${escape(id)}["'\`]`;
