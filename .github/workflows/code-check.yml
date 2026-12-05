@@ -40,6 +40,8 @@ jobs:
       # a root check, so it also runs on template-only PRs that turbo would skip
       - name: Cacheable reads go through invokeRead
         run: pnpm check:cacheable-reads
+      - name: E2E page objects match the starters' test ids
+        run: pnpm check:e2e-test-ids
 
   build:
     name: Build

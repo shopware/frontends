@@ -16,6 +16,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-starter-template my-project",
       "deployable": true,
       "devcontainer": true,
+      "e2eSuite": true,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -72,6 +73,7 @@
       "scaffoldCommand": null,
       "deployable": true,
       "devcontainer": true,
+      "e2eSuite": true,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -129,6 +131,7 @@
       "scaffoldCommand": null,
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": true,
       "env": {
         "SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/. Used by server-side reads, and by the browser unless SHOPWARE_PUBLIC_ENDPOINT is set. Read at request time."
@@ -189,6 +192,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/astro my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "API_URL": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -216,6 +220,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-blank my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -243,6 +248,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-vite-blank my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "VITE_DEMO_API_URL": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -270,6 +276,7 @@
       "scaffoldCommand": null,
       "deployable": true,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."

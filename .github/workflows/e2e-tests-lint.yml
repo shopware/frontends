@@ -32,3 +32,5 @@ jobs:
         run: pnpm exec oxlint apps/e2e-tests && pnpm exec oxfmt --check apps/e2e-tests
       - name: Selectors stay in page objects
         run: pnpm --filter e2e-tests run lint:selectors
+      - name: E2E page objects match the starters' test ids
+        run: pnpm check:e2e-test-ids

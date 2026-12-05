@@ -25,6 +25,7 @@
     "test:e2e": "turbo run test:e2e",
     "check:templates": "esno scripts/checkTemplatesManifest.ts",
     "check:cacheable-reads": "esno scripts/checkCacheableReads.ts",
+    "check:e2e-test-ids": "esno scripts/checkE2eTestIds.ts",
     "format": "oxfmt --write .",
     "version": "changeset version",
     "postversion": "pnpm i && pnpm format && pnpm run versionReadme",

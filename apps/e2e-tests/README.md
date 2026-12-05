@@ -53,6 +53,8 @@ Fixtures live in `fixtures/`, and specs import `test` and `expect` from `fixture
 
 Specs under `tests/` never select by test id. Every `getByTestId` call and `data-testid` selector belongs in a page object under `page-objects/`, and specs use its locators and methods. The test ids are a contract shared by the starter templates, so a renamed id never touches a spec. `pnpm run lint` fails when either appears under `tests/`.
 
+`pnpm check:e2e-test-ids` at the repository root fails when a test id the page objects use no longer appears in the sources of a template marked `e2eSuite` in [templates/manifest.json](../../templates/manifest.json). It does not check which page renders the id. The Lint job runs it on pull requests, so a renamed id fails there instead of in the nightly run.
+
 ## Tags
 
 | Tag                | Marks                                     |
