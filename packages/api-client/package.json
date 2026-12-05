@@ -69,7 +69,6 @@
   "devDependencies": {
     "@typescript/native-preview": "7.0.0-dev.20260205.1",
     "@vitest/coverage-v8": "5.1.0",
-    "fflate": "0.8.3",
     "h3": "1.15.11",
     "happy-dom": "21.0.4",
     "tsconfig": "workspace:*",
@@ -77,6 +76,7 @@
     "vitest": "5.1.0"
   },
   "dependencies": {
+    "fflate": "0.8.3",
     "hookable": "5.5.3",
     "ofetch": "1.5.1"
   }

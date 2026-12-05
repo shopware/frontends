@@ -41,14 +41,40 @@ const personalizedPaths = [
 
 // Route rules match raw paths and know nothing about i18n, so each path is
 // repeated under every locale prefix. The default locale has none.
+const localePrefixes = locales.map((locale) =>
+  locale.code === defaultLocale ? "" : `/${locale.code}`,
+);
 const personalizedRules = Object.fromEntries(
-  locales
-    .map((locale) => (locale.code === defaultLocale ? "" : `/${locale.code}`))
-    .flatMap((prefix) =>
-      personalizedPaths.map(
-        (path) => [`${prefix}${path}`, personalizedRule] as const,
-      ),
+  localePrefixes.flatMap((prefix) =>
+    personalizedPaths.map(
+      (path) => [`${prefix}${path}`, personalizedRule] as const,
     ),
+  ),
+);
+
+// Proxied to Shopware or carrying a session token (the confirm page's POST
+// sets the buyer's session cookie), so no layer may cache them: "isr" opts
+// out of the "/**" ISR on Vercel, "cache" of Nitro's cache on any preset, and
+// the headers of CDNs and browsers.
+const uncached = {
+  isr: false,
+  cache: false as const,
+  headers: {
+    "Cache-Control": "no-store, private",
+    "Surrogate-Control": "no-store",
+  },
+};
+
+// The confirm page carries a session token in its URL and reads the session
+// in the browser. The personalized rule for "/checkout/**" already renders it
+// in the browser and keeps it out of ISR and CDNs, under every locale prefix;
+// this adds the Nitro cache opt-out on the same paths.
+const continuePage = { ...uncached, ssr: false };
+const continuePageRules = Object.fromEntries(
+  localePrefixes.map((prefix) => [
+    `${prefix}/checkout/continue/**`,
+    continuePage,
+  ]),
 );
 
 export default defineNuxtConfig({
@@ -61,7 +87,22 @@ export default defineNuxtConfig({
     shopware: {
       endpoint: "",
     },
+    agenticHandoff: {
+      // Origin of the Shopware instance running the agentic-commerce plugin.
+      // Empty: derived from the Store API endpoint by dropping "/store-api".
+      shopwareOrigin: "",
+      // Hosts this storefront answers on, comma separated, with a port where
+      // one is used ("shop.example.com,localhost:3000"), all on the sales
+      // channel of the access key. Empty trusts the request, which preview
+      // deployments need and production should not.
+      storefrontHosts: "",
+    },
     public: {
+      agenticHandoff: {
+        // Off by default. On, the continue page, the UCP proxy and the Link
+        // header are live. Turn it on once Shopware runs the plugin.
+        enabled: false,
+      },
       // Public URL of the storefront. /sitemap.xml builds its links from it.
       siteUrl: "",
       shopware: {
@@ -189,7 +230,11 @@ export default defineNuxtConfig({
     "/sitemap.xml": {
       isr: false,
     },
+    "/.well-known/ucp": uncached,
+    "/.well-known/agent-card.json": uncached,
+    "/ucp/**": uncached,
     ...personalizedRules,
+    ...continuePageRules,
   },
   imports: {
     dirs: [

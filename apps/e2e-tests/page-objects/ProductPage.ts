@@ -1,10 +1,12 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
+import { CartPage } from "./CartPage";
+import { addedToCartNotification } from "./notifications";
+
 export class ProductPage {
   readonly page: Page;
   readonly addToCartButton: Locator;
   readonly variant: Locator;
-  readonly miniCartLink: Locator;
   readonly productRemove: Locator;
   readonly ratingStar: Locator;
   readonly reviewTitle: Locator;
@@ -21,7 +23,6 @@ export class ProductPage {
     this.variant = page
       .getByTestId("product-variant")
       .filter({ visible: true });
-    this.miniCartLink = page.getByTestId("header-mini-cart-button");
     this.productRemove = page.getByTestId(
       "checkout-product-tile-remove-button",
     );
@@ -41,10 +42,8 @@ export class ProductPage {
   }
 
   async addToCart() {
-    const added = this.page
-      .getByTestId("notification-element-success")
-      .filter({ has: this.page.getByTestId("notification-element-action") })
-      .last();
+    const added = addedToCartNotification(this.page);
+    await expect(added).toBeHidden();
 
     await expect(async () => {
       await expect(this.addToCartButton).toBeVisible();
@@ -102,11 +101,7 @@ export class ProductPage {
     }
 
     await this.addToCart();
-    await expect(this.miniCartLink).toContainText(/[1-9]/, { timeout: 30000 });
-    await this.miniCartLink.click();
-    await this.page
-      .getByTestId("mini-cart-container")
-      .waitFor({ state: "visible" });
+    await new CartPage(this.page).openMiniCart();
 
     // Identity, not just presence: navigating to a variant URL while adding the
     // original product would otherwise pass.
