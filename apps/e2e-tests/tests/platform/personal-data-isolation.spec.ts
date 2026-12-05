@@ -112,6 +112,7 @@ test.describe(
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
           await expect(visitorHome.content, path).not.toContainText(value);
         }
+        await visitor.waitForLoadState("networkidle");
         await expect
           .poll(() => readContextToken(visitor), {
             message: `${path} left the visitor without a session cookie`,
