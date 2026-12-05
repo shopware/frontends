@@ -24,6 +24,7 @@
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
     "typecheck": "nuxt prepare && nuxi typecheck",
+    "test": "nuxt prepare && vitest run",
     "generate-types": "shopware-api-gen generate --apiType=store"
   },
   "dependencies": {
@@ -57,10 +58,12 @@
     "@nuxt/kit": "4.7.0",
     "@shopware/api-gen": "canary",
     "@vue/compiler-sfc": "3.5.46",
+    "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "5.9.3",
     "vite": "8.4.0",
+    "vitest": "5.1.0",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
