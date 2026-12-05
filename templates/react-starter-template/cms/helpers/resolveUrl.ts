@@ -1,17 +1,18 @@
-import { buildUrlPrefix, urlIsAbsolute } from "@shopware/helpers";
+import {
+  buildUrlPrefix,
+  resolveCmsNavigationUrl,
+  urlIsAbsolute,
+} from "@shopware/helpers";
 
 const MAX_URL_LENGTH = 2083;
-const NAVIGATION_PATTERN = /[a-zA-Z0-9]+\/navigation\/[a-zA-Z0-9]+/;
 
 export function resolveCmsUrl(url: string, urlPrefix: string): string {
+  // A real navigation link is short; skip the rewrite instead of throwing, so
+  // one overlong CMS link cannot take down the whole page render.
   if (url.length > MAX_URL_LENGTH) {
-    throw new Error("URL Input too long");
+    return url;
   }
-  if (NAVIGATION_PATTERN.test(url)) {
-    const withoutFirstSegment = url.split("/").slice(1).join("/");
-    return buildUrlPrefix(withoutFirstSegment, urlPrefix).path;
-  }
-  return url;
+  return resolveCmsNavigationUrl(url, urlPrefix);
 }
 
 export function prefixUrl(url: string, urlPrefix: string): string {
