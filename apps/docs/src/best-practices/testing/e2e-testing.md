@@ -208,7 +208,7 @@ data-testid="header-search-input"
 Every template the suite targets renders the same test ids, so they are a contract between the specs and the templates. Two checks keep it:
 
 - Specs under `tests/` never select by test id. `pnpm --filter e2e-tests lint` fails when `getByTestId` or `data-testid` appears there, so a renamed id stays a one-line change in a page object.
-- `pnpm check:e2e-test-ids` at the repository root fails when a template marked `e2eSuite` in `templates/manifest.json` no longer renders a test id that the page objects use. The Lint job runs it on every pull request, so a renamed id fails there instead of in the nightly run.
+- `pnpm check:e2e-test-ids` at the repository root fails when a test id the page objects use no longer appears in the sources of a template marked `e2eSuite` in `templates/manifest.json`. It does not check which page renders the id. The Lint job runs it on pull requests, so a renamed id fails there instead of in the nightly run.
 
 A template can keep hidden copies of a page mounted, as Next.js does after a soft navigation. The suite's `page` fixture therefore makes `page.getByTestId` match visible elements only.
 
