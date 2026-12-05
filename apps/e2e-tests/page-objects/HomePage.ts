@@ -36,7 +36,6 @@ export class HomePage {
   async visit(path: string) {
     const response = await this.page.goto(path);
     if (!response) throw new Error(`Opening ${path} returned no response.`);
-    await this.page.waitForLoadState("networkidle");
     return response;
   }
 

@@ -113,7 +113,11 @@ export class RegisterForm {
     await expect
       .poll(
         async () => (await failure.isVisible()) || (await form.count()) === 0,
-        { timeout: 30000 },
+        {
+          message:
+            "The registration form neither left the page nor showed an error. Double opt-in or client-side validation?",
+          timeout: 30000,
+        },
       )
       .toBe(true);
     if (await failure.isVisible()) {

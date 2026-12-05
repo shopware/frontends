@@ -24,6 +24,7 @@
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
     "typecheck": "nuxt prepare && nuxi typecheck",
+    "test": "nuxt prepare && vitest run",
     "generate-types": "shopware-api-gen generate --apiType=store"
   },
   "dependencies": {
@@ -32,8 +33,8 @@
     "@nuxt/a11y": "1.0.0-alpha.1",
     "@nuxt/icon": "2.6.3",
     "@nuxt/image": "2.2.1",
-    "@nuxt/vite-builder": "4.6.4",
-    "@nuxtjs/i18n": "10.6.0",
+    "@nuxt/vite-builder": "4.7.0",
+    "@nuxtjs/i18n": "10.7.0",
     "@regle/core": "1.25.2",
     "@regle/rules": "1.25.2",
     "@shopware/api-client": "canary",
@@ -44,20 +45,25 @@
     "@shopware/unocss-design-tokens-layer": "canary",
     "@unocss/core": "66.13.0",
     "@unocss/nuxt": "66.13.0",
-    "@vueuse/core": "15.0.0",
-    "@vueuse/nuxt": "15.0.0",
-    "nuxt": "4.6.4",
+    "@vueuse/core": "15.1.0",
+    "@vueuse/nuxt": "15.1.0",
+    "defu": "6.1.7",
+    "nuxt": "4.7.0",
     "scule": "1.3.0",
     "unocss": "66.13.0",
-    "vue": "3.5.45"
+    "vue": "3.5.46"
   },
   "devDependencies": {
+    "@nuxt/devtools": "4.2.2",
+    "@nuxt/kit": "4.7.0",
     "@shopware/api-gen": "canary",
-    "@vue/compiler-sfc": "3.5.45",
+    "@vue/compiler-sfc": "3.5.46",
+    "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "5.9.3",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
+    "vitest": "5.1.0",
     "vue-tsc": "3.3.14"
   },
   "overrides": {
