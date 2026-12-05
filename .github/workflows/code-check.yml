@@ -3,14 +3,20 @@ name: CI
 on:
   push:
     branches: ["main"]
-    paths-ignore:
-      - "apps/**"
-      - "**.md"
+    paths:
+      - "**"
+      - "!apps/**"
+      - "!**.md"
+      - "apps/e2e-tests/**"
+      - "apps/docs/src/**"
   pull_request:
     types: [opened, synchronize]
-    paths-ignore:
-      - "apps/**"
-      - "**.md"
+    paths:
+      - "**"
+      - "!apps/**"
+      - "!**.md"
+      - "apps/e2e-tests/**"
+      - "apps/docs/src/**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -42,6 +48,8 @@ jobs:
         run: pnpm check:cacheable-reads
       - name: E2E page objects match the starters' test ids
         run: pnpm check:e2e-test-ids
+      - name: Docs code snippets match their sources
+        run: node examples/docs-code-examples/scripts/check-docs-code-examples.mjs
 
   build:
     name: Build
