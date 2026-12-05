@@ -19,7 +19,7 @@ The Playwright suite in [`apps/e2e-tests`](https://github.com/shopware/frontends
 
 ## Test any storefront
 
-The suite takes one URL, `BASE_E2E_URL`, and never knows which template serves it. One run tests one storefront. To test another one, change the URL, not the specs:
+The suite takes one URL, `BASE_E2E_URL`. The goal is a suite that does not know which template serves it: page objects wait for rendered state, not for the Store API requests a template happens to send from the browser. The known exception is the `storeApi` fixture, which learns the endpoint and access key from the first browser `/store-api` request; the specs that register a customer or check out depend on it. One run tests one storefront. To test another one, change the URL, not the specs:
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/best-practices/testing/e2e-testing/run-any-storefront.sh" code lang="bash" no-name -->
 
@@ -30,7 +30,9 @@ BASE_E2E_URL=http://localhost:3000/ pnpm run test:e2e --project=chromium --worke
 
 <!-- /automd -->
 
-What a storefront must keep for the specs to pass is a contract, not an implementation: the [test ids](#test-ids-are-a-contract) the page objects select on, the shop's routes, and what the user sees after each step. Templates marked `e2eSuite` in [`templates/manifest.json`](https://github.com/shopware/frontends/blob/main/templates/manifest.json) are the ones the suite targets.
+A local template talks to the public demo backend by default, and this runs the `@writes-*` tests too. Against a backend you do not own, use the [demo-safe command](#organise-specs) instead.
+
+What a storefront must keep for the specs to pass is a contract, not an implementation: the [test ids](#test-ids-are-a-contract) the page objects select on, the `data-*` attributes they read next to them, such as `data-sorting` and `data-sort-key`, the shop's routes, and what the user sees after each step. Templates marked `e2eSuite` in [`templates/manifest.json`](https://github.com/shopware/frontends/blob/main/templates/manifest.json) are the ones the suite targets.
 
 Every template runs against the public demo backend with no configuration. To test against your own Shopware instance, start the storefront with its environment variables pointed at it, as described in [Switch the backend](https://github.com/shopware/frontends/blob/main/apps/e2e-tests/README.md#switch-the-backend).
 
@@ -107,7 +109,7 @@ Flags describe the shop, never the framework: one config holds for every templat
 
 ## Assert the result
 
-Check what the user sees: the URL, visible content, a notification, a counter. Do not check how the page got there, such as which Store API requests the browser sent, response headers, or whether a page was rendered on the server or cached. Those differ between templates and frameworks, and the user does not see them.
+Check what the user sees: the URL, visible content, a notification, a counter. Do not check how the page got there, such as which Store API requests the browser sent, response headers, or whether a page was rendered on the server or cached. Those differ between templates and frameworks, and the user does not see them. Known exceptions still depend on browser requests: `client-routing.spec.ts` checks that client-side navigation sends no `seo-url` request, and `password-recovery.spec.ts` and `error-page.spec.ts` mock the browser's Store API responses.
 
 For example, the suite does not inspect caching headers to prove that one customer's data stays private. [`personal-data-isolation.spec.ts`](https://github.com/shopware/frontends/blob/main/apps/e2e-tests/tests/platform/personal-data-isolation.spec.ts) signs a customer in, then opens the same pages in a second browser context as another visitor, and checks that the customer's name and email appear neither in the HTML nor on the page, and that the visitor is not signed in and sees no items in the cart.
 
@@ -208,7 +210,7 @@ data-testid="header-search-input"
 Every template the suite targets renders the same test ids, so they are a contract between the specs and the templates. Two checks keep it:
 
 - Specs under `tests/` never select by test id. `pnpm --filter e2e-tests lint` fails when `getByTestId` or `data-testid` appears there, so a renamed id stays a one-line change in a page object.
-- `pnpm check:e2e-test-ids` at the repository root fails when a test id the page objects use no longer appears in the sources of a template marked `e2eSuite` in `templates/manifest.json`. It does not check which page renders the id. The Lint job runs it on pull requests, so a renamed id fails there instead of in the nightly run.
+- `pnpm check:e2e-test-ids` at the repository root fails when a test id the page objects use no longer appears in the sources of a template marked `e2eSuite` in `templates/manifest.json`. It does not check which page renders the id, nor the `data-*` attributes the page objects read. The Lint job runs it on pull requests, so a renamed id fails there instead of in the nightly run.
 
 A template can keep hidden copies of a page mounted, as Next.js does after a soft navigation. The suite's `page` fixture therefore makes `page.getByTestId` match visible elements only.
 
