@@ -45,16 +45,16 @@ overrides:
   "follow-redirects@<1.16.1": 1.16.1
   "launch-editor@<2.14.2": 2.14.2
   "@nuxt/devtools@>=3.0.0 <3.4.3": ^3.4.3
-  "vue-i18n@<11.4.14": 11.4.16
-  "@intlify/core@<11.4.14": 11.4.16
-  "@intlify/core-base@<11.4.14": 11.4.16
-  "@intlify/shared@<11.4.14": 11.4.16
+  "vue-i18n@<11.4.22": 11.4.22
+  "@intlify/core@<11.4.22": 11.4.22
+  "@intlify/core-base@<11.4.22": 11.4.22
+  "@intlify/shared@<11.4.22": 11.4.22
   "seroval@<1.6.11": 1.6.12
   "node-forge": 1.4.4
   "follow-redirects": 1.16.2
-  "minimatch": 11.0.9
+  "minimatch": 11.0.10
   "glob": 14.0.6
-  "cross-spawn@>=7.0.0 <7.1.0": 7.1.0
+  "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
   "tar@<8.0.2": 8.0.2
   "ws@>=8.0.0 <8.23.0": 8.23.1
   "terser@>=5.0.0 <5.51.3": 5.51.4
