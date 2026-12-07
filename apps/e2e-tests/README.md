@@ -31,6 +31,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `wishlist`      | adding to and clearing the wishlist             |
 | `platform`      | sitemap, personal data isolation                |
 | `accessibility` | axe checks, run with `--grep @accessibility`    |
+| `webmcp`        | WebMCP agent tools, run with `--grep @webmcp`   |
 
 A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
 
@@ -61,6 +62,7 @@ Specs under `tests/` never select by test id. Every `getByTestId` call and `data
 | ------------------ | ----------------------------------------- |
 | `@frontends`       | every spec `test:e2e` runs                |
 | `@accessibility`   | the axe checks                            |
+| `@webmcp`          | the WebMCP agent tools                    |
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
@@ -156,6 +158,19 @@ NUXT_PUBLIC_SHOPWARE_ACCESS_TOKEN=<sales channel access key> \
 The starters read them at run time, not at build time, so a built storefront needs no rebuild to switch backends. Only a backend you own may take the `@writes-*` tests.
 
 The sitemap specs depend on setup outside the suite. The backend must have generated a sitemap for the sales channel (`bin/console sitemap:generate`), which a fresh local backend has not. `react-starter-template` serves no sitemap until `STOREFRONT_URL` is set, and then lists only the files of a sales channel domain on that origin; `vue-starter-template` builds its links from the request host unless `NUXT_PUBLIC_SITE_URL` is set. Either variable must name the origin of `BASE_E2E_URL`, since the specs expect every listed file on the host they test.
+
+## Run the WebMCP check
+
+The `@webmcp` specs call the shop's [WebMCP](https://webmachinelearning.github.io/webmcp/) tools the way a browser agent does. `vue-starter-template` registers these tools, and templates that extend it inherit them. They are off by default, so start the shop with `NUXT_PUBLIC_WEBMCP_ENABLED=true`. The spec turns on the Chrome flag itself and skips Firefox. `test:e2e` and the nightly workflow do not run it. The demo backend is rate limited, so wait a minute between runs.
+
+```sh
+NUXT_PUBLIC_WEBMCP_ENABLED=true pnpm --filter vue-starter-template dev &
+
+until curl -sf -o /dev/null http://localhost:3000/; do sleep 2; done
+
+BASE_E2E_URL=http://localhost:3000/ \
+  pnpm exec playwright test --grep @webmcp --project=chromium --retries=0
+```
 
 ## Run the accessibility check
 

@@ -41,6 +41,12 @@
         },
         "NUXT_AGENTIC_HANDOFF_SHOPWARE_ORIGIN": {
           "description": "Optional. Origin of the Shopware instance running the agentic-commerce plugin, without /store-api/. Defaults to the Store API endpoint without that suffix."
+        },
+        "NUXT_PUBLIC_WEBMCP_ENABLED": {
+          "description": "Optional. Set to true to offer the WebMCP agent tools to AI agents in the browser. Off by default."
+        },
+        "NUXT_PUBLIC_WEBMCP_ORIGIN_TRIAL": {
+          "description": "Optional. Chrome origin trial token for WebMCP, so the agent tools work without a browser flag. Needs NUXT_PUBLIC_WEBMCP_ENABLED=true. Register your storefront origin for the WebMCP trial to get one."
         }
       },
       "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
@@ -98,6 +104,12 @@
         },
         "NUXT_AGENTIC_HANDOFF_SHOPWARE_ORIGIN": {
           "description": "Optional. Origin of the Shopware instance running the agentic-commerce plugin, without /store-api/. Defaults to the Store API endpoint without that suffix."
+        },
+        "NUXT_PUBLIC_WEBMCP_ENABLED": {
+          "description": "Optional. Set to true to offer the WebMCP agent tools to AI agents in the browser. Off by default."
+        },
+        "NUXT_PUBLIC_WEBMCP_ORIGIN_TRIAL": {
+          "description": "Optional. Chrome origin trial token for WebMCP, so the agent tools work without a browser flag. Needs NUXT_PUBLIC_WEBMCP_ENABLED=true. Register your storefront origin for the WebMCP trial to get one."
         }
       },
       "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
