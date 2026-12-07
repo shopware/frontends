@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 
-import { expect, test } from "../fixtures";
+import { expect, test } from "../../fixtures";
+import { notificationWith } from "../../page-objects/notifications";
 
 type ToolProduct = {
   productId: string;
@@ -113,8 +114,7 @@ async function hold(page: Page, url: string) {
 }
 
 /** Finds a category with products, the way an agent reads the shop menu. */
-async function browseFirstCategory(page: Page) {
-  const menu = await page.getByTestId("header-navigation-link").allInnerTexts();
+async function browseFirstCategory(page: Page, menu: string[]) {
   for (const category of menu.map((name) => name.trim())) {
     const result = await callTool(page, "browse_category", { category });
     if (result.products?.length) {
@@ -134,6 +134,9 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
   test("an agent shops and the page shows every step", async ({
     page,
     homePage,
+    categoryPage,
+    searchResultPage,
+    cartPage,
   }) => {
     await test.step("the tools are listed before the page hydrates, and an early call waits", async () => {
       const release = await hold(page, "**/store-api/context");
@@ -151,9 +154,7 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       expect((await early).items).toEqual([]);
     });
 
-    const menu = await page
-      .getByTestId("header-navigation-link")
-      .allInnerTexts();
+    const menu = await homePage.navigationLinks.allInnerTexts();
 
     await test.step("bad input comes back as an error the agent can act on", async () => {
       expect(
@@ -179,7 +180,7 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       });
     });
 
-    let { category, products } = await browseFirstCategory(page);
+    let { category, products } = await browseFirstCategory(page, menu);
 
     await test.step("the category page shows what the tool returns", async () => {
       const prices = products
@@ -203,14 +204,13 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
         expect(priceFrom ?? price).toBeLessThanOrEqual(maxPrice);
       }
       await expect(page).toHaveURL(new RegExp(`max-price=${maxPrice}`));
-      await expect(page.getByTestId("loading")).toHaveCount(0);
+      await expect(categoryPage.loading).toHaveCount(0);
       await expect
         .poll(async () =>
-          (
-            await page
-              .getByTestId("product-box-product-name-link")
-              .allInnerTexts()
-          ).slice(0, products.length),
+          (await categoryPage.productLinks.allInnerTexts()).slice(
+            0,
+            products.length,
+          ),
         )
         .toEqual(products.map(({ name }) => name));
     });
@@ -238,15 +238,14 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
         result.products.map(({ productId }: ToolProduct) => productId),
       ).toContain(product.productId);
       await expect(page).toHaveURL(/\/search\?search=/);
-      await expect(page.getByTestId("search-results-container")).toContainText(
+      await expect(searchResultPage.searchResultBox).toContainText(
         product.name,
       );
       expect((await callTool(page, "get_cart")).items).toEqual([]);
     });
 
     await test.step("get_product reads the product on screen", async () => {
-      const link = page
-        .getByTestId("product-box-product-name-link")
+      const link = searchResultPage.productLinks
         .filter({ hasText: product.name })
         .first();
       const href = await link.getAttribute("href");
@@ -258,9 +257,9 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       expect(result.productId).toBe(product.productId);
       expect(result.url).toBe(href);
       expect(result.stock).toEqual(expect.any(Number));
-      await expect(page.getByTestId("agent-activity")).toHaveText(
-        "Assistant: Get product details",
-      );
+      await expect(
+        page.getByRole("status").filter({ hasText: "Assistant:" }),
+      ).toHaveText("Assistant: Get product details");
     });
 
     await test.step("parallel add_to_cart calls both land, also with a quantity sent as text", async () => {
@@ -280,9 +279,7 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       expect(cart.items).toContainEqual(
         expect.objectContaining({ productId: other.productId, quantity: 1 }),
       );
-      await expect(page.getByTestId("notification-container")).toContainText(
-        product.name,
-      );
+      await expect(notificationWith(page, product.name).first()).toBeVisible();
     });
 
     await test.step("update_cart_item reports a cart warning, then clears it", async () => {
@@ -293,9 +290,9 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       });
 
       expect(tooMany.warnings?.length).toBeGreaterThan(0);
-      await expect(page.getByTestId("notification-container")).toContainText(
-        tooMany.warnings?.[0] ?? "",
-      );
+      await expect(
+        notificationWith(page, tooMany.warnings?.[0] ?? "").first(),
+      ).toBeVisible();
 
       const updated: ToolCart = await callTool(page, "update_cart_item", {
         productId: product.productId,
@@ -340,8 +337,7 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       const search = callTool(page, "search_products", {
         query: product.name,
       });
-      const link = page
-        .getByTestId("product-box-product-name-link")
+      const link = searchResultPage.productLinks
         .filter({ hasText: other.name })
         .first();
       const href = await link.getAttribute("href");
@@ -403,8 +399,8 @@ test.describe("WebMCP agent tools", { tag: "@webmcp" }, () => {
       const search = callTool(page, "search_products", {
         query: product.name,
       });
-      await page.getByTestId("header-mini-cart-button").click();
-      await page.getByTestId("checkout-cart-link").click();
+      await cartPage.openMiniCart();
+      await cartPage.checkoutLink.click();
       await expect(page).toHaveURL(/\/checkout$/);
       release();
 

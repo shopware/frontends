@@ -31,6 +31,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 | `wishlist`      | adding to and clearing the wishlist             |
 | `platform`      | sitemap, personal data isolation                |
 | `accessibility` | axe checks, run with `--grep @accessibility`    |
+| `webmcp`        | WebMCP agent tools, run with `--grep @webmcp`   |
 
 A new spec goes into the folder of the area it tests, named `<behaviour>.spec.ts`. Run one area with a path filter:
 
@@ -61,6 +62,7 @@ Specs under `tests/` never select by test id. Every `getByTestId` call and `data
 | ------------------ | ----------------------------------------- |
 | `@frontends`       | every spec `test:e2e` runs                |
 | `@accessibility`   | the axe checks                            |
+| `@webmcp`          | the WebMCP agent tools                    |
 | `@writes-customer` | tests that register a customer or sign in |
 | `@writes-order`    | tests that place an order                 |
 
