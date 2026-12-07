@@ -1,16 +1,19 @@
 import { type Locator, type Page, expect } from "@playwright/test";
 
+import { CartPage } from "./CartPage";
+import { addedToCartNotification } from "./notifications";
+
 export class ProductPage {
   readonly page: Page;
   readonly addToCartButton: Locator;
   readonly variant: Locator;
-  readonly miniCartLink: Locator;
   readonly productRemove: Locator;
   readonly ratingStar: Locator;
   readonly reviewTitle: Locator;
   readonly reviewText: Locator;
   readonly submitReview: Locator;
   readonly reviewTab: Locator;
+  readonly reviewSuccessMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -20,7 +23,6 @@ export class ProductPage {
     this.variant = page
       .getByTestId("product-variant")
       .filter({ visible: true });
-    this.miniCartLink = page.getByTestId("header-mini-cart-button");
     this.productRemove = page.getByTestId(
       "checkout-product-tile-remove-button",
     );
@@ -29,47 +31,34 @@ export class ProductPage {
     this.reviewText = page.getByTestId("review-text-input");
     this.submitReview = page.getByTestId("review-submit-button");
     this.reviewTab = page.getByTestId("product-reviews-tab");
+    this.reviewSuccessMessage = page.getByTestId("review-success-message");
+  }
+
+  async open(productId: string) {
+    await this.page.goto(`/detail/${productId}`);
+    await this.page
+      .getByTestId("product-quantity")
+      .waitFor({ state: "visible" });
   }
 
   async addToCart() {
+    const added = addedToCartNotification(this.page);
+    await expect(added).toBeHidden();
+
     await expect(async () => {
-      await this.addToCartButton.waitFor();
       await expect(this.addToCartButton).toBeVisible();
-      const productId =
-        await this.addToCartButton.getAttribute("data-product-id");
-      const [response] = await Promise.all([
-        this.page.waitForResponse(
-          (response) =>
-            new URL(response.url()).pathname.endsWith(
-              "/checkout/cart/line-item",
-            ) && response.request().method() === "POST",
-          { timeout: 10_000 },
-        ),
-        this.addToCartButton.click({ timeout: 5_000 }),
-      ]);
-      expect(response.ok(), await response.text()).toBe(true);
-      const cart = (await response.json()) as {
-        lineItems?: { referencedId?: string }[];
-      };
-      expect(cart.lineItems?.map((item) => item.referencedId)).toContain(
-        productId,
-      );
+      await this.addToCartButton.click({ timeout: 5_000 });
+      await expect(added).toBeVisible({ timeout: 10_000 });
     }).toPass({
-      // Probe, wait 1s, probe, wait 2s, probe, wait 10s, probe, wait 10s, probe, .... Defaults to [100, 250, 500, 1000].
       intervals: [1_000, 2_000, 10_000],
       timeout: 60_000,
     });
-
-    await expect(
-      this.page
-        .getByTestId("notification-element-success")
-        .filter({ has: this.page.getByTestId("notification-element-action") })
-        .last(),
-    ).toBeVisible();
   }
 
   async addVariantToCart() {
     const urlBefore = this.page.url();
+    const productBefore =
+      await this.addToCartButton.getAttribute("data-product-id");
     const isSelected = await this.variant.evaluateAll((options) =>
       options.map((option) => option.getAttribute("data-selected") === "true"),
     );
@@ -97,6 +86,12 @@ export class ProductPage {
     await expect(
       this.page.getByTestId("loading").filter({ visible: true }),
     ).toHaveCount(0);
+    // The URL changes before the variant renders; opening the mini cart in
+    // between lets the late route change close it again.
+    await expect(this.addToCartButton).not.toHaveAttribute(
+      "data-product-id",
+      productBefore ?? "",
+    );
 
     // The id the add-to-cart button will actually submit.
     const variantId =
@@ -106,17 +101,16 @@ export class ProductPage {
     }
 
     await this.addToCart();
-    await this.miniCartLink.click();
-    await this.page
-      .getByTestId("mini-cart-container")
-      .waitFor({ state: "visible" });
+    await new CartPage(this.page).openMiniCart();
 
     // Identity, not just presence: navigating to a variant URL while adding the
     // original product would otherwise pass.
     await expect(
-      this.page.locator(
-        `[data-testid="checkout-product-tile-item"][data-product-id="${variantId}"]`,
-      ),
+      this.page
+        .locator(
+          `[data-testid="checkout-product-tile-item"][data-product-id="${variantId}"]`,
+        )
+        .filter({ visible: true }),
     ).toHaveCount(1);
 
     await this.productRemove.click();

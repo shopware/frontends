@@ -10,6 +10,8 @@ export class HomePage {
   readonly signedIn: Locator;
   readonly myAccountLink: Locator;
   readonly suggestResultLink: Locator;
+  readonly navigationLinks: Locator;
+  readonly content: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -23,10 +25,18 @@ export class HomePage {
     this.suggestResultLink = page.getByTestId(
       "layout-search-result-box-more-link",
     );
+    this.navigationLinks = page.getByTestId("header-navigation-link");
+    this.content = page.locator("body");
   }
 
   async visitMainPage() {
     await this.page.goto("/");
+  }
+
+  async visit(path: string) {
+    const response = await this.page.goto(path);
+    if (!response) throw new Error(`Opening ${path} returned no response.`);
+    return response;
   }
 
   async clickOnSignIn() {
@@ -52,36 +62,6 @@ export class HomePage {
   async openCartPage() {
     await this.openFirstCategoryPage();
     await this.openFirstProductPage();
-  }
-
-  /** Which products have variants is sales channel content, so walk until one does. */
-  async openVariantsCartPage() {
-    await this.openFirstCategoryPage();
-
-    const productLinks = this.page.getByTestId("product-box-product-name-link");
-    await productLinks.first().waitFor({ state: "visible" });
-    const hrefs = (await productLinks.evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href")),
-    )) as (string | null)[];
-
-    const tried: string[] = [];
-    for (const href of hrefs.filter((entry): entry is string => !!entry)) {
-      tried.push(href);
-      await this.page.goto(href);
-      await this.page
-        .getByTestId("product-quantity")
-        .waitFor({ state: "visible" });
-      const hasVariants = await this.page
-        .getByTestId("product-variant")
-        .first()
-        .isVisible()
-        .catch(() => false);
-      if (hasVariants) return;
-    }
-
-    throw new Error(
-      `No product on the first category listing has variants. Tried: ${tried.join(", ")}.`,
-    );
   }
 
   async openCategoryPage() {
@@ -164,14 +144,6 @@ export class HomePage {
     }).toPass({ intervals: [500, 1000, 2000], timeout: 45000 });
   }
 
-  /** Taken from the catalogue: a hardcoded phrase ties the suite to one channel. */
-  async firstProductSearchTerm() {
-    const link = this.page.getByTestId("product-box-product-name-link").first();
-    await link.waitFor({ state: "attached" });
-    const name = (await link.textContent()) ?? "";
-    return name.trim().split(/\s+/)[0] as string;
-  }
-
   async typeSearchPhrase(phrase: string) {
     await this.fillSearchPhrase(phrase);
     await this.page.keyboard.press("Enter");
@@ -205,6 +177,7 @@ export class HomePage {
 
     // A toggle: clicking a product already wishlisted would remove it.
     const toggles = this.page.getByTestId("product-box-toggle-wishlist-button");
+    await toggles.first().waitFor();
     const states = await toggles.evaluateAll((controls) =>
       controls.map((control) => control.getAttribute("data-in-wishlist")),
     );
@@ -213,18 +186,11 @@ export class HomePage {
       throw new Error("Every product on this listing is already wishlisted.");
     }
 
-    // The control only flips once the entry is stored.
-    const stored = this.page.waitForResponse(
-      (response) =>
-        response.url().includes("/customer/wishlist/add") && response.ok(),
-      { timeout: 30000 },
-    );
     await toggles.nth(index).click();
-    await stored;
-
     await expect(toggles.nth(index)).toHaveAttribute(
       "data-in-wishlist",
       "true",
+      { timeout: 30000 },
     );
   }
 

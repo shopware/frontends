@@ -2,13 +2,13 @@
 head:
   - - meta
     - name: og:title
-      content: "Best practices: Accessbility testing"
+      content: "Best practices: Accessibility testing"
   - - meta
     - name: og:description
       content: "Collection of good practices for integrating axe-core with Playwright for automated accessibility testing."
   - - meta
     - name: og:image
-      content: "https://frontends-og-image.vercel.app/Best%20practices:%20**Accessibiity%20Testing**.png"
+      content: "https://frontends-og-image.vercel.app/Best%20practices:%20**Accessibility%20Testing**.png"
 nav:
   position: 10
 ---
@@ -83,3 +83,19 @@ test("navigation menu should not have automatically detectable accessibility vio
 ```
 
 <!-- /automd -->
+
+## Run the accessibility checks against any storefront
+
+The [e2e suite](./e2e-testing.md) in `apps/e2e-tests` contains `@accessibility` specs that scan the home, category and product pages with axe-core. They use the same page objects as the other specs, so they run against any storefront by its URL:
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/best-practices/testing/accessibility-testing/run-accessibility.sh" code lang="bash" no-name -->
+
+```bash
+cd apps/e2e-tests
+BASE_E2E_URL=https://frontends-starter-template.vercel.app/ \
+  pnpm exec playwright test --grep @accessibility --project=chromium
+```
+
+<!-- /automd -->
+
+A failing run means axe found a violation. The suite's README explains how to [check a pull request's preview deployment or a local build](https://github.com/shopware/frontends/blob/main/apps/e2e-tests/README.md#check-a-pull-request).

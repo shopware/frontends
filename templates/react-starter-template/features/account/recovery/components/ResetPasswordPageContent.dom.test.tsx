@@ -326,10 +326,68 @@ describe("ResetPasswordPageContent in the browser", () => {
     await interact(() => retry?.click());
 
     await vi.waitFor(() => expect(query(container, RESET_FORM)).toBeTruthy());
+    expect(document.activeElement?.id).toBe("newPassword");
     expect(shopware.calls(CHECK_HASH).map(({ params }) => params)).toEqual([
       { body: { hash: VALID_HASH }, fetchOptions: { timeout: 10_000 } },
       { body: { hash: VALID_HASH }, fetchOptions: { timeout: 10_000 } },
     ]);
+  });
+
+  it("focuses the expiry message when the retried check finds an expired link", async () => {
+    let fail = true;
+    const { container } = await setup({
+      answer: answerWith({
+        check: () => {
+          if (fail) throw apiClientError([{ detail: VALID_HASH }], 500);
+          return isExpiredAnswer(true);
+        },
+      }),
+    });
+    const retry = query<HTMLButtonElement>(
+      container,
+      '[data-testid="reset-password-retry-button"]',
+    );
+    fail = false;
+
+    await interact(() => retry.click());
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(query(container, LINK_ERROR)),
+    );
+  });
+
+  it("does not move focus to the form again when a retried page is revealed", async () => {
+    let fail = true;
+    window.history.replaceState(
+      null,
+      "",
+      `/account/recover/password?hash=${VALID_HASH}`,
+    );
+    await setup({
+      inActivity: true,
+      answer: answerWith({
+        check: () => {
+          if (fail) throw apiClientError([{ detail: VALID_HASH }], 500);
+          return isExpiredAnswer(false);
+        },
+      }),
+    });
+    fail = false;
+    await interact(() =>
+      query<HTMLButtonElement>(
+        document.body,
+        '[data-testid="reset-password-retry-button"]',
+      ).click(),
+    );
+    await vi.waitFor(() =>
+      expect(document.activeElement?.id).toBe("newPassword"),
+    );
+    (document.activeElement as HTMLElement).blur();
+
+    await interact(() => activity.set?.("hidden"));
+    await interact(() => activity.set?.("visible"));
+
+    expect(document.activeElement?.id).not.toBe("newPassword");
   });
 
   it("renders the two password fields with the hint and the storefront button", async () => {

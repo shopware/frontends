@@ -1,0 +1,36 @@
+name: E2E tests lint
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "apps/e2e-tests/**"
+      - ".github/workflows/e2e-tests-lint.yml"
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "apps/e2e-tests/**"
+      - ".github/workflows/e2e-tests-lint.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: E2E tests lint
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Lint
+        run: pnpm exec oxlint apps/e2e-tests && pnpm exec oxfmt --check apps/e2e-tests
+      - name: Selectors stay in page objects
+        run: pnpm --filter e2e-tests run lint:selectors
+      - name: E2E page objects match the starters' test ids
+        run: pnpm check:e2e-test-ids

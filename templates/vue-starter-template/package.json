@@ -58,6 +58,7 @@
     "@nuxt/kit": "4.7.0",
     "@shopware/api-gen": "canary",
     "@vue/compiler-sfc": "3.5.46",
+    "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "5.9.3",

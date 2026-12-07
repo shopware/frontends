@@ -16,6 +16,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-starter-template my-project",
       "deployable": true,
       "devcontainer": true,
+      "e2eSuite": true,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -31,6 +32,15 @@
         },
         "NUXT_PUBLIC_SITE_URL": {
           "description": "Optional. Public URL of the storefront, e.g. https://your-shop.com. /sitemap.xml builds its links from it instead of the request host."
+        },
+        "NUXT_PUBLIC_AGENTIC_HANDOFF_ENABLED": {
+          "description": "Optional. true turns on the UCP checkout handoff for the agentic-commerce plugin: the /checkout/continue page, the UCP proxy and the Link header."
+        },
+        "NUXT_AGENTIC_HANDOFF_STOREFRONT_HOSTS": {
+          "description": "Optional. Hosts this storefront answers on, comma separated, for the UCP checkout handoff. Set it in production, so a request cannot choose where continue_url points."
+        },
+        "NUXT_AGENTIC_HANDOFF_SHOPWARE_ORIGIN": {
+          "description": "Optional. Origin of the Shopware instance running the agentic-commerce plugin, without /store-api/. Defaults to the Store API endpoint without that suffix."
         },
         "NUXT_PUBLIC_WEBMCP_ENABLED": {
           "description": "Optional. Set to true to offer the WebMCP agent tools to AI agents in the browser. Off by default."
@@ -69,6 +79,7 @@
       "scaffoldCommand": null,
       "deployable": true,
       "devcontainer": true,
+      "e2eSuite": true,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -84,6 +95,15 @@
         },
         "NUXT_PUBLIC_SITE_URL": {
           "description": "Optional. Public URL of the storefront, e.g. https://your-shop.com. /sitemap.xml builds its links from it instead of the request host."
+        },
+        "NUXT_PUBLIC_AGENTIC_HANDOFF_ENABLED": {
+          "description": "Optional. true turns on the UCP checkout handoff for the agentic-commerce plugin: the /checkout/continue page, the UCP proxy and the Link header."
+        },
+        "NUXT_AGENTIC_HANDOFF_STOREFRONT_HOSTS": {
+          "description": "Optional. Hosts this storefront answers on, comma separated, for the UCP checkout handoff. Set it in production, so a request cannot choose where continue_url points."
+        },
+        "NUXT_AGENTIC_HANDOFF_SHOPWARE_ORIGIN": {
+          "description": "Optional. Origin of the Shopware instance running the agentic-commerce plugin, without /store-api/. Defaults to the Store API endpoint without that suffix."
         },
         "NUXT_PUBLIC_WEBMCP_ENABLED": {
           "description": "Optional. Set to true to offer the WebMCP agent tools to AI agents in the browser. Off by default."
@@ -123,6 +143,7 @@
       "scaffoldCommand": null,
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": true,
       "env": {
         "SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/. Used by server-side reads, and by the browser unless SHOPWARE_PUBLIC_ENDPOINT is set. Read at request time."
@@ -183,6 +204,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/astro my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "API_URL": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -210,6 +232,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-blank my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -237,6 +260,7 @@
       "scaffoldCommand": "npx tiged shopware/frontends/templates/vue-vite-blank my-project",
       "deployable": false,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "VITE_DEMO_API_URL": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."
@@ -264,6 +288,7 @@
       "scaffoldCommand": null,
       "deployable": true,
       "devcontainer": false,
+      "e2eSuite": false,
       "env": {
         "NUXT_PUBLIC_SHOPWARE_ENDPOINT": {
           "description": "Store API endpoint of your Shopware instance, e.g. https://your-shop.com/store-api/."

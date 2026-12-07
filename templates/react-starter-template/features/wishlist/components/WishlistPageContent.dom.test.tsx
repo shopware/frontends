@@ -269,6 +269,95 @@ describe("WishlistPageContent", () => {
     expect(queryAll(container, PRODUCT_BOX)).toHaveLength(0);
   });
 
+  it("clears the whole wishlist and ends on the empty state", async () => {
+    const clear = vi.fn(async () => {
+      backend.products = [];
+      return { ok: true, inWishlist: false };
+    });
+    fakeWishlist.set(wishlistView({ clear }));
+    const { container, shopware } = await setup(signedIn);
+    await vi.waitFor(() =>
+      expect(queryAll(container, PRODUCT_BOX)).toHaveLength(2),
+    );
+
+    await interact(() =>
+      query<HTMLButtonElement>(
+        container,
+        '[data-testid="clear-wishlist-button"]',
+      ).click(),
+    );
+    await vi.waitFor(() => expect(queryAll(container, EMPTY)).toHaveLength(1));
+
+    expect(clear).toHaveBeenCalledOnce();
+    expect(reads(shopware)).toHaveLength(2);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("keeps the clear button focused and busy until the wishlist is read again", async () => {
+    const clearing = deferred<{ ok: boolean; inWishlist: boolean }>();
+    const clear = vi.fn(() => clearing.promise);
+    fakeWishlist.set(wishlistView({ clear }));
+    const reread = deferred<void>();
+    const answer = wishlistAnswer();
+    let readCount = 0;
+    const { container } = await setup(signedIn, async (operation, params) => {
+      readCount += 1;
+      if (readCount === 2) await reread.promise;
+      return answer(operation, params);
+    });
+    await vi.waitFor(() =>
+      expect(queryAll(container, PRODUCT_BOX)).toHaveLength(2),
+    );
+    const button = query<HTMLButtonElement>(
+      container,
+      '[data-testid="clear-wishlist-button"]',
+    );
+    button.focus();
+
+    await interact(() => button.click());
+    await interact(() => button.click());
+
+    expect(clear).toHaveBeenCalledOnce();
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(document.activeElement).toBe(button);
+
+    clearing.resolve({ ok: false, inWishlist: true });
+    await vi.waitFor(() => expect(readCount).toBe(2));
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+
+    reread.resolve();
+    await vi.waitFor(() =>
+      expect(button.hasAttribute("aria-disabled")).toBe(false),
+    );
+  });
+
+  it("reports a failed clear and reads the wishlist again", async () => {
+    const clear = vi.fn(async () => {
+      backend.products = backend.products.slice(1);
+      return { ok: false, inWishlist: true, message: "Nope" };
+    });
+    fakeWishlist.set(wishlistView({ clear }));
+    const { container, shopware } = await setup(signedIn);
+    await vi.waitFor(() =>
+      expect(queryAll(container, PRODUCT_BOX)).toHaveLength(2),
+    );
+
+    await interact(() =>
+      query<HTMLButtonElement>(
+        container,
+        '[data-testid="clear-wishlist-button"]',
+      ).click(),
+    );
+    await vi.waitFor(() => expect(reads(shopware)).toHaveLength(2));
+
+    expect(notify).toHaveBeenCalledWith({ type: "error", message: "Nope" });
+    await vi.waitFor(() =>
+      expect(queryAll(container, PRODUCT_BOX)).toHaveLength(1),
+    );
+  });
+
   it("keeps the product and reports a failed removal", async () => {
     remove.mockResolvedValue({
       ok: false,
