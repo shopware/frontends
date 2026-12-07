@@ -20,7 +20,7 @@
     "@shopware/nuxt-module": "canary",
     "@tailwindcss/typography": "0.5.16",
     "@types/node": "22.13.14",
-    "nuxt": "4.7.0",
+    "nuxt": "4.7.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "tailwindcss": "3.4.19",
