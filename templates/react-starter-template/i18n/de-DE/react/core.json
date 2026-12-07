@@ -72,6 +72,8 @@
     "filters": "Filter",
     "sort": "Sortieren",
     "resetFilters": "Filter zurücksetzen",
+    "showResults": "Ergebnisse anzeigen",
+    "closeFilters": "Filter schließen",
     "freeShipping": "Kostenloser Versand",
     "perPage": "Pro Seite:",
     "product": "Produkt",
@@ -79,7 +81,14 @@
     "min": "Min",
     "max": "Max",
     "previous": "Zurück",
-    "next": "Weiter"
+    "next": "Weiter",
+    "sale": "Sale",
+    "filterLabels": {
+      "price": "Preis",
+      "rating": "Bewertung",
+      "shipping-free": "Versand",
+      "manufacturer": "Marke"
+    }
   },
   "form": {
     "salutationPlaceholder": "Anrede auswählen...",

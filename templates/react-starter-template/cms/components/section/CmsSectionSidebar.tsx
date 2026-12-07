@@ -19,18 +19,17 @@ export function CmsSectionSidebar({
   return (
     <div
       className={cx(
-        "self-stretch flex flex-col lg:flex-row items-stretch gap-16",
+        "self-stretch flex flex-col lg:flex-row items-stretch gap-8 lg:gap-16 xl:gap-24",
         fullWidth && "px-6",
         className,
       )}
       style={style}
     >
       <aside
-        className={
-          hideSidebarOnMobile
-            ? "hidden lg:block"
-            : "w-full lg:w-72 xl:w-80 flex-shrink-0 bg-surface-surface flex flex-col justify-start items-stretch gap-4 lg:sticky lg:top-20 px-4 lg:px-0"
-        }
+        className={cx(
+          "w-full lg:w-64 xl:w-72 flex-shrink-0 flex flex-col justify-start items-stretch gap-10 px-4 lg:px-0",
+          hideSidebarOnMobile && "max-lg:hidden",
+        )}
       >
         {sidebarBlocks.map((block) => (
           <div key={block.id} className="w-full">
@@ -38,7 +37,7 @@ export function CmsSectionSidebar({
           </div>
         ))}
       </aside>
-      <div className="flex-1 flex flex-col justify-start items-stretch gap-20">
+      <div className="flex-1 min-w-0 flex flex-col justify-start items-stretch gap-20">
         {mainBlocks.map((block) => (
           <div key={block.id} className="w-full">
             <CmsGenericBlock content={block} ctx={sectionCtx} />

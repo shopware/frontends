@@ -124,15 +124,18 @@ export function NewsletterBox({ className }: { className?: string }) {
   return (
     <div
       className={cx(
-        "grid gap-6 md:grid-cols-2 md:items-center md:gap-12",
+        "grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end md:gap-16",
         className,
       )}
     >
       <div>
-        <p className="text-2xl font-semibold tracking-tight text-shell-ink md:text-3xl">
+        <p className="mb-6 text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase">
+          {t("layout.footer.newsletter.kicker")}
+        </p>
+        <p className="font-serif text-[clamp(3.5rem,9vw,9rem)] leading-[0.9] tracking-[-0.02em] text-shell-ink">
           {t("layout.footer.newsletter.title")}
         </p>
-        <p className="mt-2 max-w-prose text-surface-on-surface-variant">
+        <p className="mt-6 max-w-md text-surface-on-surface-variant">
           {t("layout.footer.newsletter.description")}
         </p>
       </div>
@@ -143,7 +146,7 @@ export function NewsletterBox({ className }: { className?: string }) {
           void handleSubmit(event);
         }}
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
             <label htmlFor="newsletter-email" className="sr-only">
               {t("form.email")}
@@ -166,13 +169,13 @@ export function NewsletterBox({ className }: { className?: string }) {
                 setServerError(null);
               }}
               onBlur={() => setTouched(true)}
-              className="w-full rounded-full border border-shell-ink/60 bg-surface-surface px-4 py-2.5 text-sm text-surface-on-surface placeholder:text-surface-on-surface-variant focus-visible:border-shell-ink focus-visible:ring-2 focus-visible:ring-shell-ink focus-visible:ring-offset-2 focus-visible:ring-offset-shell-sand focus-visible:outline-hidden read-only:cursor-not-allowed read-only:opacity-60 aria-invalid:border-states-error"
+              className="w-full rounded-none border-0 border-b border-shell-ink bg-transparent px-0 py-3 text-base text-shell-ink placeholder:text-surface-on-surface-variant focus-visible:shadow-[0_1px_0_0_var(--color-shell-ink)] focus-visible:outline-hidden read-only:cursor-not-allowed read-only:opacity-60 aria-invalid:border-states-error aria-invalid:focus-visible:shadow-[0_1px_0_0_var(--color-states-error)]"
             />
             {error ? (
               <p
                 id="newsletter-email-error"
                 role="alert"
-                className="mt-1 px-4 text-xs text-states-error"
+                className="mt-2 text-xs text-states-error"
               >
                 {error}
               </p>
@@ -186,13 +189,13 @@ export function NewsletterBox({ className }: { className?: string }) {
             data-testid="footer-newsletter-submit-button"
             className={cx(
               SHELL_BUTTON_PRIMARY_CLASS,
-              "inline-flex shrink-0 items-center justify-center px-6 py-2.5 text-sm aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
+              "inline-flex shrink-0 items-center justify-center px-8 py-3.5 text-[0.6875rem] tracking-[0.14em] uppercase aria-disabled:cursor-not-allowed aria-disabled:opacity-60",
             )}
           >
             {t("layout.footer.newsletter.button")}
           </button>
         </div>
-        <p className="mt-3 text-xs leading-5 text-surface-on-surface-variant">
+        <p className="mt-4 text-xs leading-5 text-surface-on-surface-variant">
           {t("layout.footer.newsletter.privacyPolicy")}
         </p>
       </form>

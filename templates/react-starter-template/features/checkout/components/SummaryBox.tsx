@@ -19,24 +19,24 @@ export function SummaryBox({ className }: { className?: string }) {
 
   return (
     <section
-      className={cx("sticky top-2 border border-outline-outline", className)}
+      className={cx("sticky top-2 bg-shell-sand", className)}
       aria-labelledby="checkout-summary-heading"
     >
-      <div className="border-b border-outline-outline-variant">
+      <div className="px-6 pt-8 md:px-8">
         <h2
           id="checkout-summary-heading"
-          className="px-6 font-serif text-[40px] text-surface-on-surface"
+          className="font-serif text-[2rem] leading-none text-surface-on-surface"
         >
           {t("checkout.summary")}
         </h2>
       </div>
-      <div className="p-6 pt-10">
-        <ul className="divide-y divide-outline-outline-variant">
+      <div className="p-6 md:p-8">
+        <ul className="divide-y divide-shell-line">
           {lineItems.map((item) => (
             <li key={item.id}>
               <CheckoutProductTile
                 item={item}
-                className="py-4"
+                className="py-6"
                 onRemove={handleRemove}
                 onChangeQuantity={updateQuantity}
               />
@@ -47,7 +47,7 @@ export function SummaryBox({ className }: { className?: string }) {
         <CartTotals />
         <PromotionCodeForm
           id="checkout-promotion-code"
-          className="mt-6 border-t border-outline-outline-variant pt-4"
+          className="mt-8 border-t border-shell-line pt-6"
         />
       </div>
     </section>

@@ -95,7 +95,7 @@ describe("Header", () => {
     );
     expect(html).toContain('<div class="border-b border-shell-line">');
     expect(html).toMatch(
-      /<div class="max-lg:hidden">(<!--\$-->)?<div class="relative bg-shell-ink text-shell-on-ink">/,
+      /<div class="max-lg:hidden">(<!--\$-->)?<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink">/,
     );
     expect(topLevelLink(html)).toMatch(/href="\/de-DE\/Clothing\/?"/);
     expect(topLevelLink(html)).not.toContain("lang=");

@@ -106,12 +106,13 @@ describe("CmsElementCategoryNavigation", () => {
     const html = await render();
 
     expect(html).toContain(
-      'class="self-stretch inline-flex flex-col justify-start items-start gap-3 custom-class"',
+      'class="self-stretch flex flex-col justify-start items-stretch gap-3 custom-class"',
     );
     expect(html).toContain("margin-top:10px");
     expect(html).not.toContain('href="/de-DE/Clothing/"');
+    expect(html).toContain('<nav aria-label="Categories"');
     expect(html).toContain(
-      '<a href="/de-DE/Clothing/Men/" class="flex-1 justify-start text-surface-on-surface text-base leading-normal font-bold">',
+      '<a href="/de-DE/Clothing/Men/" class="flex-1 py-1.5 text-sm leading-snug underline-offset-4 decoration-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus text-surface-on-surface">',
     );
     expect(html).toContain('href="/de-DE/Clothing/Women/"');
   });
@@ -131,7 +132,7 @@ describe("CmsElementCategoryNavigation", () => {
     expect(html).toContain('target="_blank"');
   });
 
-  it("marks the active category bold on nested levels", async () => {
+  it("underlines the active category on nested levels and marks it as the current page", async () => {
     const html = await renderToHtml(
       <SwCategoryNavigation
         level={1}
@@ -140,11 +141,11 @@ describe("CmsElementCategoryNavigation", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Men/" class="justify-start text-surface-on-surface text-base leading-normal font-bold">',
+    expect(html).toMatch(
+      /<a href="\/de-DE\/Clothing\/Men\/" class="[^"]* text-surface-on-surface underline" aria-current="page">/,
     );
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Women/" class="justify-start text-surface-on-surface text-base leading-normal font-normal">',
+    expect(html).toMatch(
+      /<a href="\/de-DE\/Clothing\/Women\/" class="[^"]* text-surface-on-surface-variant hover:text-surface-on-surface">/,
     );
   });
 });

@@ -27,7 +27,7 @@ describe("OrderConfirmation", () => {
       /^<div class="[^"]*" data-testid="checkout-success-page">/,
     );
     expect(html).toMatch(
-      /<h1 class="[^"]*font-serif text-\[40px\][^"]*">Thank you for your order<\/h1>/,
+      /<h1 class="[^"]*font-serif text-\[clamp\(3rem,9vw,8rem\)\][^"]*">Thank you for your order<\/h1>/,
     );
     expect(html).toContain(
       "We have received your order #10042 and will process it as soon as possible.",
@@ -81,11 +81,11 @@ describe("OrderConfirmation", () => {
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Continue shopping<\/a>/);
   });
 
-  it("keeps the summary below the sticky shop header from lg up", async () => {
+  it("keeps the linen summary panel below the sticky shop header from lg up", async () => {
     const html = await render();
 
     expect(html).toContain(
-      '<section class="sticky top-2 border border-outline-outline lg:top-[calc(var(--sticky-header-height)_+_0.5rem)]" aria-labelledby="order-summary-heading">',
+      '<section class="sticky top-2 bg-shell-sand lg:top-[calc(var(--sticky-header-height)_+_1.5rem)]" aria-labelledby="order-summary-heading">',
     );
   });
 

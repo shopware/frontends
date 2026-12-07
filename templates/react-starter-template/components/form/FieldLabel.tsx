@@ -12,7 +12,7 @@ export function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-1 block text-sm text-surface-on-surface"
+      className="mb-2 block text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase"
     >
       {label}
       {required ? (

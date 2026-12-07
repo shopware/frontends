@@ -64,7 +64,7 @@ function SuggestFooter({
       prefetch={false}
       data-testid="layout-search-result-box-more-link"
       onClick={onNavigate}
-      className="rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-ink"
+      className="rounded-sm underline decoration-shell-ink underline-offset-4 hover:decoration-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-ink"
     >
       {label}
     </LocaleLink>
@@ -92,7 +92,7 @@ export function SearchSuggestBox({
     <div
       id={id}
       data-testid="layout-search-result-box"
-      className="absolute top-full left-0 z-40 mt-2 w-full overflow-x-hidden overflow-y-auto overscroll-contain rounded-lg border border-outline-outline-variant bg-surface-surface shadow-lg lg:max-h-[calc(100dvh_-_var(--sticky-header-height)_+_2rem)]"
+      className="absolute top-full left-0 z-40 mt-3 w-full overflow-x-hidden overflow-y-auto overscroll-contain border border-shell-line border-t-shell-ink bg-surface-surface lg:max-h-[calc(100dvh_-_var(--sticky-header-height)_+_2rem)] lg:min-w-[26rem]"
     >
       {products.length > 0 ? (
         <ul
@@ -108,11 +108,11 @@ export function SearchSuggestBox({
       ) : null}
       <div
         className={cx(
-          "flex h-11 items-center justify-center p-3 text-center text-sm transition-colors",
-          products.length > 0 && "border-t border-outline-outline-variant",
+          "flex h-12 items-center justify-center p-3 text-center text-[0.6875rem] font-medium tracking-[0.14em] uppercase transition-colors",
+          products.length > 0 && "border-t border-shell-line",
           loading
-            ? "bg-surface-surface-container text-surface-on-surface-variant"
-            : "text-surface-on-surface",
+            ? "bg-shell-sand text-surface-on-surface-variant"
+            : "text-shell-ink",
         )}
       >
         <SuggestFooter term={term} state={state} onNavigate={onNavigate} />

@@ -24,7 +24,9 @@ describe("FormTextField", () => {
       <FormTextField {...props} error={REQUIRED_MESSAGE} />,
     );
 
-    expect(html).toContain('<label for="f-first-name">First name *</label>');
+    expect(html).toMatch(
+      /<label for="f-first-name" class="[^"]*uppercase[^"]*">First name \*<\/label>/,
+    );
     expect(html).toContain('name="first-name"');
     expect(html).toContain('autoComplete="given-name"');
     expect(html).toContain('aria-invalid="true"');
@@ -61,7 +63,9 @@ describe("FormPrivacyCheckbox", () => {
       />,
     );
 
-    expect(html).toContain("<legend>Privacy *</legend>");
+    expect(html).toMatch(
+      /<legend class="[^"]*uppercase[^"]*">Privacy \*<\/legend>/,
+    );
     expect(html).toContain('name="privacy"');
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('aria-describedby="f-privacy-error"');
@@ -97,7 +101,7 @@ describe("FormShell", () => {
     );
 
     expect(html).toContain(
-      '<div role="status"><p class="py-10 text-lg text-center">Thank you</p></div>',
+      '<div role="status"><p class="py-12 text-center font-serif text-3xl leading-tight text-surface-on-surface">Thank you</p></div>',
     );
     expect(html).not.toContain("<span>fields</span>");
     expect(html).not.toContain('type="submit"');

@@ -26,7 +26,11 @@ describe("SwSlider", () => {
     expect(html).toContain("transform:translateX(-20%)");
     expect(html).toContain('aria-label="Previous slide"');
     expect(html).toContain('aria-label="Go to slide 3"');
-    expect(html).toContain("bg-white/20");
+    expect(html).toContain("bg-overlay-dark-high text-fixed-fixed-on-image");
+    expect(html).toContain('aria-label="Go to slide 1" aria-current="true"');
+    expect(html.match(/aria-current=/g)).toHaveLength(1);
+    expect(html).toContain(">01</span>");
+    expect(html).toContain(">03</span>");
     expect(html).not.toContain("inert");
   });
 
@@ -42,7 +46,9 @@ describe("SwSlider", () => {
     expect(html.match(/slide a/g)).toHaveLength(1);
     expect(html).toContain("width:300%");
     expect(html).toContain("transform:translateX(-0%)");
-    expect(html).toContain("bg-brand-tertiary");
+    expect(html).toContain(
+      "left-0 border-outline-outline-variant bg-surface-surface",
+    );
   });
 
   it("emits responsive SSR css for breakpoints", async () => {

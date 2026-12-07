@@ -65,7 +65,7 @@ describe("SwProductCard", () => {
     );
 
     expect(html).toContain(
-      'class="p-px flex flex-col justify-start items-start overflow-hidden w-full"',
+      'class="group p-px flex flex-col justify-start items-start overflow-hidden w-full"',
     );
     expect(html).toContain('data-testid="product-box-img"');
     expect(html).toContain('src="https://cdn.example.com/blue-shirt.jpg"');
@@ -102,6 +102,48 @@ describe("SwProductCard", () => {
     expect(html).toContain("Details");
     expect(html).not.toContain("<button");
     expect(html).not.toContain('data-testid="add-to-cart-button"');
+  });
+
+  it("tags a product with a list price as on sale", async () => {
+    const html = await renderToHtml(
+      <SwProductCard
+        product={product({
+          calculatedPrice: {
+            ...product().calculatedPrice,
+            listPrice: { price: 29.99, discount: -10, percentage: 33 },
+          },
+        })}
+        ctx={ctx}
+      />,
+    );
+
+    expect(html).toContain(">Sale</span>");
+    expect(html).toContain("text-other-sale");
+    expect(html).toContain("line-through");
+  });
+
+  it("swaps to the second product image on hover only when one exists", async () => {
+    const single = await renderToHtml(
+      <SwProductCard product={product()} ctx={ctx} />,
+    );
+    const withGallery = await renderToHtml(
+      <SwProductCard
+        product={product({
+          coverId: "cover",
+          media: [
+            { id: "cover", media: { url: "https://cdn.example.com/a.jpg" } },
+            { id: "back", media: { url: "https://cdn.example.com/b.jpg" } },
+          ],
+        })}
+        ctx={ctx}
+      />,
+    );
+
+    expect(single).toContain("group-hover:scale-[1.04]");
+    expect(single).not.toContain("b.jpg");
+    expect(withGallery).toContain('src="https://cdn.example.com/b.jpg"');
+    expect(withGallery).toContain("group-hover:opacity-100");
+    expect(withGallery.match(/data-testid="product-box-img"/g)).toHaveLength(1);
   });
 
   it("shows the details link instead of add to cart for a variant parent", async () => {

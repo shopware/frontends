@@ -99,27 +99,32 @@ describe("NewsletterBox", () => {
     expect(button).not.toMatch(/ disabled(="")?[ >]/);
     expect(button).toContain("bg-shell-ink");
     expect(button).toContain("text-shell-on-ink");
-    expect(button).toContain("rounded-full");
+    expect(button).toContain("rounded-sm");
     expect(html).toContain(">Submit</button>");
   });
 
-  it("keeps the title a paragraph and puts the copy before the form", async () => {
+  it("keeps the giant serif title a paragraph under its micro-label and puts the copy before the form", async () => {
     const html = await render();
 
     expect(html).not.toMatch(/<h[1-6][ >]/);
     expect(html).toContain(
-      '<p class="text-2xl font-semibold tracking-tight text-shell-ink md:text-3xl">Subscribe</p>',
+      '<p class="font-serif text-[clamp(3.5rem,9vw,9rem)] leading-[0.9] tracking-[-0.02em] text-shell-ink">Subscribe</p>',
+    );
+    expect(html.indexOf(">The newsletter</p>")).toBeLessThan(
+      html.indexOf(">Subscribe</p>"),
     );
     expect(html.indexOf(">Subscribe</p>")).toBeLessThan(html.indexOf("<form"));
   });
 
-  it("gives the input a visible border and an ink focus ring on the sand band", async () => {
+  it("gives the input an ink underline that thickens on focus on the sand band", async () => {
     const html = await render();
     const input = tag(html, /<input [^>]*>/);
 
-    expect(input).toContain("border-shell-ink/60");
-    expect(input).toContain("bg-surface-surface");
-    expect(input).toContain("focus-visible:ring-shell-ink");
+    expect(input).toContain("border-b border-shell-ink");
+    expect(input).toContain("bg-transparent");
+    expect(input).toContain(
+      "focus-visible:shadow-[0_1px_0_0_var(--color-shell-ink)]",
+    );
     expect(input).toContain("aria-invalid:border-states-error");
   });
 
@@ -155,7 +160,7 @@ describe("NewsletterBox", () => {
 
     expect(
       html.startsWith(
-        '<div class="grid gap-6 md:grid-cols-2 md:items-center md:gap-12 col-span-1 sm:col-span-2">',
+        '<div class="grid gap-10 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end md:gap-16 col-span-1 sm:col-span-2">',
       ),
     ).toBe(true);
   });

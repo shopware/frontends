@@ -72,19 +72,20 @@ describe("HeaderSearch", () => {
     expect(html).not.toContain("layout-search-result-box");
   });
 
-  it("renders a sand pill with the search icon on the left and an ink focus edge", async () => {
+  it("renders an underlined field with the search icon on the left and an ink focus edge", async () => {
     const html = await render();
 
     const input = tag(html, /<input[^>]*>/);
-    expect(input).toContain("rounded-full");
-    expect(input).toContain("border-transparent");
-    expect(input).toContain("bg-shell-sand");
-    expect(input).toContain("pl-11");
+    expect(input).toContain("border-b border-shell-line");
+    expect(input).toContain("bg-transparent");
+    expect(input).toContain("pl-8");
     expect(input).toContain("focus-visible:border-shell-ink");
-    expect(input).toContain("focus-visible:ring-shell-ink");
+    expect(input).toContain(
+      "focus-visible:shadow-[0_1px_0_0_var(--color-shell-ink)]",
+    );
 
     const icon = tag(html, /<svg[^>]*>/);
-    expect(icon).toContain("left-4");
+    expect(icon).toContain("left-1");
     expect(icon).not.toContain("right-");
   });
 

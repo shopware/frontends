@@ -56,7 +56,7 @@ describe("CheckboxField", () => {
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="privacy-error"');
     expect(html).toContain(
-      '<p id="privacy-error" class="mt-1 block text-xs text-states-error">Please confirm.</p>',
+      '<p id="privacy-error" class="mt-2 block text-xs text-states-error">Please confirm.</p>',
     );
   });
 

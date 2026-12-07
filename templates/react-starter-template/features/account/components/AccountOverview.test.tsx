@@ -10,7 +10,7 @@ describe("AccountOverview on the server", () => {
     const html = await renderToHtml(<AccountOverview />);
 
     expect(html).toContain(
-      '<h1 class="font-serif text-[40px] leading-15 text-surface-on-surface">Overview</h1>',
+      '<h1 class="font-serif text-[clamp(2.5rem,5vw,4.5rem)] leading-[0.95] tracking-[-0.02em] text-surface-on-surface">Overview</h1>',
     );
     expect(html).toContain(
       ">Directly access your profile information, the default payment method and given addresses.</p>",

@@ -12,4 +12,21 @@ describe("BaseButton", () => {
     expect(html).toContain("focus:ring-outline-outline-focus");
     expect(html).not.toContain("focus:ring-brand-secondary");
   });
+
+  it("sets the label as an uppercase micro-label with a hairline outline and an underlined ghost", async () => {
+    const primary = await renderToHtml(<BaseButton>Shop now</BaseButton>);
+    const outline = await renderToHtml(
+      <BaseButton variant="outline">Shop now</BaseButton>,
+    );
+    const ghost = await renderToHtml(
+      <BaseButton variant="ghost">Shop now</BaseButton>,
+    );
+
+    expect(primary).toContain("uppercase tracking-[0.14em]");
+    expect(primary).toContain("rounded-sm");
+    expect(primary).toContain("focus:ring-brand-primary");
+    expect(outline).toContain("border border-brand-primary");
+    expect(outline).not.toContain("border-2");
+    expect(ghost).toContain("underline");
+  });
 });

@@ -83,7 +83,9 @@ describe("HeaderBar", () => {
     const html = await render();
 
     expect(html).toMatch(/<a[^>]*href="\/"[^>]*>/);
-    expect(html).toContain('alt="Shopware Frontends Demo Store"');
+    expect(html).toContain(
+      '<span class="sr-only">Shopware Composable Frontends</span>',
+    );
     expect(html).toContain('data-testid="header-search-input"');
 
     const account = buttonWithTestId(html, "header-account-button");
@@ -108,12 +110,14 @@ describe("HeaderBar", () => {
     expect(counters(html)).toBeNull();
   });
 
-  it("puts the search icon in a sand pill before the actions and shows the smaller logo", async () => {
+  it("puts the underlined search field before the actions and shows the serif wordmark", async () => {
     const html = await render();
 
-    expect(html).toMatch(/<img [^>]*class="h-10 w-auto sm:h-12"/);
     expect(html).toMatch(
-      /<input [^>]*class="[^"]*rounded-full[^"]*bg-shell-sand[^"]*"/,
+      /<span class="[^"]*inline-flex flex-col items-start[^"]*text-shell-ink[^"]*">/,
+    );
+    expect(html).toMatch(
+      /<input [^>]*class="[^"]*border-b border-shell-line bg-transparent[^"]*"/,
     );
     expect(html.indexOf('data-testid="header-search-input"')).toBeLessThan(
       html.indexOf('data-testid="header-account-button"'),

@@ -12,6 +12,7 @@ import {
   UserIcon,
 } from "@/components/icons";
 import { LocaleLink } from "@/components/LocaleLink";
+import { Wordmark } from "@/components/Wordmark";
 import { LOGIN_PATH } from "@/features/account/redirect";
 import { MiniCart } from "@/features/cart/components/MiniCart";
 import { useCart } from "@/features/cart/useCart";
@@ -143,7 +144,13 @@ export function HeaderBar({ menu }: { menu: ReactNode }) {
   const showWishlistCount = wishlistCount > 0 && isLoggedIn;
 
   return (
-    <div className="relative mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-2 px-4 py-3 sm:gap-6 lg:gap-10">
+    <div
+      className={cx(
+        "relative mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-2 px-4 py-3 sm:gap-6 md:px-8 lg:py-5",
+        !mobileSearchActive &&
+          "lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-10",
+      )}
+    >
       {mobileSearchActive ? (
         <>
           <HeaderSearch
@@ -154,7 +161,7 @@ export function HeaderBar({ menu }: { menu: ReactNode }) {
           />
           <button
             type="button"
-            className="shrink-0 border-b border-shell-accent-strong text-sm font-medium text-shell-accent-strong hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-ink"
+            className="shrink-0 border-b border-shell-ink text-[0.6875rem] font-medium tracking-[0.14em] text-shell-ink uppercase hover:border-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-ink"
             onClick={closeMobileSearch}
           >
             {t("layout.header.closeSearch")}
@@ -164,22 +171,19 @@ export function HeaderBar({ menu }: { menu: ReactNode }) {
         <>
           <LocaleLink
             href="/"
-            className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-shell-ink"
+            className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-shell-ink lg:col-start-2 lg:row-start-1"
           >
-            <img
-              src="/logo.svg"
-              alt={t("layout.logo")}
-              width={93}
-              height={39}
-              className="h-10 w-auto sm:h-12"
+            <Wordmark
+              name={t("layout.footer.wordmark")}
+              className="text-[1.375rem] text-shell-ink sm:text-[1.75rem]"
             />
           </LocaleLink>
           <HeaderSearch
             value={searchText}
             onValueChange={setTypedSearchText}
-            className="flex-1 max-sm:hidden lg:mr-auto lg:max-w-xl"
+            className="flex-1 max-sm:hidden lg:col-start-1 lg:row-start-1 lg:w-full lg:max-w-sm"
           />
-          <div className="flex shrink-0 items-center sm:gap-1 lg:gap-2">
+          <div className="flex shrink-0 items-center sm:gap-1 lg:col-start-3 lg:row-start-1 lg:justify-self-end">
             <button
               ref={searchButtonRef}
               type="button"

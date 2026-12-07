@@ -156,7 +156,7 @@ describe("MiniCart", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("heads the panel with a sand strip and shows the checkout links as ink pills", async () => {
+  it("heads the panel with a sand strip and shows the checkout links as ink buttons", async () => {
     const { panel } = await setup();
     const container = panel();
 
@@ -167,7 +167,7 @@ describe("MiniCart", () => {
       container,
       '[data-testid="checkout-cart-link"]',
     );
-    expect(checkout.className).toContain("rounded-full");
+    expect(checkout.className).toContain("rounded-sm");
     expect(checkout.className).toContain("bg-shell-ink");
     expect(checkout.className).toContain("text-shell-on-ink");
     expect(checkout.className).toContain("hover:bg-shell-ink-soft");
@@ -176,7 +176,7 @@ describe("MiniCart", () => {
       (link) => link.textContent === "Go to shopping cart",
     );
     expect(cartLink?.className).toContain(
-      "rounded-full border border-shell-ink bg-surface-surface",
+      "rounded-sm border border-shell-ink bg-surface-surface",
     );
     expect(cartLink?.className).toContain("text-shell-ink");
     expect(cartLink?.className).toContain("focus-visible:outline-shell-ink");

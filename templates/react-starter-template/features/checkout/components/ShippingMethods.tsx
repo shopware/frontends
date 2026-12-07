@@ -25,7 +25,7 @@ export function ShippingMethods({
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{legend}</legend>
-      <div className="divide-y divide-outline-outline border border-outline-outline">
+      <div className="grid gap-3">
         {shippingMethods.map((shippingMethod) => {
           const inputId = `shipping-method-${shippingMethod.id}`;
           const name = shippingMethod.translated?.name ?? shippingMethod.name;
@@ -34,26 +34,28 @@ export function ShippingMethods({
           return (
             <div
               key={shippingMethod.id}
-              className="p-4"
+              className="rounded-sm border border-outline-outline-variant bg-surface-surface transition-colors duration-300 ease-editorial hover:border-outline-outline has-checked:border-shell-ink has-checked:bg-shell-sand has-checked:shadow-[inset_0_0_0_1px_var(--color-shell-ink)] motion-reduce:transition-none"
               data-testid="checkout-shipping-method"
             >
               <label
                 htmlFor={inputId}
-                className="flex cursor-pointer items-center gap-4"
+                className="flex cursor-pointer items-center gap-4 p-5"
               >
                 <input
                   id={inputId}
                   type="radio"
                   name="shipping-method"
                   value={shippingMethod.id}
-                  className="size-5 shrink-0 accent-brand-primary"
+                  className="size-4 shrink-0 accent-shell-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
                   checked={selectedShippingMethod === shippingMethod.id}
                   onChange={() => onChange(shippingMethod.id)}
                 />
                 <span className="flex flex-col" lang={contentLang}>
-                  <span className="text-surface-on-surface">{name}</span>
+                  <span className="text-sm font-medium text-surface-on-surface">
+                    {name}
+                  </span>
                   {deliveryTime ? (
-                    <span className="text-sm leading-[21px] text-surface-on-surface-variant">
+                    <span className="mt-1 text-xs leading-5 text-surface-on-surface-variant">
                       {deliveryTime}
                     </span>
                   ) : null}

@@ -42,13 +42,22 @@ export function SwStockInfo({
 
   return (
     <div
-      className={cx("inline-flex justify-start items-center gap-2", className)}
+      className={cx(
+        "inline-flex justify-start items-center gap-2.5 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface",
+        className,
+      )}
       style={style}
     >
       {availableStock > 0 ? (
-        <div className="w-2 h-2 bg-states-success rounded-full" />
+        <span
+          aria-hidden="true"
+          className="w-1.5 h-1.5 shrink-0 bg-states-success rounded-full"
+        />
       ) : (
-        <div className="w-2 h-2 bg-states-error rounded-full" />
+        <span
+          aria-hidden="true"
+          className="w-1.5 h-1.5 shrink-0 bg-states-error rounded-full"
+        />
       )}
       {availableStock >= minPurchase && deliveryTime ? (
         <span>

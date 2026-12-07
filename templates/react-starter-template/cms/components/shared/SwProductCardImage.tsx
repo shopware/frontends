@@ -9,6 +9,7 @@ import Link from "next/link";
 import type { Schemas } from "#shopware";
 
 import type { CmsClientContext } from "../../context";
+import { cx } from "../../helpers/cx";
 import { getImagePlaceholder } from "../../helpers/imagePlaceholder";
 import { CmsMedia } from "../ui/CmsMedia";
 import { SwProductCardWishlistButton } from "./SwProductCardActions";
@@ -20,6 +21,9 @@ export type SwProductCardImageTranslations = {
       topseller: string;
     };
   };
+  listing: {
+    sale: string;
+  };
 };
 
 export type SwProductCardImageProps = {
@@ -29,7 +33,11 @@ export type SwProductCardImageProps = {
   productLink: string;
 };
 
-const IMAGE_CLASS = "w-full h-full absolute top-0 left-0 object-cover";
+const IMAGE_CLASS =
+  "w-full h-full absolute top-0 left-0 object-cover motion-safe:transition-[transform,opacity] motion-safe:duration-700 motion-safe:ease-editorial";
+
+const BADGE_CLASS =
+  "px-1.5 py-1 text-[0.625rem] font-medium uppercase tracking-[0.14em] leading-none";
 
 export function SwProductCardImage({
   product,
@@ -41,22 +49,31 @@ export function SwProductCardImage({
   const coverSrcPath = media?.url || getSmallestThumbnailUrl(media);
   const coverAlt =
     getTranslatedProperty(media, "alt") || product.translated.name || "";
+  const hoverMedia = product.media?.find(
+    (item) =>
+      item.id !== product.coverId &&
+      !!item.media?.url &&
+      item.media.url !== coverSrcPath,
+  )?.media;
   const isOnSale = isProductOnSale(product);
   const isTopseller = isProductTopSeller(product);
 
   return (
-    <div className="self-stretch min-h-[350px] relative flex flex-col justify-start items-start overflow-hidden aspect-square">
+    <div className="self-stretch relative overflow-hidden aspect-[3/4] bg-surface-surface-container-low">
       <Link
         href={productLink}
-        className="self-stretch h-full relative overflow-hidden"
+        className="block h-full relative overflow-hidden focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-outline-outline-focus"
       >
         {coverSrcPath ? (
           <CmsMedia
             media={{ url: coverSrcPath, thumbnails: media?.thumbnails }}
             alt={coverAlt}
-            className={IMAGE_CLASS}
+            className={cx(
+              IMAGE_CLASS,
+              hoverMedia ? "group-hover:opacity-0" : "group-hover:scale-[1.04]",
+            )}
             width={400}
-            height={400}
+            height={533}
             sizes={ctx.imageSizes}
             loading="lazy"
             data-testid="product-box-img"
@@ -67,19 +84,48 @@ export function SwProductCardImage({
             alt={coverAlt}
             className={IMAGE_CLASS}
             width={400}
-            height={400}
+            height={533}
             loading="lazy"
             decoding="async"
             data-testid="product-box-img"
           />
         )}
+        {coverSrcPath && hoverMedia ? (
+          <CmsMedia
+            media={{ url: hoverMedia.url, thumbnails: hoverMedia.thumbnails }}
+            alt=""
+            aria-hidden="true"
+            className={cx(
+              IMAGE_CLASS,
+              "opacity-0 group-hover:opacity-100 group-hover:scale-[1.02]",
+            )}
+            width={400}
+            height={533}
+            sizes={ctx.imageSizes}
+            loading="lazy"
+          />
+        ) : null}
       </Link>
 
-      {isTopseller || isOnSale ? (
-        <div className="px-1.5 py-1 left-2 bottom-2 absolute bg-other-sale rounded inline-flex justify-center items-center">
-          <div className="text-states-on-error text-xs font-bold leading-none">
-            {translations.product.badges.topseller}
-          </div>
+      {isOnSale || isTopseller ? (
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1 pointer-events-none">
+          {isOnSale ? (
+            <span
+              className={cx(BADGE_CLASS, "bg-other-sale text-states-on-error")}
+            >
+              {translations.listing.sale}
+            </span>
+          ) : null}
+          {isTopseller ? (
+            <span
+              className={cx(
+                BADGE_CLASS,
+                "bg-surface-surface text-surface-on-surface",
+              )}
+            >
+              {translations.product.badges.topseller}
+            </span>
+          ) : null}
         </div>
       ) : null}
 

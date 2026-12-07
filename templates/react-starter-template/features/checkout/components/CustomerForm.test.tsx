@@ -21,7 +21,7 @@ function inputWithTestId(html: string, testId: string): string {
 }
 
 function requiredLabel(id: string, text: string): string {
-  return `<label for="${id}" class="mb-1 block text-sm text-surface-on-surface">${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
+  return `<label for="${id}" class="mb-2 block text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
 }
 
 describe("CustomerBaseInfo", () => {

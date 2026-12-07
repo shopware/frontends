@@ -73,7 +73,7 @@ describe("Footer", () => {
     expect(html).toContain(">Erstellt mit Shopware Frontends und Next.js</p>");
   });
 
-  it("stacks a sand newsletter band, the ink footer and a bottom bar", async () => {
+  it("stacks a sand newsletter band, the ink footer, a bottom bar and a closing serif wordmark", async () => {
     vi.mocked(resolveContentLanguage).mockResolvedValue({
       languageId: null,
       contentLang: undefined,
@@ -81,7 +81,9 @@ describe("Footer", () => {
 
     const html = await renderToHtml(withI18n(<Footer locale="en-GB" />));
     const newsletter = html.indexOf('id="newsletter-email"');
-    const logo = html.indexOf('src="/logo-white.svg"');
+    const logo = html.indexOf(
+      '<span class="sr-only">Shopware Composable Frontends</span>',
+    );
     const bottomBar = html.indexOf(
       '<div class="border-t border-shell-on-ink/15">',
     );
@@ -98,6 +100,10 @@ describe("Footer", () => {
     expect(html.indexOf(">Women</a>")).toBeLessThan(bottomBar);
     expect(bottomBar).toBeGreaterThan(logo);
     expect(builtWith).toBeGreaterThan(bottomBar);
+    expect(html).toMatch(
+      /<p aria-hidden="true" class="font-serif text-\[clamp\([^"]*\][^"]*">Frontends<\/p><\/div><\/footer>/,
+    );
+    expect(html.indexOf(">Frontends</p>")).toBeGreaterThan(builtWith);
   });
 
   it("declares the content language on the column heading and links", async () => {

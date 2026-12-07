@@ -21,10 +21,26 @@
       "changed": "Die Währung wurde zu {currency} geändert."
     },
     "footer": {
-      "builtWith": "Erstellt mit Shopware Frontends und Next.js"
+      "builtWith": "Erstellt mit Shopware Frontends und Next.js",
+      "wordmark": "Frontends",
+      "newsletter": {
+        "kicker": "Der Newsletter"
+      }
     },
     "notFound": {
-      "backToHomepage": "Zurück zur Startseite"
+      "backToHomepage": "Zurück zur Startseite",
+      "kicker": "Fehler 404",
+      "description": "Dieses Stück ist weitergezogen, ausverkauft oder hat nie existiert. Beginnen Sie neu mit der neuen Saison."
+    },
+    "announcements": {
+      "label": "Hinweise",
+      "newSeason": "Neue Saison — jetzt im Shop",
+      "freeReturns": "Kostenlose Rücksendung innerhalb von 30 Tagen",
+      "giftWrapping": "Kostenlose Geschenkverpackung",
+      "pause": "Pause"
+    },
+    "navigation": {
+      "shopAll": "Alles aus {category}"
     }
   }
 }

@@ -207,15 +207,25 @@ export function SwFilterPrice({
   const maxPercent = toPercent(prices.max);
   const widthPercent = maxPercent - minPercent;
 
+  const fieldClass =
+    "flex-1 min-w-0 flex flex-col gap-1.5 border-b border-outline-outline focus-within:border-surface-on-surface";
+  const inputClass =
+    "w-full bg-transparent border-none outline-hidden pb-1.5 text-surface-on-surface text-sm tabular-nums";
+  const labelClass =
+    "text-surface-on-surface-variant text-[0.6875rem] font-medium uppercase tracking-[0.14em]";
+  const thumbClass =
+    "absolute top-1/2 -translate-y-1/2 size-3.5 rounded-full bg-surface-on-surface ring-4 ring-surface-surface cursor-pointer touch-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus";
+
   return (
     <SwFilterAccordion
       label={filter.label}
       displayMode={displayMode}
       panelClassName="self-stretch flex flex-col justify-start items-start gap-2.5"
     >
-      <div className="self-stretch flex flex-col justify-start items-start gap-1">
-        <div className="self-stretch inline-flex justify-between items-center gap-2">
-          <div className="w-16 h-10 px-2 py-1 rounded-lg outline outline-1 outline-offset-[-1px] outline-outline-outline-variant focus-within:outline-2 focus-within:outline-brand-primary inline-flex flex-col justify-center items-start gap-2.5">
+      <div className="self-stretch flex flex-col justify-start items-start gap-4">
+        <div className="self-stretch flex justify-between items-end gap-6">
+          <label className={fieldClass}>
+            <span className={labelClass}>{t.listing.min}</span>
             <input
               type="number"
               placeholder={t.listing.min}
@@ -226,12 +236,13 @@ export function SwFilterPrice({
                 applyPrices((current) => ({ ...current, min }));
               }}
               onBlur={onInputBlur}
-              className="w-full bg-transparent border-none outline-hidden text-surface-on-surface text-sm font-normal leading-tight"
+              className={inputClass}
               min={filter.min}
               max={prices.max}
             />
-          </div>
-          <div className="w-16 h-10 px-2 py-1 rounded-lg outline outline-1 outline-offset-[-1px] outline-outline-outline-variant focus-within:outline-2 focus-within:outline-brand-primary inline-flex flex-col justify-center items-start gap-2.5">
+          </label>
+          <label className={fieldClass}>
+            <span className={labelClass}>{t.listing.max}</span>
             <input
               type="number"
               placeholder={t.listing.max}
@@ -242,26 +253,26 @@ export function SwFilterPrice({
                 applyPrices((current) => ({ ...current, max }));
               }}
               onBlur={onInputBlur}
-              className="w-full bg-transparent border-none outline-hidden text-surface-on-surface text-sm font-normal leading-tight"
+              className={inputClass}
               min={prices.min}
               max={filter.max}
             />
-          </div>
+          </label>
         </div>
         <div
           ref={sliderElement}
-          className="relative w-64 h-10 mt-2 mx-auto flex items-center select-none"
+          className="relative self-stretch h-8 mx-2 flex items-center select-none"
         >
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-2 bg-surface-surface-container-highest rounded-full" />
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-px bg-outline-outline" />
           <div
-            className="absolute top-1/2 -translate-y-1/2 h-2 bg-surface-surface-primary rounded-full"
+            className="absolute top-1/2 -translate-y-1/2 h-0.5 bg-surface-on-surface"
             style={{ left: `${minPercent}%`, width: `${widthPercent}%` }}
           />
           <button
             type="button"
             aria-label={t.listing.min}
-            className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-brand-primary rounded-full shadow-[2px_2px_10px_0px_rgba(0,0,0,0.15)] cursor-pointer touch-none"
-            style={{ left: `calc(${minPercent}% - 10px)` }}
+            className={thumbClass}
+            style={{ left: `calc(${minPercent}% - 7px)` }}
             onMouseDown={onMouseDownThumb("min")}
             onTouchStart={() => startDrag("min")}
             onKeyDown={onThumbKeyDown("min")}
@@ -269,8 +280,8 @@ export function SwFilterPrice({
           <button
             type="button"
             aria-label={t.listing.max}
-            className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-brand-primary rounded-full shadow-[2px_2px_10px_0px_rgba(0,0,0,0.15)] cursor-pointer touch-none"
-            style={{ left: `calc(${maxPercent}% - 10px)` }}
+            className={thumbClass}
+            style={{ left: `calc(${maxPercent}% - 7px)` }}
             onMouseDown={onMouseDownThumb("max")}
             onTouchStart={() => startDrag("max")}
             onKeyDown={onThumbKeyDown("max")}

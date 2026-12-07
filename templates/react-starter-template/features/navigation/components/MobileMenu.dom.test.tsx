@@ -137,7 +137,9 @@ describe("MobileMenu in the browser", () => {
 
     expect(close.parentElement?.className).toContain("bg-shell-ink");
     expect(close.className).toContain("focus-visible:outline-shell-accent");
-    expect(query<HTMLImageElement>(drawer, "img").getAttribute("alt")).toBe("");
+    const wordmark = query<HTMLElement>(drawer, ".font-serif");
+    expect(wordmark.getAttribute("aria-hidden")).toBe("true");
+    expect(wordmark.textContent).toBe("Frontends");
     const rows = queryAll<HTMLLIElement>(drawer, "nav > ul > li");
     expect(rows).toHaveLength(2);
     for (const row of rows) {

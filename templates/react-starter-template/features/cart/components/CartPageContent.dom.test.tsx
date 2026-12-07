@@ -84,7 +84,7 @@ describe("CartPageContent", () => {
 
     const heading = query<HTMLElement>(container, "h1");
     expect(heading.textContent).toBe("My cart");
-    expect(heading.className).toContain("text-[40px]");
+    expect(heading.className).toContain("text-[clamp(3rem,7vw,6rem)]");
     expect(heading.className).toContain("font-serif");
 
     const skeleton = query<HTMLElement>(container, SKELETON);

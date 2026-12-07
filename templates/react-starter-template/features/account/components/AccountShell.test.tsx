@@ -29,10 +29,10 @@ describe("AccountShell", () => {
     const html = await render();
 
     expect(html).toMatch(
-      /<nav aria-label="Account navigation" class="hidden min-w-56 shrink-0 flex-col gap-4 rounded-lg bg-shell-sand p-6 text-nowrap md:flex">/,
+      /<nav aria-label="Account navigation" class="hidden w-52 shrink-0 flex-col gap-6 border-r border-shell-line pr-8 text-nowrap md:flex">/,
     );
     expect(html).toContain(
-      '<h2 class="px-3 text-base leading-normal font-bold text-shell-ink">Your account</h2>',
+      '<h2 class="font-serif text-2xl leading-none text-shell-ink">Your account</h2>',
     );
     for (const href of [
       "/account",
@@ -44,9 +44,9 @@ describe("AccountShell", () => {
     }
     const profileLink = html.match(/<a[^>]*href="\/account\/profile"[^>]*>/);
     expect(profileLink?.[0]).toContain('aria-current="page"');
-    expect(profileLink?.[0]).toContain("bg-shell-ink text-shell-on-ink");
+    expect(profileLink?.[0]).toContain("text-surface-on-surface underline");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html.match(/bg-shell-ink text-shell-on-ink/g)).toHaveLength(1);
+    expect(html.match(/text-surface-on-surface underline/g)).toHaveLength(1);
     expect(html).toContain(">Logout</button>");
   });
 
@@ -54,7 +54,7 @@ describe("AccountShell", () => {
     const html = await render();
 
     expect(html).toMatch(
-      /^<div class="container mx-auto mt-5 flex w-full max-w-screen-2xl items-start gap-10 px-4 md:mt-12 lg:gap-16">/,
+      /^<div class="container mx-auto mt-10 flex w-full max-w-screen-2xl items-start gap-12 px-4 md:mt-20 md:px-8 lg:gap-24">/,
     );
     expect(html).toContain('<div class="w-full min-w-0">');
   });

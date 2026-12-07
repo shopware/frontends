@@ -97,7 +97,7 @@ describe("TopNavigationPlaceholder", () => {
     expect(anchors(html)).toHaveLength(0);
     expect(classes(html)).toEqual(classes(live));
     expect(html).toMatch(
-      /^<div class="relative bg-shell-ink text-shell-on-ink"/,
+      /^<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink"/,
     );
     expect(html).toMatch(/<div class="[^"]*min-h-12[^"]*"><\/div>/);
   });
@@ -150,8 +150,7 @@ describe("TopNavigation", () => {
     expect(clothing).toContain('aria-current="page"');
     expect(food).not.toContain("aria-current");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(clothing).toContain("aria-[current=page]:text-shell-accent");
-    expect(clothing).toContain("aria-[current=page]:border-b-shell-accent");
+    expect(clothing).toContain("aria-[current=page]:after:scale-x-100");
     expect(clothing?.match(/class="([^"]*)"/)?.[1]).toBe(
       food?.match(/class="([^"]*)"/)?.[1],
     );
@@ -172,21 +171,25 @@ describe("TopNavigation", () => {
     expect(html.match(/<li class="flex shrink-0"/g)).toHaveLength(3);
   });
 
-  it("centers the top-level items on the ink band in uppercase with accent hover, active and focus states", async () => {
+  it("centers the top-level items on the white band in uppercase with an ink underline that grows from the left on hover, active and focus", async () => {
     const html = await renderToHtml(<TopNavigation tree={tree} />);
 
     expect(html).toMatch(
-      /^<div class="relative bg-shell-ink text-shell-on-ink"/,
+      /^<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink"/,
     );
     expect(html).toMatch(/<ul class="[^"]*justify-center[^"]*">/);
     for (const item of anchors(html)) {
       expect(item).toContain("whitespace-nowrap");
       expect(item).toContain("uppercase");
-      expect(item).toContain("tracking-wide");
-      expect(item).toContain("font-semibold");
-      expect(item).toContain("hover:text-shell-accent");
-      expect(item).toContain("hover:border-b-shell-accent");
-      expect(item).toContain("focus-visible:outline-shell-accent");
+      expect(item).toContain("tracking-[0.14em]");
+      expect(item).toContain("aria-[current=page]:font-semibold");
+      expect(item).toContain("after:origin-left");
+      expect(item).toContain("after:scale-x-0");
+      expect(item).toContain("hover:after:scale-x-100");
+      expect(item).toContain("aria-expanded:after:scale-x-100");
+      expect(item).toContain("motion-safe:after:transition-transform");
+      expect(item).not.toMatch(/(?<!motion-safe:after:)transition-/);
+      expect(item).toContain("focus-visible:outline-shell-ink");
     }
   });
 

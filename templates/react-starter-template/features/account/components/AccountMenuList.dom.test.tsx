@@ -104,19 +104,21 @@ describe("AccountMenuList", () => {
     expect(currentLinks()).toEqual(current);
   });
 
-  it("fills only the current link with ink and keeps a visible focus on every item", async () => {
+  it("underlines only the current link and keeps a visible focus on every item", async () => {
     route.pathname = "/account/order";
     const { links, logoutButton } = await setup();
 
-    const filled = links().filter((link) =>
-      link.classList.contains("bg-shell-ink"),
+    const underlined = links().filter((link) =>
+      link.classList.contains("underline"),
     );
-    expect(filled.map((link) => link.getAttribute("href"))).toEqual([
+    expect(underlined.map((link) => link.getAttribute("href"))).toEqual([
       "/account/order",
     ]);
-    expect(filled[0]?.classList.contains("text-shell-on-ink")).toBe(true);
-    for (const link of links().filter((link) => !filled.includes(link))) {
-      expect(link.classList.contains("hover:bg-shell-sand-strong")).toBe(true);
+    expect(underlined[0]?.classList.contains("text-surface-on-surface")).toBe(
+      true,
+    );
+    for (const link of links().filter((link) => !underlined.includes(link))) {
+      expect(link.classList.contains("hover:underline")).toBe(true);
     }
     expect(logoutButton().classList.contains("text-shell-accent-strong")).toBe(
       true,

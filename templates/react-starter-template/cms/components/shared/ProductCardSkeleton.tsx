@@ -23,7 +23,7 @@ export function ProductCardSkeleton({
         className,
       )}
     >
-      <div className="self-stretch min-h-[350px] relative flex items-center justify-center overflow-hidden aspect-square animate-pulse">
+      <div className="self-stretch relative overflow-hidden aspect-[3/4] bg-surface-surface-container-low motion-safe:animate-pulse">
         <img
           src={placeholderSvg}
           alt=""
@@ -32,11 +32,10 @@ export function ProductCardSkeleton({
         />
       </div>
 
-      <div className="w-full pt-4 animate-pulse">
-        <div className="h-4 bg-gray-200 rounded-full w-3/4 mb-3" />
-        <div className="h-3 bg-gray-200 rounded-full w-1/2 mb-4" />
-        <div className="h-5 bg-gray-200 rounded-full w-20 mb-3" />
-        <div className="h-10 bg-gray-200 rounded w-full" />
+      <div className="w-full pt-4 flex flex-col gap-2 motion-safe:animate-pulse">
+        <div className="h-3 bg-surface-surface-container w-3/4" />
+        <div className="h-3 bg-surface-surface-container w-1/3" />
+        <div className="mt-3 h-10 border border-outline-outline-variant" />
       </div>
       <span className="sr-only">Loading...</span>
     </div>

@@ -84,7 +84,7 @@ async function setup() {
 }
 
 describe("TopNavigation in the browser", () => {
-  it("opens the flyout on focus and places its links right after the trigger", async () => {
+  it("opens the mega-menu on focus and places its links, then the shop-all link, right after the trigger", async () => {
     const container = await setup();
     const clothing = trigger(container, "Clothing");
     expect(labels(container)).toEqual(["Clothing", "Food"]);
@@ -92,9 +92,21 @@ describe("TopNavigation in the browser", () => {
     await interact(() => clothing.focus());
 
     expect(clothing.getAttribute("aria-expanded")).toBe("true");
-    expect(labels(container)).toEqual(["Clothing", "Men", "Shirts", "Food"]);
+    expect(labels(container)).toEqual([
+      "Clothing",
+      "Men",
+      "Shirts",
+      "Shop all Clothing",
+      "Food",
+    ]);
     const flyout = query(container, "nav li > a + div");
     expect(flyout.textContent).toContain("Men");
+    expect(
+      trigger(container, "Shop all Clothing").getAttribute("href"),
+    ).toMatch(/^\/Clothing\/?$/);
+    const display = queryAll(flyout, 'p[aria-hidden="true"]');
+    expect(display.map((element) => element.textContent)).toEqual(["Clothing"]);
+    expect(display[0]?.className).toContain("font-serif");
     expect(flyout.className).toContain(
       "max-h-[calc(100dvh_-_var(--sticky-header-height))]",
     );

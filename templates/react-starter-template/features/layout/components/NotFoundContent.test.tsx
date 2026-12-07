@@ -34,6 +34,10 @@ describe("NotFoundContent", () => {
         new RegExp(`<a [^>]*href="${home}"[^>]*>${label}</a>`),
       );
       expect(html).not.toContain("This page could not be found");
+      expect(html).toMatch(
+        /<h1 class="font-serif text-\[clamp\([^"]*">404<\/h1>/,
+      );
+      expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf("<h2"));
     },
   );
 

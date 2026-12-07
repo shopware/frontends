@@ -100,7 +100,7 @@ describe("SwProductAddToCart", () => {
     expect(html).toContain("Available, delivery time");
     expect(html).toContain("2-3 Tage");
     expect(html).toContain(
-      "w-full inline-flex flex-col justify-start items-start gap-8 mt-2",
+      "w-full inline-flex flex-col justify-start items-start gap-6 mt-2",
     );
   });
 
@@ -190,7 +190,11 @@ describe("SwVariantConfigurator", () => {
     const variants = html.match(/data-testid="product-variant"/g) ?? [];
     expect(variants).toHaveLength(4);
     expect(html.match(/data-testid="product-variant-text"/g)).toHaveLength(4);
-    expect(html.match(/border-\[3px\] border-brand-primary/g)).toHaveLength(2);
+    expect(
+      html.match(
+        /border-brand-primary bg-brand-primary text-brand-on-primary/g,
+      ),
+    ).toHaveLength(2);
     expect(html).toContain("Farbe");
     expect(html).toContain("Choose a");
     expect(html).toContain("Rot");
@@ -203,6 +207,43 @@ describe("SwVariantConfigurator", () => {
     );
     expect(html).not.toContain('data-testid="loading"');
     expect(html).not.toContain("aria-busy");
+  });
+
+  it("renders options with a valid hex colour as swatches named for screen readers", async () => {
+    const swatchGroups = [
+      {
+        id: "group-color",
+        translated: { name: "Farbe" },
+        options: [
+          {
+            id: "option-red",
+            colorHexCode: "#c0392b",
+            translated: { name: "Rot" },
+          },
+          {
+            id: "option-blue",
+            colorHexCode: "blue;background:url(x)",
+            translated: { name: "Blau" },
+          },
+        ],
+      },
+    ] as unknown as Schemas["PropertyGroup"][];
+    const html = await renderToHtml(
+      <SwVariantConfigurator
+        product={product()}
+        optionGroups={swatchGroups}
+        ctx={ctx}
+      />,
+    );
+
+    expect(html).toContain("background-color:#c0392b");
+    expect(html).not.toContain("url(x)");
+    expect(html).toContain(
+      'id="option-red-choice-label" data-testid="product-variant-text" class="sr-only">Rot</p>',
+    );
+    expect(html).toContain(
+      'id="option-blue-choice-label" data-testid="product-variant-text">Blau</p>',
+    );
   });
 
   it("describes the groups with the hint and renders an empty status", async () => {

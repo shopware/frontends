@@ -65,7 +65,7 @@ const STAR_VALUES = [1, 2, 3, 4, 5];
 const STAR_CLASS =
   "cursor-pointer hover:opacity-80 transition-opacity active:scale-95 focus:outline-hidden focus:ring-2 focus:ring-brand-primary rounded text-surface-on-surface-variant";
 const INPUT_CLASS =
-  "block w-full px-3 py-2.5 md:py-2 border rounded-md text-base md:text-sm text-surface-on-surface bg-surface-surface placeholder:text-surface-on-surface-variant focus:outline-hidden focus:ring-2 focus:ring-outline-outline";
+  "block w-full px-3 py-3 border rounded-sm text-base md:text-sm text-surface-on-surface bg-surface-surface placeholder:text-surface-on-surface-variant focus:outline-hidden focus:ring-2 focus:ring-outline-outline";
 
 const ERROR_CLASS = "pt-1 text-sm text-states-error";
 
@@ -160,10 +160,10 @@ export function SwProductReviewsForm({
       ) : null}
       <div>
         <div className="flex flex-col gap-2">
-          <h4 className="text-lg md:text-xl font-bold text-surface-on-surface mt-3">
+          <h4 className="font-serif text-2xl md:text-3xl font-normal leading-tight text-surface-on-surface mt-3">
             {t.product.addReview}
           </h4>
-          <span className="text-sm text-surface-on-surface-variant">
+          <span className="mt-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface-variant">
             {t.product.reviewsForm.rating}
           </span>
           <div
@@ -227,7 +227,7 @@ export function SwProductReviewsForm({
       <div>
         <label
           htmlFor={titleId}
-          className="block mb-2 text-sm font-medium text-surface-on-surface"
+          className="block mb-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface"
         >
           {t.product.reviewsForm.title}
         </label>
@@ -258,7 +258,7 @@ export function SwProductReviewsForm({
       <div>
         <label
           htmlFor={reviewId}
-          className="block mb-2 text-sm font-medium text-surface-on-surface"
+          className="block mb-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface"
         >
           {t.product.reviewsForm.review}
         </label>
@@ -292,7 +292,7 @@ export function SwProductReviewsForm({
         size="medium"
         disabled={isLoading}
         loading={isLoading}
-        className="mt-4 w-full md:w-auto md:self-start"
+        className="mt-2 h-12 w-full md:w-auto md:self-start md:px-10 uppercase tracking-[0.14em]"
         data-testid="review-submit-button"
       >
         {t.product.reviewsForm.submit}
