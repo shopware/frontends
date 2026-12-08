@@ -21,7 +21,7 @@ describe("SwFilterShippingFree", () => {
         onSelectValue={() => {}}
       />,
     );
-    expect(html).toMatch(/<div id="[^"]+" class="self-stretch">/);
+    expect(html).toMatch(/<div id="[^"]+"[^>]*>/);
     expect(html).toContain("Free shipping");
     expect(html).not.toContain("aria-expanded");
   });

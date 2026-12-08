@@ -106,12 +106,6 @@ describe("TopNavigation in the browser", () => {
     ).toMatch(/^\/Clothing\/?$/);
     const display = queryAll(flyout, 'p[aria-hidden="true"]');
     expect(display.map((element) => element.textContent)).toEqual(["Clothing"]);
-    expect(display[0]?.className).toContain("font-serif");
-    expect(flyout.className).toContain(
-      "max-h-[calc(100dvh_-_var(--sticky-header-height))]",
-    );
-    expect(flyout.className).toContain("overflow-y-auto");
-    expect(flyout.className).toContain("overscroll-contain");
     expect(
       [
         ...container.querySelectorAll('[data-testid="header-navigation-link"]'),

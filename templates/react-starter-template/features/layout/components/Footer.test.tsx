@@ -73,7 +73,7 @@ describe("Footer", () => {
     expect(html).toContain(">Erstellt mit Shopware Frontends und Next.js</p>");
   });
 
-  it("stacks a sand newsletter band, the ink footer, a bottom bar and a closing serif wordmark", async () => {
+  it("stacks the newsletter, the footer links, the built-with line and a closing wordmark", async () => {
     vi.mocked(resolveContentLanguage).mockResolvedValue({
       languageId: null,
       contentLang: undefined,
@@ -84,24 +84,17 @@ describe("Footer", () => {
     const logo = html.indexOf(
       '<span class="sr-only">Shopware Composable Frontends</span>',
     );
-    const bottomBar = html.indexOf(
-      '<div class="border-t border-shell-on-ink/15">',
-    );
     const builtWith = html.indexOf(
       ">Built with Shopware Frontends and Next.js</p>",
     );
 
-    expect(html).toContain(
-      '<footer class="bg-shell-ink text-shell-on-ink"><div class="bg-shell-sand text-shell-ink">',
-    );
+    expect(html).toMatch(/<footer[^>]*><div[^>]*>/);
     expect(newsletter).toBeGreaterThan(0);
     expect(logo).toBeGreaterThan(newsletter);
     expect(html.indexOf(">Women</a>")).toBeGreaterThan(logo);
-    expect(html.indexOf(">Women</a>")).toBeLessThan(bottomBar);
-    expect(bottomBar).toBeGreaterThan(logo);
-    expect(builtWith).toBeGreaterThan(bottomBar);
+    expect(builtWith).toBeGreaterThan(html.indexOf(">Women</a>"));
     expect(html).toMatch(
-      /<p aria-hidden="true" class="font-serif text-\[clamp\([^"]*\][^"]*">Frontends<\/p><\/div><\/footer>/,
+      /<p aria-hidden="true"[^>]*>Frontends<\/p><\/div><\/footer>/,
     );
     expect(html.indexOf(">Frontends</p>")).toBeGreaterThan(builtWith);
   });

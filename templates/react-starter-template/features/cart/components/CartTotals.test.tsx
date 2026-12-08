@@ -147,7 +147,7 @@ describe("CartTotals", () => {
       </ContentLanguageProvider>,
     );
     expect(named).toMatch(
-      /<dt[^>]*>Shipping<span class="block text-xs" lang="en-US">Express<\/span><\/dt>/,
+      /<dt[^>]*>Shipping<span[^>]*lang="en-US">Express<\/span><\/dt>/,
     );
   });
 

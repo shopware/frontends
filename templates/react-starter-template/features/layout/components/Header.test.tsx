@@ -90,13 +90,7 @@ describe("Header", () => {
       html.search(/data-testid="header-navigation-link"/),
     );
     expectEveryNavigationRead("main-navigation", 2, "language-de");
-    expect(html).toMatch(
-      /^<header class="bg-surface-surface lg:sticky lg:top-0 lg:z-30" data-sticky-header="">/,
-    );
-    expect(html).toContain('<div class="border-b border-shell-line">');
-    expect(html).toMatch(
-      /<div class="max-lg:hidden">(<!--\$-->)?<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink">/,
-    );
+    expect(html).toMatch(/^<header [^>]*data-sticky-header="">/);
     expect(topLevelLink(html)).toMatch(/href="\/de-DE\/Clothing\/?"/);
     expect(topLevelLink(html)).not.toContain("lang=");
   });

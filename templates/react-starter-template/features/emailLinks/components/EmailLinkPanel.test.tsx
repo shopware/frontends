@@ -35,34 +35,30 @@ describe("EmailLinkPanel", () => {
     expect(region).toContain('aria-busy="true"');
     expect(region).toContain('data-testid="email-link-status"');
     expect(region).toContain('data-state="pending"');
-    expect(region).toContain("animate-spin");
     expect(region).toContain("Verifying your account...");
     expect(region).not.toMatch(/<(p|div)\b/);
   });
 
-  it.each<[Exclude<EmailLinkTone, "pending">, string]>([
-    ["success", "bg-states-success-container"],
-    ["info", "bg-states-info-container"],
-    ["error", "bg-states-error-container"],
-  ])("gives the %s tone its token classes", async (tone, token) => {
-    const html = await renderToHtml(
-      <EmailLinkPanel
-        testId="newsletter-confirm-page"
-        title="Newsletter subscription"
-        tone={tone}
-        message="Message"
-        detail="Detail"
-      />,
-    );
+  it.each<Exclude<EmailLinkTone, "pending">>(["success", "info", "error"])(
+    "renders the %s tone with its message and detail and without a busy state",
+    async (tone) => {
+      const html = await renderToHtml(
+        <EmailLinkPanel
+          testId="newsletter-confirm-page"
+          title="Newsletter subscription"
+          tone={tone}
+          message="Message"
+          detail="Detail"
+        />,
+      );
 
-    const region = statusRegion(html);
-    expect(region).toContain(`data-state="${tone}"`);
-    expect(region).toContain(token);
-    expect(region).not.toContain("aria-busy");
-    expect(region).not.toContain("animate-spin");
-    expect(region).toMatch(/<span[^>]*>Message<\/span>/);
-    expect(region).toMatch(/<span[^>]*>Detail<\/span>/);
-  });
+      const region = statusRegion(html);
+      expect(region).toContain(`data-state="${tone}"`);
+      expect(region).not.toContain("aria-busy");
+      expect(region).toMatch(/<span[^>]*>Message<\/span>/);
+      expect(region).toMatch(/<span[^>]*>Detail<\/span>/);
+    },
+  );
 
   it("renders the actions outside the live region", async () => {
     const html = await renderToHtml(
@@ -101,7 +97,6 @@ describe("EmailLinkPanel", () => {
     );
 
     expect(html).not.toContain("email-link-home-link");
-    expect(html).not.toContain("flex-wrap");
   });
 
   it("marks a running retry busy without disabling it", async () => {

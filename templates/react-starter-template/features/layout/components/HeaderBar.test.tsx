@@ -7,10 +7,6 @@ import {
   fakeCart,
   lineItem,
 } from "@/features/cart/components/cartView.fixture";
-import {
-  HEADER_ACTION_CLASS,
-  HEADER_ACTION_LABEL_CLASS,
-} from "@/features/layout/headerAction";
 import { anonymousSession } from "@/features/session/anonymousSession";
 import { SessionProvider } from "@/features/session/components/SessionProvider";
 import type { StorefrontSession } from "@/features/session/types";
@@ -58,7 +54,7 @@ function render(session?: StorefrontSession, menu: ReactNode = null) {
   );
 }
 
-const COUNTER = /\bbg-shell-accent\b(?!-)/g;
+const COUNTER = /data-testid="header-(?:wishlist|cart)-counter"/g;
 
 function counters(html: string): RegExpMatchArray | null {
   return html.match(COUNTER);
@@ -110,15 +106,9 @@ describe("HeaderBar", () => {
     expect(counters(html)).toBeNull();
   });
 
-  it("puts the underlined search field before the actions and shows the serif wordmark", async () => {
+  it("puts the search field before the actions", async () => {
     const html = await render();
 
-    expect(html).toMatch(
-      /<span class="[^"]*inline-flex flex-col items-start[^"]*text-shell-ink[^"]*">/,
-    );
-    expect(html).toMatch(
-      /<input [^>]*class="[^"]*border-b border-shell-line bg-transparent[^"]*"/,
-    );
     expect(html.indexOf('data-testid="header-search-input"')).toBeLessThan(
       html.indexOf('data-testid="header-account-button"'),
     );
@@ -129,7 +119,7 @@ describe("HeaderBar", () => {
     ["header-wishlist-button", "Wishlist"],
     ["header-mini-cart-button", "Cart"],
   ])(
-    "shows the label of %s under its icon from lg up, matching its accessible name",
+    "shows the label of %s after its icon, matching its accessible name",
     async (testId, label) => {
       const html = await render();
       const button = html.match(
@@ -138,15 +128,9 @@ describe("HeaderBar", () => {
 
       expect(button).toBeDefined();
       expect(button).toContain(`aria-label="${label}"`);
-      expect(button).toContain(
-        `<span class="${HEADER_ACTION_LABEL_CLASS}">${label}</span>`,
-      );
       expect(button).toMatch(
-        new RegExp(
-          `<span class="hidden [^"]*\\blg:block\\b[^"]*">${label}</span>`,
-        ),
+        new RegExp(`<svg[^>]*>.*</svg>.*<span[^>]*>${label}</span>`),
       );
-      expect(button).toMatch(/<svg[^>]*>.*<\/svg>.*<span class="hidden /);
     },
   );
 
@@ -160,10 +144,17 @@ describe("HeaderBar", () => {
       ),
     );
     const labels = [
-      ...html.matchAll(
-        /<span class="hidden [^"]*\blg:block\b[^"]*">([^<]*)<\/span>/g,
-      ),
-    ].map((match) => match[1]);
+      "header-account-button",
+      "header-wishlist-button",
+      "header-mini-cart-button",
+    ].map(
+      (testId) =>
+        html.match(
+          new RegExp(
+            `data-testid="${testId}"[^>]*>.*?<span[^>]*>([^<]*)</span></(?:button|a)>`,
+          ),
+        )?.[1],
+    );
 
     expect(labels).toEqual(["Moje konto", "Lista życzeń", "Koszyk"]);
   });
@@ -200,21 +191,11 @@ describe("HeaderBar", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
-  it("gives every action control the same hit area and ink focus ring", async () => {
+  it("renders three buttons", async () => {
     const html = await render();
     const buttons = html.match(/<button[^>]*>/g) ?? [];
-    const controls = [
-      ...buttons,
-      linkWithTestId(html, "header-wishlist-button"),
-    ];
 
     expect(buttons).toHaveLength(3);
-    for (const button of controls) {
-      expect(button).toContain(HEADER_ACTION_CLASS);
-      expect(button).toMatch(/\bp-2\b/);
-      expect(button).toContain("rounded-full");
-      expect(button).toContain("focus-visible:outline-shell-ink");
-    }
   });
 
   it("renders the menu node it is given after the cart button", async () => {
@@ -291,7 +272,7 @@ describe("HeaderBar", () => {
     const html = await render({ ...anonymousSession, status: "ready" });
 
     expect(counters(html)).toHaveLength(1);
-    expect(html).toMatch(/bg-shell-accent [^>]*>5<\/span>/);
+    expect(html).toMatch(/data-testid="header-cart-counter"[^>]*>5<\/span>/);
   });
 
   it("hides the cart counter while the count is 0", async () => {

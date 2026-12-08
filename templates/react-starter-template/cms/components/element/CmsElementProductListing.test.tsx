@@ -101,9 +101,7 @@ describe("CmsElementProductListing", () => {
       />,
     );
 
-    expect(html).toContain(
-      'class="max-w-2xl mx-auto lg:max-w-full custom-slot"',
-    );
+    expect(html).toMatch(/class="(?:[^"]* )?custom-slot(?: [^"]*)?"/);
     expect(
       html.match(/data-testid="product-box-product-name-link"/g),
     ).toHaveLength(2);

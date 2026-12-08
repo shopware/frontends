@@ -56,8 +56,8 @@ describe("CmsElementVimeoVideo", () => {
       />,
     );
 
-    expect(html).toContain(
-      'class="cms-element-vimeo-video custom-slot" style="margin-top:20px"',
+    expect(html).toMatch(
+      /class="(?:[^"]* )?custom-slot(?: [^"]*)?" style="margin-top:20px"/,
     );
     expect(html).toContain(
       'src="https://player.vimeo.com/video/987?color=00ff00&amp;dnt=true&amp;title=true&amp;portrait=true&amp;controls=true&amp;autoplay=true&amp;"',

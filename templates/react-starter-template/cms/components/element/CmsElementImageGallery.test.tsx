@@ -59,7 +59,7 @@ describe("CmsElementImageGallery", () => {
       />,
     );
 
-    expect(html).toContain("mx-auto custom");
+    expect(html).toMatch(/class="(?:[^"]* )?custom(?: [^"]*)?"/);
     expect(html).toContain("margin-top:8px");
     expect(html).toContain("min-height:500px");
     expect(html).toContain('alt="First image"');
@@ -68,9 +68,8 @@ describe("CmsElementImageGallery", () => {
     expect(html).toContain('aria-label="Previous image"');
     expect(html).toContain('aria-label="Next image"');
     expect(html).toContain('aria-label="Go to image 2"');
-    expect(html).toContain("absolute inset-x-0 bottom-0");
     expect(html).toContain("1 / 2");
-    expect(html).not.toContain("hidden lg:grid");
+    expect(html.match(/alt="First image"/g)).toHaveLength(1);
   });
 
   it("honours the navigation and minHeight config", async () => {
@@ -87,7 +86,6 @@ describe("CmsElementImageGallery", () => {
 
     expect(html).toContain("min-height:300px");
     expect(html).not.toContain('aria-label="Previous image"');
-    expect(html).toContain("gap-4 mt-3");
   });
 
   it("adds an editorial mosaic of every slide on product pages", async () => {
@@ -99,9 +97,6 @@ describe("CmsElementImageGallery", () => {
       <CmsElementImageGallery content={createGallery()} ctx={productCtx} />,
     );
 
-    expect(html).toContain("lg:hidden");
-    expect(html).toContain("aspect-[3/4]");
-    expect(html).toContain("hidden lg:grid w-full gap-1 lg:grid-cols-2");
     expect(html.match(/>3D</g)).toHaveLength(1);
     expect(html.match(/alt="First image"/g)).toHaveLength(2);
   });

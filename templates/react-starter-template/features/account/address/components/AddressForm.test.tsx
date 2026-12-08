@@ -32,8 +32,10 @@ function tags(html: string, name: string, ...needles: string[]): string[] {
   );
 }
 
-function requiredLabel(id: string, text: string): string {
-  return `<label for="${id}" class="mb-2 block text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
+function requiredLabel(id: string, text: string): RegExp {
+  return new RegExp(
+    `<label for="${id}"[^>]*>${text}<span aria-hidden="true"[^>]*>\\*</span></label>`,
+  );
 }
 
 describe("AddressForm", () => {
@@ -41,13 +43,13 @@ describe("AddressForm", () => {
     const html = await renderForm();
 
     expect(tags(html, "form", "noValidate")).toHaveLength(1);
-    expect(html).toContain(requiredLabel("salutation", "Salutation"));
-    expect(html).toContain(requiredLabel("first-name", "First name"));
-    expect(html).toContain(requiredLabel("last-name", "Last name"));
-    expect(html).toContain(requiredLabel("street", "Street address"));
-    expect(html).toContain(requiredLabel("zipcode", "ZIP / Postal code"));
-    expect(html).toContain(requiredLabel("city", "City"));
-    expect(html).toContain(requiredLabel("country", "Country"));
+    expect(html).toMatch(requiredLabel("salutation", "Salutation"));
+    expect(html).toMatch(requiredLabel("first-name", "First name"));
+    expect(html).toMatch(requiredLabel("last-name", "Last name"));
+    expect(html).toMatch(requiredLabel("street", "Street address"));
+    expect(html).toMatch(requiredLabel("zipcode", "ZIP / Postal code"));
+    expect(html).toMatch(requiredLabel("city", "City"));
+    expect(html).toMatch(requiredLabel("country", "Country"));
     expect(html).toContain('placeholder="Enter first name..."');
     expect(html).toContain('placeholder="Enter zip code..."');
     expect(html).toContain('data-testid="country-select"');
@@ -77,7 +79,7 @@ describe("AddressForm", () => {
         'data-testid="checkout-pi-state-input"',
       ),
     ).toHaveLength(1);
-    expect(html).toContain(requiredLabel("state", "State"));
+    expect(html).toMatch(requiredLabel("state", "State"));
     expect(html).toContain(
       `<option value="${germany.states[1]?.id}" selected="">Berlin</option>`,
     );

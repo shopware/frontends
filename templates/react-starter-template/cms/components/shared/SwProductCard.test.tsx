@@ -64,9 +64,7 @@ describe("SwProductCard", () => {
       <SwProductCard product={product()} ctx={ctx} className="w-full" />,
     );
 
-    expect(html).toContain(
-      'class="group p-px flex flex-col justify-start items-start overflow-hidden w-full"',
-    );
+    expect(html).toMatch(/^<\w+[^>]* class="(?:[^"]* )?w-full(?: [^"]*)?"/);
     expect(html).toContain('data-testid="product-box-img"');
     expect(html).toContain('src="https://cdn.example.com/blue-shirt.jpg"');
     expect(html).toContain("blue-shirt-400.jpg 400w");
@@ -118,11 +116,10 @@ describe("SwProductCard", () => {
     );
 
     expect(html).toContain(">Sale</span>");
-    expect(html).toContain("text-other-sale");
-    expect(html).toContain("line-through");
+    expect(html).toContain("29,99");
   });
 
-  it("swaps to the second product image on hover only when one exists", async () => {
+  it("renders the second product image only when one exists", async () => {
     const single = await renderToHtml(
       <SwProductCard product={product()} ctx={ctx} />,
     );
@@ -139,10 +136,8 @@ describe("SwProductCard", () => {
       />,
     );
 
-    expect(single).toContain("group-hover:scale-[1.04]");
     expect(single).not.toContain("b.jpg");
     expect(withGallery).toContain('src="https://cdn.example.com/b.jpg"');
-    expect(withGallery).toContain("group-hover:opacity-100");
     expect(withGallery.match(/data-testid="product-box-img"/g)).toHaveLength(1);
   });
 

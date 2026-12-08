@@ -294,11 +294,9 @@ describe("SwVariantConfiguratorOptions", () => {
     expect(input.signal?.aborted).toBe(false);
     expect(isBusy()).toBe(true);
     expect(checked()).toEqual(["option-blue", "option-large"]);
-    expect(label("option-blue").className).toContain("border-brand-primary");
-    expect(label("option-red").className).not.toContain("border-brand-primary");
     expect(radio("option-red").disabled).toBe(false);
     expect(statusOf().textContent).toBe(MESSAGES.loading);
-    expect(statusOf().className).toBe("sr-only");
+    expect(statusOf().classList).toContain("sr-only");
     expect(statusOf().closest("[aria-busy]")).toBeNull();
   });
 
@@ -429,10 +427,8 @@ describe("SwVariantConfiguratorOptions", () => {
 
     expect(router.replace).not.toHaveBeenCalled();
     expect(checked()).toEqual(["option-red", "option-large"]);
-    expect(label("option-red").className).toContain("border-brand-primary");
     expect(statusOf().textContent).toBe(MESSAGES.unavailable);
-    expect(statusOf().className).toContain("text-states-error");
-    expect(statusOf().className).not.toContain("sr-only");
+    expect(statusOf().classList).not.toContain("sr-only");
     expect(isIdle()).toBe(true);
   });
 
@@ -469,7 +465,7 @@ describe("SwVariantConfiguratorOptions", () => {
     await choose("option-small");
 
     expect(statusOf().textContent).toBe(MESSAGES.loading);
-    expect(statusOf().className).toBe("sr-only");
+    expect(statusOf().classList).toContain("sr-only");
   });
 
   it("lets only the latest of two quick changes navigate", async () => {

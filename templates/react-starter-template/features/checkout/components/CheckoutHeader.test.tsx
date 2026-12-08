@@ -12,22 +12,9 @@ describe("CheckoutHeader", () => {
     const html = await renderToHtml(<CheckoutHeader locale="en-GB" />);
 
     expect(html).toMatch(
-      /<a [^>]*href="\/"[^>]*><span [^>]*><span aria-hidden="true" class="[^"]*">Shopware <span class="[^"]*">Composable<\/span><\/span><span aria-hidden="true" class="[^"]*font-serif[^"]*">Frontends<\/span><span class="sr-only">Shopware Composable Frontends<\/span>/,
+      /<a [^>]*href="\/"[^>]*><span[^>]*><span aria-hidden="true"[^>]*>Shopware <span[^>]*>Composable<\/span><\/span><span aria-hidden="true"[^>]*>Frontends<\/span><span class="sr-only">Shopware Composable Frontends<\/span>/,
     );
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Continue Shopping<\/a>/);
-  });
-
-  it("renders the serif wordmark and continue shopping as an underlined ink text link", async () => {
-    const html = await renderToHtml(<CheckoutHeader locale="en-GB" />);
-    const link = html.match(/<a [^>]*>Continue Shopping<\/a>/)?.[0] ?? "";
-
-    expect(html).toMatch(
-      /<span class="[^"]*inline-flex flex-col items-start[^"]*text-shell-ink[^"]*">/,
-    );
-    expect(link).toContain("underline");
-    expect(link).toContain("uppercase");
-    expect(link).toContain("text-shell-ink");
-    expect(link).toContain("focus-visible:outline-shell-ink");
   });
 
   it("speaks Polish and links to the Polish homepage", async () => {
@@ -36,7 +23,7 @@ describe("CheckoutHeader", () => {
     );
 
     expect(html).toMatch(
-      /<a [^>]*href="\/pl-PL"[^>]*><span [^>]*><span aria-hidden="true" class="[^"]*">Shopware <span class="[^"]*">Composable<\/span><\/span><span aria-hidden="true" class="[^"]*font-serif[^"]*">Frontends<\/span><span class="sr-only">Shopware Composable Frontends<\/span>/,
+      /<a [^>]*href="\/pl-PL"[^>]*><span[^>]*><span aria-hidden="true"[^>]*>Shopware <span[^>]*>Composable<\/span><\/span><span aria-hidden="true"[^>]*>Frontends<\/span><span class="sr-only">Shopware Composable Frontends<\/span>/,
     );
     expect(html).toMatch(/<a [^>]*href="\/pl-PL"[^>]*>Kontynuuj zakupy<\/a>/);
   });

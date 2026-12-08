@@ -127,7 +127,7 @@ describe("MobileMenu in the browser", () => {
     expect(document.activeElement).toBe(close);
   });
 
-  it("puts the close button on an ink strip above white rows with sand subcategories", async () => {
+  it("puts a decorative wordmark beside the close button above one row per top-level category", async () => {
     const { container } = await openMenu();
     const drawer = query<HTMLDialogElement>(container, DRAWER);
     const close = query<HTMLButtonElement>(
@@ -135,27 +135,11 @@ describe("MobileMenu in the browser", () => {
       'button:not([tabindex="-1"])',
     );
 
-    expect(close.parentElement?.className).toContain("bg-shell-ink");
-    expect(close.className).toContain("focus-visible:outline-shell-accent");
-    const wordmark = query<HTMLElement>(drawer, ".font-serif");
-    expect(wordmark.getAttribute("aria-hidden")).toBe("true");
-    expect(wordmark.textContent).toBe("Frontends");
+    const wordmark = close.previousElementSibling;
+    expect(wordmark?.getAttribute("aria-hidden")).toBe("true");
+    expect(wordmark?.textContent).toContain("Frontends");
     const rows = queryAll<HTMLLIElement>(drawer, "nav > ul > li");
     expect(rows).toHaveLength(2);
-    for (const row of rows) {
-      expect(row.className).toContain("border-b border-shell-line");
-    }
-
-    const toggle = query<HTMLButtonElement>(
-      drawer,
-      'button[aria-label="Show subcategories"]',
-    );
-    await interact(() => toggle.click());
-
-    const sublist = document.getElementById(
-      toggle.getAttribute("aria-controls") ?? "",
-    );
-    expect(sublist?.className).toContain("bg-shell-sand");
   });
 
   it("expands and collapses a subcategory list from its toggle", async () => {

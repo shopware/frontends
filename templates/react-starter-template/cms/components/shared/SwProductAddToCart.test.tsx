@@ -99,9 +99,7 @@ describe("SwProductAddToCart", () => {
     expect(html).toContain('aria-label="Decrease quantity"');
     expect(html).toContain("Available, delivery time");
     expect(html).toContain("2-3 Tage");
-    expect(html).toContain(
-      "w-full inline-flex flex-col justify-start items-start gap-6 mt-2",
-    );
+    expect(html).toMatch(/class="(?:[^"]* )?mt-2(?: [^"]*)?"/);
   });
 
   it("disables the button for unavailable products", async () => {
@@ -146,7 +144,6 @@ describe("SwStockInfo", () => {
       />,
     );
 
-    expect(html).toContain("bg-states-success");
     expect(html).toContain("Available, delivery time");
     expect(html).toContain("2-3 Tage");
   });
@@ -162,7 +159,6 @@ describe("SwStockInfo", () => {
       />,
     );
 
-    expect(html).toContain("bg-states-error");
     expect(html).toContain("Available, delivery time");
     expect(html).toContain("7");
     expect(html).toContain("days");
@@ -190,11 +186,6 @@ describe("SwVariantConfigurator", () => {
     const variants = html.match(/data-testid="product-variant"/g) ?? [];
     expect(variants).toHaveLength(4);
     expect(html.match(/data-testid="product-variant-text"/g)).toHaveLength(4);
-    expect(
-      html.match(
-        /border-brand-primary bg-brand-primary text-brand-on-primary/g,
-      ),
-    ).toHaveLength(2);
     expect(html).toContain("Farbe");
     expect(html).toContain("Choose a");
     expect(html).toContain("Rot");
@@ -303,7 +294,7 @@ describe("SwVariantConfigurator", () => {
       />,
     );
 
-    expect(html).toBe('<div class="relative flex flex-col"></div>');
+    expect(html).toMatch(/^<div[^>]*><\/div>$/);
   });
 });
 

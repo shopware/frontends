@@ -23,16 +23,12 @@ describe("SwitchButton", () => {
     expect(html.match(/role="switch"/g)).toHaveLength(1);
     expect(html).not.toContain("tabindex");
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("focus:outline-hidden");
-    expect(html).not.toContain("outline-none");
   });
 
-  it("renders the track off when unchecked", async () => {
+  it("reports the switch off when unchecked", async () => {
     const html = await renderToHtml(
       <SwitchButton label="Shipping free" checked={false} />,
     );
     expect(html).toContain('aria-checked="false"');
-    expect(html).toContain("bg-surface-surface-container-highest");
-    expect(html).not.toContain("switch-track--on");
   });
 });

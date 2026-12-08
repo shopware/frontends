@@ -41,6 +41,6 @@ describe("ShopLayout", () => {
     expect(media).toBeGreaterThanOrEqual(0);
     expect(storeApi).toBeGreaterThanOrEqual(0);
     expect(Math.max(media, storeApi)).toBeLessThan(html.indexOf("<header>"));
-    expect(html).toContain('<main class="flex-1" aria-label="Main content">');
+    expect(html).toMatch(/<main[^>]*aria-label="Main content"[^>]*>/);
   });
 });

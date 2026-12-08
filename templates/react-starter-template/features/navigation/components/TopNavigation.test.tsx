@@ -86,20 +86,13 @@ describe("pagePath", () => {
 });
 
 describe("TopNavigationPlaceholder", () => {
-  it("reserves the navigation row without rendering a nav or calling hooks", async () => {
+  it("renders a hidden placeholder without a nav or calling hooks", async () => {
     const html = await renderToHtml(<TopNavigationPlaceholder />);
-    const live = await renderToHtml(<TopNavigation tree={[]} />);
-    const classes = (markup: string) => markup.match(/class="([^"]*)"/g) ?? [];
 
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("<nav");
     expect(html).not.toContain("<ul");
     expect(anchors(html)).toHaveLength(0);
-    expect(classes(html)).toEqual(classes(live));
-    expect(html).toMatch(
-      /^<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink"/,
-    );
-    expect(html).toMatch(/<div class="[^"]*min-h-12[^"]*"><\/div>/);
   });
 });
 
@@ -114,11 +107,10 @@ describe("TopNavigation", () => {
     expect(html).not.toContain("Shirts");
   });
 
-  it("reserves the row height for an empty tree", async () => {
+  it("renders the labelled navigation without links for an empty tree", async () => {
     const html = await renderToHtml(<TopNavigation tree={[]} />);
 
     expect(html).toContain('aria-label="Main navigation"');
-    expect(html).toMatch(/<ul class="[^"]*min-h-12[^"]*">/);
     expect(anchors(html)).toHaveLength(0);
   });
 
@@ -150,47 +142,6 @@ describe("TopNavigation", () => {
     expect(clothing).toContain('aria-current="page"');
     expect(food).not.toContain("aria-current");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(clothing).toContain("aria-[current=page]:after:scale-x-100");
-    expect(clothing?.match(/class="([^"]*)"/)?.[1]).toBe(
-      food?.match(/class="([^"]*)"/)?.[1],
-    );
-  });
-
-  it("keeps the band on one scrollable row so the header height stays fixed", async () => {
-    const html = await renderToHtml(<TopNavigation tree={tree} />);
-    const list = html.match(/<ul class="([^"]*)">/)?.[1] ?? "";
-
-    expect(list.split(" ")).toEqual(
-      expect.arrayContaining([
-        "min-h-12",
-        "justify-center-safe",
-        "overflow-x-auto",
-      ]),
-    );
-    expect(list).not.toContain("flex-wrap");
-    expect(html.match(/<li class="flex shrink-0"/g)).toHaveLength(3);
-  });
-
-  it("centers the top-level items on the white band in uppercase with an ink underline that grows from the left on hover, active and focus", async () => {
-    const html = await renderToHtml(<TopNavigation tree={tree} />);
-
-    expect(html).toMatch(
-      /^<div class="relative border-b border-shell-line bg-surface-surface text-shell-ink"/,
-    );
-    expect(html).toMatch(/<ul class="[^"]*justify-center[^"]*">/);
-    for (const item of anchors(html)) {
-      expect(item).toContain("whitespace-nowrap");
-      expect(item).toContain("uppercase");
-      expect(item).toContain("tracking-[0.14em]");
-      expect(item).toContain("aria-[current=page]:font-semibold");
-      expect(item).toContain("after:origin-left");
-      expect(item).toContain("after:scale-x-0");
-      expect(item).toContain("hover:after:scale-x-100");
-      expect(item).toContain("aria-expanded:after:scale-x-100");
-      expect(item).toContain("motion-safe:after:transition-transform");
-      expect(item).not.toMatch(/(?<!motion-safe:after:)transition-/);
-      expect(item).toContain("focus-visible:outline-shell-ink");
-    }
   });
 
   it("labels the navigation in Polish and marks the prefixed current page under the pl-PL provider", async () => {

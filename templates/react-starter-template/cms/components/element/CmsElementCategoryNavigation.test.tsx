@@ -105,15 +105,11 @@ describe("CmsElementCategoryNavigation", () => {
   it("renders the subcategories of the current category as the top level", async () => {
     const html = await render();
 
-    expect(html).toContain(
-      'class="self-stretch flex flex-col justify-start items-stretch gap-3 custom-class"',
-    );
+    expect(html).toMatch(/class="[^"]*\bcustom-class\b[^"]*"/);
     expect(html).toContain("margin-top:10px");
     expect(html).not.toContain('href="/de-DE/Clothing/"');
     expect(html).toContain('<nav aria-label="Categories"');
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Men/" class="flex-1 py-1.5 text-sm leading-snug underline-offset-4 decoration-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus text-surface-on-surface">',
-    );
+    expect(html).toMatch(/<a href="\/de-DE\/Clothing\/Men\/"[^>]*>/);
     expect(html).toContain('href="/de-DE/Clothing/Women/"');
   });
 
@@ -132,7 +128,7 @@ describe("CmsElementCategoryNavigation", () => {
     expect(html).toContain('target="_blank"');
   });
 
-  it("underlines the active category on nested levels and marks it as the current page", async () => {
+  it("marks the active category on nested levels as the current page", async () => {
     const html = await renderToHtml(
       <SwCategoryNavigation
         level={1}
@@ -142,10 +138,10 @@ describe("CmsElementCategoryNavigation", () => {
     );
 
     expect(html).toMatch(
-      /<a href="\/de-DE\/Clothing\/Men\/" class="[^"]* text-surface-on-surface underline" aria-current="page">/,
+      /<a href="\/de-DE\/Clothing\/Men\/"[^>]*aria-current="page"[^>]*>/,
     );
     expect(html).toMatch(
-      /<a href="\/de-DE\/Clothing\/Women\/" class="[^"]* text-surface-on-surface-variant hover:text-surface-on-surface">/,
+      /<a href="\/de-DE\/Clothing\/Women\/"(?![^>]*aria-current)[^>]*>/,
     );
   });
 });

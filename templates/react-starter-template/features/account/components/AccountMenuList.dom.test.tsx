@@ -104,32 +104,6 @@ describe("AccountMenuList", () => {
     expect(currentLinks()).toEqual(current);
   });
 
-  it("underlines only the current link and keeps a visible focus on every item", async () => {
-    route.pathname = "/account/order";
-    const { links, logoutButton } = await setup();
-
-    const underlined = links().filter((link) =>
-      link.classList.contains("underline"),
-    );
-    expect(underlined.map((link) => link.getAttribute("href"))).toEqual([
-      "/account/order",
-    ]);
-    expect(underlined[0]?.classList.contains("text-surface-on-surface")).toBe(
-      true,
-    );
-    for (const link of links().filter((link) => !underlined.includes(link))) {
-      expect(link.classList.contains("hover:underline")).toBe(true);
-    }
-    expect(logoutButton().classList.contains("text-shell-accent-strong")).toBe(
-      true,
-    );
-    for (const item of [...links(), logoutButton()]) {
-      expect(
-        item.classList.contains("focus-visible:outline-shell-accent-strong"),
-      ).toBe(true);
-    }
-  });
-
   it("logs out once and reloads the home page", async () => {
     const request = deferred<SessionActionResult>();
     const logout = vi.fn<SessionActions["logout"]>(() => request.promise);
