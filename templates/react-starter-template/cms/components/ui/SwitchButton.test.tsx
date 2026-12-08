@@ -24,6 +24,7 @@ describe("SwitchButton", () => {
     expect(html).not.toContain("tabindex");
     expect(html).toContain('aria-hidden="true"');
     expect(html).not.toContain("outline-none");
+    expect(html).toContain("peer-focus-visible:ring-2");
   });
 
   it("reports the switch off when unchecked", async () => {

@@ -294,6 +294,8 @@ describe("SwVariantConfiguratorOptions", () => {
     expect(input.signal?.aborted).toBe(false);
     expect(isBusy()).toBe(true);
     expect(checked()).toEqual(["option-blue", "option-large"]);
+    expect(label("option-blue").classList).toContain("border-brand-primary");
+    expect(label("option-red").classList).not.toContain("border-brand-primary");
     expect(radio("option-red").disabled).toBe(false);
     expect(statusOf().textContent).toBe(MESSAGES.loading);
     expect(statusOf().classList).toContain("sr-only");
@@ -427,6 +429,7 @@ describe("SwVariantConfiguratorOptions", () => {
 
     expect(router.replace).not.toHaveBeenCalled();
     expect(checked()).toEqual(["option-red", "option-large"]);
+    expect(label("option-red").classList).toContain("border-brand-primary");
     expect(statusOf().textContent).toBe(MESSAGES.unavailable);
     expect(statusOf().classList).not.toContain("sr-only");
     expect(isIdle()).toBe(true);

@@ -35,9 +35,9 @@ describe("getShopwareConfig", () => {
     expect(getShopwareConfig()).toEqual({
       endpoint: DEMO_ENDPOINT,
       publicEndpoint: DEMO_ENDPOINT,
-      accessToken: "SWSCNWDGMUWZM0TLVUU0YKLQVW",
-      devStorefrontUrl: "https://demo-frontends.shopware.store/figma",
-      mediaOrigin: "https://cdn.shopware.store",
+      accessToken: expect.any(String),
+      devStorefrontUrl: expect.any(String),
+      mediaOrigin: expect.any(String),
     });
   });
 

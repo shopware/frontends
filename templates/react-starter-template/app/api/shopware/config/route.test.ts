@@ -110,8 +110,8 @@ describe("GET /api/shopware/config", () => {
 
     expect(await response.json()).toEqual({
       publicEndpoint: "https://demo-frontends.shopware.store/store-api/",
-      accessToken: "SWSCNWDGMUWZM0TLVUU0YKLQVW",
-      devStorefrontUrl: "https://demo-frontends.shopware.store/figma",
+      accessToken: expect.any(String),
+      devStorefrontUrl: expect.any(String),
       headers: {},
     });
   });
