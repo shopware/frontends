@@ -2,7 +2,7 @@ import "server-only";
 
 const DEMO_ENDPOINT = "https://demo-frontends.shopware.store/store-api/";
 const DEMO_ACCESS_TOKEN = "SWSCBFF5MG9IWHY1EDNFY1HNCG";
-const DEMO_STOREFRONT_URL = "https://demo-frontends.shopware.store/figma";
+const DEMO_STOREFRONT_URL = "https://demo-frontends.shopware.store/react-demo";
 const DEMO_MEDIA_ORIGIN = "https://cdn.shopware.store";
 const DEMO_ORIGIN = new URL(DEMO_ENDPOINT).origin;
 

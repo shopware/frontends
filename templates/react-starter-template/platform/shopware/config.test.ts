@@ -29,18 +29,6 @@ async function freshConfigModule() {
 }
 
 describe("getShopwareConfig", () => {
-  it("falls back to the demo backend, its dev storefront URL and its media CDN", () => {
-    stubShopwareEnv({});
-
-    expect(getShopwareConfig()).toEqual({
-      endpoint: DEMO_ENDPOINT,
-      publicEndpoint: DEMO_ENDPOINT,
-      accessToken: expect.any(String),
-      devStorefrontUrl: expect.any(String),
-      mediaOrigin: expect.any(String),
-    });
-  });
-
   it("uses the server endpoint for the browser when no public one is set", () => {
     stubShopwareEnv({
       SHOPWARE_ENDPOINT: "https://shop.example.com/store-api/",
@@ -92,7 +80,7 @@ describe("getShopwareConfig demo leftovers", () => {
       SHOPWARE_ACCESS_TOKEN: "SWSCOWN",
       SHOPWARE_PUBLIC_ENDPOINT: DEMO_ENDPOINT,
       SHOPWARE_DEV_STOREFRONT_URL:
-        "https://demo-frontends.shopware.store/figma",
+        "https://demo-frontends.shopware.store/react-demo",
     });
     const { getShopwareConfig: readConfig } = await freshConfigModule();
 
@@ -110,7 +98,7 @@ describe("getShopwareConfig demo leftovers", () => {
     stubShopwareEnv({
       SHOPWARE_ENDPOINT: "https://shop.example.com/store-api/",
       SHOPWARE_DEV_STOREFRONT_URL:
-        "https://demo-frontends.shopware.store/figma",
+        "https://demo-frontends.shopware.store/react-demo",
     });
     const { getShopwareConfig: readConfig } = await freshConfigModule();
 

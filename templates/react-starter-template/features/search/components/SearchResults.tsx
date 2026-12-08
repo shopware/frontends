@@ -92,7 +92,7 @@ export async function SearchResults({
               </span>
             </h1>
             <p className={`pb-2 tabular-nums ${MICRO_LABEL_CLASS}`}>
-              {total} {t(total === 1 ? "listing.product" : "listing.products")}
+              {t("listing.productCount", { count: total }, total)}
             </p>
           </header>
         ) : (

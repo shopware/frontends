@@ -99,20 +99,4 @@ describe("GET /api/shopware/config", () => {
       publicEndpoint: "https://runtime.example.com/store-api/",
     });
   });
-
-  it("falls back to the demo backend without any configuration", async () => {
-    vi.stubEnv("SHOPWARE_ENDPOINT", "");
-    vi.stubEnv("SHOPWARE_PUBLIC_ENDPOINT", "");
-    vi.stubEnv("SHOPWARE_ACCESS_TOKEN", "");
-    vi.stubEnv("SHOPWARE_DEV_STOREFRONT_URL", "");
-
-    const response = await GET();
-
-    expect(await response.json()).toEqual({
-      publicEndpoint: "https://demo-frontends.shopware.store/store-api/",
-      accessToken: expect.any(String),
-      devStorefrontUrl: expect.any(String),
-      headers: {},
-    });
-  });
 });

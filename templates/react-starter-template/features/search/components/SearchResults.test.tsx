@@ -117,7 +117,7 @@ describe("SearchResults", () => {
     expect(html).toMatch(
       /<h1[^>]*><span[^>]*>Search Result for<\/span><span[^>]*>“<strong[^>]*>shirt<\/strong>”<\/span><\/h1>/,
     );
-    expect(html).toMatch(/>2(<!-- -->)? (<!-- -->)?Products<\/p>/);
+    expect(html).toMatch(/>2 products<\/p>/);
     expect(count(html, "product-box-product-name-link")).toBe(2);
     expect(html).toContain('href="/Linen-Shirt/product-1"');
   });

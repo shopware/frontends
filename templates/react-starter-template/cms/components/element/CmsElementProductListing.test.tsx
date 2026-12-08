@@ -196,7 +196,7 @@ describe("CmsElementProductListing", () => {
     );
 
     expect(html).toMatch(/<h1[^>]*>Kleider<\/h1>/);
-    expect(html).toMatch(/>31(<!-- -->)? (<!-- -->)?Products<\/p>/);
+    expect(html).toMatch(/>31 products<\/p>/);
   });
 
   it("leaves the heading to the search page on the search listing", async () => {

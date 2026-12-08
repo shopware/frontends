@@ -4,7 +4,7 @@ import { cx } from "../../helpers/cx";
 import { getConfigValue } from "../../helpers/slots";
 import { LISTING_DEFAULTS } from "../../listing/query";
 import type { CmsComponentProps } from "../../registry";
-import { withTranslationDefaults } from "../../translations";
+import { getCmsPlural, withTranslationDefaults } from "../../translations";
 import type { CmsElementProductListing as CmsElementProductListingContent } from "../../types";
 import { SwProductCard } from "../shared/SwProductCard";
 import { CmsElementProductListingResults } from "./CmsElementProductListingResults";
@@ -13,6 +13,7 @@ const translationDefaults = {
   listing: {
     product: "Product",
     products: "Products",
+    productCount: "{count} product | {count} products",
   },
 };
 
@@ -45,8 +46,7 @@ export function CmsElementProductListing({
             {categoryName}
           </h1>
           <p className="pb-2 text-surface-on-surface-variant text-[0.6875rem] font-medium uppercase tracking-[0.14em] tabular-nums">
-            {productTotal}{" "}
-            {productTotal === 1 ? t.listing.product : t.listing.products}
+            {getCmsPlural(t.listing.productCount, ctx.locale, productTotal)}
           </p>
         </header>
       ) : null}

@@ -78,6 +78,7 @@
     "perPage": "Pro Seite:",
     "product": "Produkt",
     "products": "Produkte",
+    "productCount": "{count} Produkt | {count} Produkte",
     "min": "Min",
     "max": "Max",
     "previous": "Zurück",
