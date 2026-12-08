@@ -29,6 +29,17 @@ async function freshConfigModule() {
 }
 
 describe("getShopwareConfig", () => {
+  it("falls back to the demo backend without any configuration", () => {
+    stubShopwareEnv({});
+    const config = getShopwareConfig();
+
+    expect(config.endpoint).toBe(DEMO_ENDPOINT);
+    expect(config.publicEndpoint).toBe(config.endpoint);
+    expect(config.accessToken).toMatch(/.+/);
+    expect(config.devStorefrontUrl).toMatch(/.+/);
+    expect(config.mediaOrigin).toMatch(/.+/);
+  });
+
   it("uses the server endpoint for the browser when no public one is set", () => {
     stubShopwareEnv({
       SHOPWARE_ENDPOINT: "https://shop.example.com/store-api/",
