@@ -23,6 +23,7 @@ describe("SwitchButton", () => {
     expect(html.match(/role="switch"/g)).toHaveLength(1);
     expect(html).not.toContain("tabindex");
     expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("outline-none");
   });
 
   it("reports the switch off when unchecked", async () => {

@@ -141,6 +141,20 @@ async function fillValid(form: Form, { salutation = true } = {}) {
   await interact(() => form.field<HTMLInputElement>("privacy").click());
 }
 
+function withoutFocusIndicator(controls: HTMLElement[]) {
+  return controls
+    .filter(({ classList }) => {
+      const ring =
+        classList.contains("focus:ring-2") &&
+        classList.contains("focus:ring-brand-primary");
+      const outline =
+        classList.contains("focus:outline-2") &&
+        classList.contains("focus:outline-brand-primary");
+      return !ring && !outline;
+    })
+    .map((control) => control.getAttribute("name"));
+}
+
 describe("SwContactForm", () => {
   it("sends the values with the salutation, the page and the slot", async () => {
     const form = await setup();
@@ -409,8 +423,10 @@ describe("SwContactForm", () => {
     ).toBe("true");
   });
 
-  it("marks every control invalid after an empty submit", async () => {
+  it("draws a brand focus indicator on every control, valid or invalid", async () => {
     const form = await setup();
+
+    expect(withoutFocusIndicator(form.controls())).toStrictEqual([]);
 
     await form.submit();
 
@@ -419,5 +435,6 @@ describe("SwContactForm", () => {
       .filter((control) => control.getAttribute("aria-invalid") === "true");
     expect(form.controls()).toHaveLength(8);
     expect(invalid).toHaveLength(8);
+    expect(withoutFocusIndicator(form.controls())).toStrictEqual([]);
   });
 });

@@ -31,6 +31,7 @@ describe("SwSortDropdown", () => {
     expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
     expect(html.match(/aria-checked="false"/g)).toHaveLength(1);
     expect(html).toContain("Price ascending");
+    expect(html).not.toContain("outline-none");
   });
 });
 

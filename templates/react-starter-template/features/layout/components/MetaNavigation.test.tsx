@@ -23,18 +23,22 @@ describe("MetaNavigation", () => {
     expect(html).not.toContain("Change currency");
   });
 
-  it("renders the announcements twice, hiding the duplicate from assistive tech", async () => {
+  it("renders the announcements twice, animating only with motion allowed and hiding the duplicate under reduced motion", async () => {
     const html = await renderToHtml(withI18n(<MetaNavigation />));
+    const track = html.match(/<div class="([^"]*animate-marquee[^"]*)">/)?.[1];
     const lists = html.match(/<ul [^>]*>/g) ?? [];
 
+    expect(track?.split(" ")).toContain("motion-safe:animate-marquee");
+    expect(track).not.toMatch(/(^| )animate-marquee/);
     expect(lists).toHaveLength(2);
     expect(lists[0]).toContain('aria-label="Announcements"');
     expect(lists[0]).not.toContain("aria-hidden");
     expect(lists[1]).toContain('aria-hidden="true"');
+    expect(lists[1]).toContain("motion-reduce:hidden");
     expect(html.match(/>Free returns within 30 days</g)).toHaveLength(2);
   });
 
-  it("offers a pause toggle outside the track, before the switchers", async () => {
+  it("offers a pause toggle outside the track, before the switchers, hidden under reduced motion", async () => {
     const html = await renderToHtml(withI18n(<MetaNavigation />, "de-DE"));
     const toggle = html.match(
       /<button [^>]*aria-pressed="false"[^>]*>Pause<\/button>/,
@@ -42,6 +46,7 @@ describe("MetaNavigation", () => {
 
     expect(toggle).toBeDefined();
     expect(toggle).toContain('type="button"');
+    expect(toggle).toContain("motion-reduce:hidden");
     expect(html.indexOf("aria-pressed")).toBeGreaterThan(
       html.lastIndexOf("</ul>"),
     );
