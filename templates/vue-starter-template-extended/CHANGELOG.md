@@ -1,5 +1,12 @@
 # lumora-demo-store
 
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [[`c1a1dfb`](https://github.com/shopware/frontends/commit/c1a1dfb492e2b2ad448fb890b83c6f3a65016071), [`f224dc5`](https://github.com/shopware/frontends/commit/f224dc517e6ad71a97ee66313eb2a3f167692062)]:
+  - vue-starter-template@0.2.1
+
 ## 0.0.7
 
 ### Patch Changes
