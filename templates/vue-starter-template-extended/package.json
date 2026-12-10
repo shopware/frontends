@@ -23,12 +23,12 @@
   },
   "dependencies": {
     "@shopware/api-client": "canary",
-    "nuxt": "4.7.0",
-    "vue": "3.5.46",
+    "nuxt": "4.7.1",
+    "vue": "3.5.47",
     "vue-starter-template": "workspace:*"
   },
   "devDependencies": {
-    "@nuxt/devtools": "4.2.2",
+    "@nuxt/devtools": "4.3.0",
     "@shopware/api-gen": "canary",
     "@unocss/core": "66.13.0",
     "typescript": "5.9.3",

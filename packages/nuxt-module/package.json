@@ -42,8 +42,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nuxt/devtools-kit": "4.2.2",
-    "@nuxt/kit": "4.7.0",
+    "@nuxt/devtools-kit": "4.3.0",
+    "@nuxt/kit": "4.7.1",
     "@shopware/composables": "workspace:*",
     "@shopware/helpers": "workspace:*",
     "@shopware/api-client": "workspace:*",
@@ -53,9 +53,9 @@
     "js-cookie": "3.0.7"
   },
   "devDependencies": {
-    "@nuxt/schema": "4.7.0",
+    "@nuxt/schema": "4.7.1",
     "@typescript/native-preview": "7.0.0-dev.20260205.1",
-    "nuxt": "4.7.0",
+    "nuxt": "4.7.1",
     "tsconfig": "workspace:*",
     "unbuild": "3.6.1",
     "vitest": "5.1.0"
