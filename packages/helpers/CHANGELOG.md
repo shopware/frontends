@@ -1,5 +1,11 @@
 # @shopware/helpers
 
+## 1.10.0
+
+### Minor Changes
+
+- [#2909](https://github.com/shopware/frontends/pull/2909) [`fe6506c`](https://github.com/shopware/frontends/commit/fe6506cbea8a709f1d13e6e1d33bb77bb91fa16a) Thanks [@patzick](https://github.com/patzick)! - Add `resolveCmsNavigationUrl(url, prefix)`. It resolves a CMS rich-text category link of the form `<segment>/navigation/<id>` (optionally followed by `#`, a query or a fragment), where `<segment>` is the Shopware SEO placeholder or a language code such as `en-GB`, to a prefixed storefront path, e.g. `en-GB/navigation/abc` with prefix `de-DE` → `/de-DE/navigation/abc`. Every other URL (absolute, protocol-relative, `mailto:`, anchors, other relative paths) is returned unchanged, and the result can never carry a URL scheme. It applies no length limit; callers decide how to handle overlong input.
+
 ## 1.9.0
 
 ### Minor Changes
