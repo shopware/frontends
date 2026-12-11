@@ -5,7 +5,7 @@ head:
       content: "Shopware Payments Integration"
   - - meta
     - name: og:description
-      content: "Integrate PayPal, Pay Later, Apple Pay, Google Pay, and card fields with the Shopware Payments browser library."
+      content: "Integrate PayPal, PayPal Express, Pay Later, Apple Pay, Google Pay, card fields, saved payment methods, and Pay upon Invoice with the Shopware Payments browser library."
   - - meta
     - name: og:image
       content: "https://frontends-og-image.vercel.app/ShopwarePayments.png"
@@ -18,9 +18,9 @@ In order to follow this guide properly, we recommend that you get familiar with 
 
 - [Payment Flow in Shopware 6](https://developer.shopware.com/docs/concepts/commerce/checkout-concept/payments)
 - [Payment API](https://shopware.stoplight.io/docs/store-api/8218801e50fe5-handling-the-payment)
-:::
+  :::
 
-This guide shows how to integrate Shopware Payments in a headless storefront with the `shopware-payments.js` library. The library renders PayPal, Pay Later, Apple Pay, Google Pay, and card fields, and it creates the provider order (the PayPal order). The storefront keeps the cart, the customer, shipping, and the Shopware order.
+This guide shows how to integrate Shopware Payments in a headless storefront with the `shopware-payments.js` library. The library renders PayPal, the PayPal express button, Pay Later, Apple Pay, Google Pay, card fields, and the Pay upon Invoice inputs. It can save a PayPal account or a card for the next checkout, and it creates the provider order (the PayPal order). The storefront keeps the cart, the customer, shipping, and the Shopware order.
 
 Read [How the Shopware Payments client works](#how-the-shopwarepayments-client-works) before the [examples](#examples). The examples call the same methods with Shopware Frontends composables such as `useCart()` and `useCheckout()`.
 
@@ -34,7 +34,7 @@ Install Shopware Payments and enable the payment methods for the sales channel. 
 
 Load the library with a `<script>` tag from the production host `headless.shopware-payments.services.shopware.io`. The library is loaded with a `<script>` tag rather than an npm package so that payment compliance updates, security patches, and provider integrations can be delivered without redeploying the storefront.
 
-Pin the major with `/headless/v1/`. That alias is updated with each compatible release, so the page receives fixes without a breaking change. This guide is written for **1.0.0**. That release ships PayPal, Pay Later, Apple Pay, Google Pay, card fields, and `handlePayment`.
+Pin the major with `/headless/v1/`. That alias is updated with each compatible release, so the page receives fixes without a breaking change. This guide is written for **1.2.0**. That release adds the [express button](#express-checkout), [vaulting](#vaulting), [Pay upon Invoice](#pay-upon-invoice), and published [types](#types) to PayPal, Pay Later, Apple Pay, Google Pay, card fields, and `handlePayment`. [Session mode](#session-mode) is available from 1.1.0.
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/load-the-library.html" code lang="html" no-name -->
 
@@ -48,6 +48,38 @@ Pin the major with `/headless/v1/`. That alias is updated with each compatible r
 <!-- /automd -->
 
 `window.ShopwarePayments` is the only global, with `VERSION`, `init`, and `ShopwarePaymentsError`.
+
+### Types
+
+From 1.2.0, each version publishes its TypeScript declarations as `shopware-payments.d.ts` next to the bundle. The file declares `window.ShopwarePayments` and exports the option and result types. It has no imports, so it can be added to a project as it is. Download the file for the version the page loads:
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/types-download.sh" code lang="bash" no-name -->
+
+```bash
+curl -o shopware-payments.d.ts https://headless.shopware-payments.services.shopware.io/headless/v1/shopware-payments.d.ts
+```
+
+<!-- /automd -->
+
+The script stays a classic script without exports, so reference the exported names with `import type`:
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/types-reference.ts" code lang="ts" no-name -->
+
+```ts
+// shopware-payments.d.ts is the file downloaded from the library host.
+// It declares window.ShopwarePayments and exports the option and result types.
+import type {
+  ApprovalResult,
+  ShopwarePaymentsClient,
+  ShopwarePaymentsError,
+} from "./shopware-payments";
+
+export type { ApprovalResult, ShopwarePaymentsClient, ShopwarePaymentsError };
+```
+
+<!-- /automd -->
+
+The examples on this page import from that file. `./snippet-context` only holds the `requireElement` helper ([snippet-context.ts](https://github.com/shopware/frontends/blob/main/examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/snippet-context.ts)).
 
 ## Versioning
 
@@ -63,20 +95,20 @@ The Shopware Payments library and all its methods should only be invoked on clie
 
 Call `window.ShopwarePayments.init()` after the script loads. Pass the shopper's current Store API session. The client keeps the context token, currency, and sales channel from that call. Call `init()` again, and render into new elements, when the token, currency, or sales channel changes.
 
-| Option                  | Value                                                                                                                                           |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `storefrontUrl`         | Absolute Shopware base URL, including a language prefix or subdirectory. A trailing `/store-api` is removed, so a Store API endpoint works too. |
-| `salesChannelId`        | 32-character hexadecimal id of the same sales channel as the access key                                                                         |
-| `storeApi.accessKey`    | Sales channel Store API access key                                                                                                              |
-| `storeApi.contextToken` | Shopper's current `sw-context-token`                                                                                                            |
-| `currencyCode`          | Active currency ISO code, such as `EUR`                                                                                                         |
-
-The examples import types from `./snippet-context`, which is a docs-only declaration to copy ([snippet-context.ts](https://github.com/shopware/frontends/blob/main/examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/snippet-context.ts)). Official `.d.ts` types and an API reference are coming but not published yet.
+| Option                   | Value                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storefrontUrl`          | Absolute Shopware base URL, including a language prefix or subdirectory. A trailing `/store-api` is removed, so a Store API endpoint works too.                        |
+| `salesChannelId`         | 32-character hexadecimal id of the same sales channel as the access key                                                                                                |
+| `storeApi.accessKey`     | Sales channel Store API access key                                                                                                                                     |
+| `storeApi.contextToken`  | Shopper's current `sw-context-token`. Required unless `storeApi.contextSource` is `"session"`.                                                                         |
+| `storeApi.contextSource` | Optional. `"token"` is the default and sends `storeApi.contextToken`. `"session"` is for a page on the Shopware storefront session. See [Session mode](#session-mode). |
+| `currencyCode`           | Active currency ISO code, such as `EUR`                                                                                                                                |
+| `shopId`                 | The app shop id. Required here or as `data-shop-id` on the script. See [Shop id](#shop-id).                                                                            |
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/init-inputs.ts" code lang="ts" no-name -->
 
 ```ts
-import type { ShopwarePaymentsClient } from "./snippet-context";
+import type { ShopwarePaymentsClient } from "./shopware-payments";
 
 // These values are the shopper's current Store API session.
 // Call init() again when the token, currency, or sales channel changes,
@@ -101,9 +133,43 @@ export { shopwarePayments };
 
 A resolved `init()` promise means the client can render payment UI. It has not placed a Shopware order. Login and guest registration replace the context token. A client created before that change, such as one that rendered a footer message, keeps the earlier token and creates the PayPal order on that context, which is empty afterwards. Catch the rejection and keep the payment UI hidden. Invalid options reject with `step: "init"`. The codes and the steps that leave the UI mounted are listed under [Errors](#errors).
 
+### Session mode
+
+A Shopware Frontends app holds the context token itself, so it passes `storeApi.contextToken` as shown above. Session mode is for a page that runs on the Shopware storefront session instead. There the shop resolves the context from the session cookie, and it replaces the token on login and guest registration without the page seeing it. Such a page passes `contextSource: "session"` and no `contextToken`.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/init-session.ts" code lang="ts" no-name -->
+
+```ts
+import type { ShopwarePaymentsClient } from "./shopware-payments";
+
+// For a page that runs on the Shopware storefront session.
+// The shop reads the context from the session cookie, so no token is passed.
+const shopwarePayments: ShopwarePaymentsClient =
+  await window.ShopwarePayments.init({
+    // Has to be on the page's own origin. The cookie is sent nowhere else.
+    storefrontUrl: window.location.origin,
+    salesChannelId: "SALES_CHANNEL_ID",
+    storeApi: {
+      accessKey: "SWSC_ACCESS_KEY",
+      contextSource: "session",
+    },
+    currencyCode: "EUR",
+  });
+
+export { shopwarePayments };
+```
+
+<!-- /automd -->
+
+- Shopware 6.7.16 is the minimum. An older shop ignores the `sw-context-source: session` header and answers on an empty context, without an error.
+- `storefrontUrl` must be on the page's own origin, because the browser sends the session cookie nowhere else. `init()` rejects another origin with `step: "init"`. It rejects a `contextToken` passed together with `contextSource: "session"` the same way.
+- `storeApi.accessKey` must belong to the storefront the page runs on. The shop finds the session's token by that sales channel.
+- `onApprove` carries no `contextToken`, and a `contextToken` passed to `handlePayment()` is ignored.
+- A session the shop cannot resume fails the request with `FRAMEWORK__ROUTING_SESSION_CONTEXT_NOT_RESOLVABLE`.
+
 ## Provider scripts
 
-`buttons()`, `applePay()`, `googlePay()`, `cardFields()`, and `messages()` load the PayPal Web SDK for the components that call needs. `applePay()` also loads the Apple Pay script, and `googlePay()` loads the Google Pay script.
+`buttons()`, `express()`, `applePay()`, `googlePay()`, `cardFields()`, and `messages()` load the PayPal Web SDK for the components that call needs. `applePay()` also loads the Apple Pay script, and `googlePay()` loads the Google Pay script. `payUponInvoice()` loads PayPal's fraud check script, FraudNet, and no PayPal SDK.
 
 An Apple Pay or Google Pay `<script>` tag that is already on the page is reused. Safari still needs the Apple Pay script, because that script defines `<apple-pay-button>`. The library inserts the PayPal script itself when a surface is set up. A [preload](#preload-the-paypal-sdk) can start that download earlier.
 
@@ -115,45 +181,50 @@ An Apple Pay or Google Pay `<script>` tag that is already on the page is reused.
 
 The wallet button and the Shopware checkout are separate.
 
-The library renders the control into an element the page already owns, and it binds the handlers you pass in the same call. Button color and shape come from the Shopware Payments storefront configuration. The same saved shape is applied to Apple Pay and Google Pay. The page does not pass those styles.
+The library renders the control into an element the page already owns, and it binds the handlers you pass in the same call. Button color and shape come from the Shopware Payments storefront configuration, for `buttons()` and `express()` alike. The same saved shape is applied to Apple Pay and Google Pay. The page does not pass those styles.
 
 The page owns the Shopware work. `buttons()`, `applePay()`, `googlePay()`, and `cardFields()` leave the session's payment method unchanged. The context holds one method, so `onApprove` calls `setPaymentMethod()` with that surface's Store API payment method id immediately before `createOrder()`. When the Shopware order already exists, its transaction has to use the same method.
 
-`onClick` is that gate for a wallet button. Return `false` synchronously, or throw, and the wallet session stays closed. The library starts the session without waiting for an `onClick` promise. A promise that resolves `false` skips order creation. A rejected `onClick` promise is passed to `onError`.
+`onClick` is the gate for a wallet or express button. Return `false` synchronously, or throw, and the wallet session stays closed. The library starts the session without waiting for an `onClick` promise. A promise that resolves `false` skips order creation. A rejected `onClick` promise is passed to `onError`.
 
 Card fields have no wallet click. The page's own pay button calls `submit()`. `onBeforeSubmit` runs first.
 
 ### Methods
 
-| Method            | What to pass                                                                                | What it returns                                   |
-| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `buttons()`       | `funding: "paypal"` or `"paylater"`, a host element, `checkout`, `onApprove`, `onError`     | A promise that resolves when the button is ready  |
-| `applePay()`      | An `<apple-pay-button>`, `checkout`, `onApprove`, `onError`                                 | A promise that resolves when the button is ready  |
-| `googlePay()`     | A `<google-pay-button>`, `checkout`, `onApprove`, `onError`                                 | A promise that resolves when the button is ready  |
-| `cardFields()`    | Hosts for number, expiry, and CVV, plus `checkout`, `onApprove`, `onError`                  | `{ submit() }`                                    |
-| `messages()`      | A `<paypal-message>`, a location, and a decimal string `amount`                             | `{ update({ amount }) }`, or `null` when disabled |
-| `handlePayment()` | Shopware `orderId`, `providerOrderId`, and optional `contextToken`, `finishUrl`, `errorUrl` | `{ redirectUrl }`                                 |
+| Method                         | What to pass                                                                                          | What it returns                                                                                      |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `buttons()`                    | `funding: "paypal"` or `"paylater"`, a host element, `checkout`, `onApprove`, `onError`               | A promise that resolves when the button is ready                                                     |
+| `applePay()`                   | An `<apple-pay-button>`, `checkout`, `onApprove`, `onError`                                           | A promise that resolves when the button is ready                                                     |
+| `googlePay()`                  | A `<google-pay-button>`, `checkout`, `onApprove`, `onError`                                           | A promise that resolves when the button is ready                                                     |
+| `express()`                    | A host element, a `location`, `onApprove`, `onError`. No `checkout`.                                  | A promise that resolves when the button is ready, or `null` when express is not offered there        |
+| `cardFields()`                 | Hosts for number, expiry, and CVV, plus `checkout`, `onApprove`, `onError`                            | `{ submit() }`                                                                                       |
+| `messages()`                   | A `<paypal-message>`, a location, and a decimal string `amount`                                       | `{ update({ amount }) }`, or `null` when disabled                                                    |
+| `vault()`                      | `"paypal"` or `"card"`                                                                                | `{ identifier }`, with `identifier: null` when nothing is saved, or `null` when vaulting is disabled |
+| `deleteVault()`                | `"paypal"` or `"card"`                                                                                | A promise that resolves when the saved method is removed                                             |
+| `payUponInvoice()`             | Hosts for the birth date and the phone number, optional `defaultValues` and `onValidationChange`      | `{ submit(), customerServiceInstructions }`                                                          |
+| `payUponInvoiceInstructions()` | The order transaction id                                                                              | The bank details of the invoice, or `null` when there are none to show                               |
+| `handlePayment()`              | Shopware `orderId` and `providerOrderId`, or `orderId`, `payUponInvoice`, `finishUrl`, and `errorUrl` | `{ redirectUrl }`                                                                                    |
 
 `funding` on `buttons()` stays `paypal` or `paylater`. Apple Pay and Google Pay have their own methods. Each host element can be hydrated once. After a failed setup the element can be tried again. After a successful setup, replacing the UI means using new elements.
 
-Bancontact, EPS, BLIK, iDEAL, Przelewy24, and Klarna are Shopware redirect payments. They do not use this client. Select the method, place the Shopware order, and POST `/store-api/handle-payment` directly, then follow `redirectUrl`.
+Bancontact, EPS, BLIK, iDEAL, Przelewy24, and Klarna are Shopware redirect payments. They do not use this client. Select the method, place the Shopware order, and POST `/store-api/handle-payment` directly without `sp-id`, then follow `redirectUrl`. `handlePayment()` needs a `providerOrderId` or the Pay upon Invoice fields, so this call stays on the Store API.
 
 ### Callbacks
 
-| Callback             | When it runs                                                                                                                                                                                                                                 |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onClick`            | Wallet buttons, before the provider session starts. A synchronous `false` or a throw leaves the session closed.                                                                                                                              |
-| `onBeforeSubmit`     | Card fields, from `submit()`, before the provider order is created. Returning `false`, throwing, or leaving the fields incomplete stops submission and does not call `onError`.                                                              |
-| `onValidationChange` | Card fields, when number, expiry, or CVV validity changes. Each field reports `isValid`, `isEmpty`, and `isPotentiallyValid`. `isComplete` covers all three.                                                                                 |
-| `onApprove`          | After the shopper approves the provider order. The result carries `providerOrderId` (the PayPal order id), `paymentResult`, and `contextToken` when the Store API session changed. The Shopware order is still unplaced for a cart checkout. |
-| `onCancel`           | The shopper closes the session without approving.                                                                                                                                                                                            |
-| `onError`            | A failure inside a session that already started. Failures while `init()` or a render method is still setting up reject that promise instead. See [Errors](#errors).                                                                          |
+| Callback             | When it runs                                                                                                                                                                                                                                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onClick`            | Wallet and express buttons, before the provider session starts. A synchronous `false` or a throw leaves the session closed.                                                                                                                                                                                    |
+| `onBeforeSubmit`     | Card fields, from `submit()`, before the provider order is created. Returning `false`, throwing, or leaving the fields incomplete stops submission and does not call `onError`.                                                                                                                                |
+| `onValidationChange` | Card fields, when number, expiry, or CVV validity changes. Each field reports `isValid`, `isEmpty`, and `isPotentiallyValid`. `isComplete` covers all three.                                                                                                                                                   |
+| `onApprove`          | After the shopper approves the provider order. The result carries `providerOrderId` (the PayPal order id), `paymentResult`, and `contextToken` when the Store API session changed. In [session mode](#session-mode) there is never a `contextToken`. The Shopware order is still unplaced for a cart checkout. |
+| `onCancel`           | The shopper closes the session without approving.                                                                                                                                                                                                                                                              |
+| `onError`            | A failure inside a session that already started. Failures while `init()` or a render method is still setting up reject that promise instead. See [Errors](#errors).                                                                                                                                            |
 
 `messages()` has no payment callbacks. The call only renders the promotional amount, and `update({ amount })` refreshes it. Locations are `product-details`, `cart`, `mini-cart`, `login`, and `footer`.
 
 Inside `onApprove`, copy a returned `contextToken` onto the Store API client before placing the order. For a cart, select the payment method for the approved surface, call `createOrder()`, then `handlePayment()`. For an order the page already has, call `handlePayment()` with that order's id. Follow `redirectUrl` when the provider needs another payer action, such as 3-D Secure. With no `redirectUrl`, open the success page and read the transaction state there. A missing redirect is not a paid transaction: a pending capture can come back as `in_progress`.
 
-`handlePayment()` posts the Shopware order id and sends the provider id as `sp-id`. After that call the transaction is not `open`.
+`handlePayment()` posts the Shopware order id and sends the provider id as `sp-id`. After that call the transaction is not `open`. For [Pay upon Invoice](#pay-upon-invoice) it sends the invoice fields instead of `sp-id`.
 
 ### Checkout payload
 
@@ -166,12 +237,15 @@ The library uses this payload to create the provider order. For a cart, the page
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/checkout-inputs.ts" code lang="ts" no-name -->
 
 ```ts
-import type { CartCheckout, PlacedOrderCheckout } from "./snippet-context";
+import type { CartCheckout, OrderCheckout } from "./shopware-payments";
 
 // The library keeps this object and reads both getters again on each click.
 // `cart` is the Store API cart (prices, line items, deliveries).
 // `salesChannelContext` is the Store API context (currency, customer, sales channel).
-function cartCheckout(cart: object, salesChannelContext: object): CartCheckout {
+function cartCheckout(
+  cart: Record<string, unknown>,
+  salesChannelContext: Record<string, unknown>,
+): CartCheckout {
   return {
     get cart() {
       return cart;
@@ -183,7 +257,7 @@ function cartCheckout(cart: object, salesChannelContext: object): CartCheckout {
 }
 
 // `order` is the Store API order. Pass this shape instead of the cart.
-function placedOrderCheckout(order: object): PlacedOrderCheckout {
+function placedOrderCheckout(order: Record<string, unknown>): OrderCheckout {
   return { order };
 }
 
@@ -192,18 +266,22 @@ export { cartCheckout, placedOrderCheckout };
 
 <!-- /automd -->
 
+`buttons()` with `funding: "paypal"` and `cardFields()` also read `checkout.requestVault`. Set it to `true` to save the approved method for the customer's next checkout. See [Vaulting](#vaulting). `express()` takes no `checkout`, because its provider order is created from the shopper's Store API cart.
+
 A placed order needs `currency.isoCode`, `billingAddress.country.iso`, `deliveries[].shippingOrderAddress.country.iso`, `lineItems`, `transactions`, and `orderCustomer`. Wallet and card setup reject subscription data with `UNSUPPORTED_CAPABILITY`.
 
 ## Errors
 
-Catch rejections from `init()` and from `buttons()`, `applePay()`, `googlePay()`, `cardFields()`, and `messages()`. Failures inside a payment session are passed to `onError` as a `ShopwarePaymentsError` with `code`, `step`, and an optional `correlationId`.
+Catch rejections from `init()` and from `buttons()`, `express()`, `applePay()`, `googlePay()`, `cardFields()`, `payUponInvoice()`, and `messages()`. Failures inside a payment session are passed to `onError` as a `ShopwarePaymentsError` with `code`, `step`, and an optional `correlationId`.
 
-`NOT_ELIGIBLE` means the browser, the merchant account, or PayPal cannot offer that method. `UNSUPPORTED_CAPABILITY` means the checkout asked for vaulting, Express Checkout, or a subscription. `init`, `script_load`, and `setup` mean the element was not hydrated: keep that method hidden. `submit` and `approve` leave the element mounted. A resolved `submit()` promise is not itself a paid order.
+`NOT_ELIGIBLE` means the browser, the merchant account, or PayPal cannot offer that method. `UNSUPPORTED_CAPABILITY` means the checkout holds subscription data, or it set `requestVault: true` on Pay Later, Apple Pay, or Google Pay. `SCRIPT_NOT_LOADED` comes from the Pay upon Invoice `submit()` when FraudNet has not loaded. Calling `submit()` again retries the load. `code` can also be a backend code, such as `CONVERTER__ZERO_PRICED` for a cart without a chargeable total. Branch on `code`, not on `message`.
+
+`init`, `script_load`, and `setup` mean the element was not hydrated: keep that method hidden. `submit`, `approve`, and a `null` step leave the element mounted. A resolved `submit()` promise is not itself a paid order.
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/on-error.ts" code lang="ts" no-name -->
 
 ```ts
-import type { ShopwarePaymentsError } from "./snippet-context";
+import type { ShopwarePaymentsError } from "./shopware-payments";
 
 function onError(error: ShopwarePaymentsError) {
   const setupFailed =
@@ -280,7 +358,7 @@ The snippets below wire the client to Shopware Frontends. They pass the same inp
 ```ts
 import { useRuntimeConfig, useSessionContext } from "#imports";
 
-import type { ShopwarePaymentsClient } from "./snippet-context";
+import type { ShopwarePaymentsClient } from "./shopware-payments";
 
 const runtimeConfig = useRuntimeConfig();
 const { currency, sessionContext } = useSessionContext();
@@ -331,7 +409,7 @@ On a fresh `/checkout` load, `vue-starter-template` starts `refreshCart()` in `a
 ```ts
 import { useCart, useSessionContext } from "#imports";
 
-import type { CartCheckout, PlacedOrderCheckout } from "./snippet-context";
+import type { CartCheckout, OrderCheckout } from "./shopware-payments";
 
 const { cart, refreshCart } = useCart();
 const { sessionContext } = useSessionContext();
@@ -353,7 +431,7 @@ const cartCheckout: CartCheckout = {
   },
 };
 
-function placedOrderCheckout(order: object): PlacedOrderCheckout {
+function placedOrderCheckout(order: Record<string, unknown>): OrderCheckout {
   return { order };
 }
 
@@ -380,7 +458,7 @@ import {
 } from "#imports";
 
 import { shopwarePayments } from "./init";
-import type { ApprovalResult } from "./snippet-context";
+import type { ApprovalResult } from "./shopware-payments";
 
 const { apiClient } = useShopwareContext();
 const { refreshSessionContext } = useSessionContext();
@@ -454,7 +532,8 @@ import type { Schemas } from "#shopware";
 import { placedOrderCheckout } from "./checkout";
 import { shopwarePayments } from "./init";
 import { onError } from "./on-error";
-import { requireElement, type ApprovalResult } from "./snippet-context";
+import type { ApprovalResult } from "./shopware-payments";
+import { requireElement } from "./snippet-context";
 
 const { apiClient } = useShopwareContext();
 
@@ -745,8 +824,336 @@ document.getElementById("card-pay")?.addEventListener("click", () => {
 
 <!-- /automd -->
 
-## Not supported yet
+### Express checkout
+
+`express()` adds the PayPal express button to a product, cart, mini-cart, login, or listing page. The `location` values are `product-details`, `cart`, `mini-cart`, `login`, and `listings`. The call resolves `null`, without loading the PayPal SDK, unless the shop enables express for that location and the sales channel offers PayPal. A `<paypal-button>` without a `type` attribute gets `type="buynow"`.
+
+The provider order is created from the shopper's Store API cart, so the call takes no `checkout`. On a product or listing page, add the product to the cart in `onClick`. Creating the order needs Shopware 6.7.4.0 or later. On an older shop the button renders, and every click reaches `onError` with `step: "submit"`.
+
+PayPal's last button reads "Review Order", because the shopper places the order in your checkout. After the approval, the shop registers the PayPal buyer as a new guest with PayPal selected. `onApprove` then receives `providerOrderId` and the guest's `contextToken`. Adopt the token before placing the order. The shared `onApprove` handler from [Approve a cart payment](#approve-a-cart-payment) does that. In [session mode](#session-mode) the session follows the guest itself and no token arrives.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/express-button.ts" code lang="ts" no-name -->
+
+```ts
+import { shopwarePayments } from "./init";
+import { onError } from "./on-error";
+import { onApprove } from "./shared-approval";
+import { requireElement } from "./snippet-context";
+
+const element = requireElement("paypal-button");
+const PAYPAL_METHOD_ID = "PAYPAL_METHOD_ID";
+
+const rendered = await shopwarePayments.express({
+  element,
+  location: "cart",
+  async onApprove(result) {
+    // The approval registered the PayPal buyer as a guest.
+    // Another click would register another one.
+    element.remove();
+
+    // result.contextToken is the guest's session. The shared handler
+    // adopts it before it places the order.
+    await onApprove(result, PAYPAL_METHOD_ID);
+  },
+  onError,
+});
+
+// null: the shop has express disabled for this location,
+// or the sales channel has no PayPal method.
+if (rendered === null) {
+  element.hidden = true;
+}
+```
+
+<!-- /automd -->
+
+- Offer express only to shoppers who are not logged in. The approval replaces a customer's context with a new guest.
+- Offer it only for a total above 0. A zero total fails with `CONVERTER__ZERO_PRICED`.
+- Remove the button once `onApprove` runs. Another click registers another guest.
+- Do not offer express for a cart with subscription items. The library cannot see them in the cart.
+
+### Vaulting
+
+Vaulting saves a PayPal account or a card for the customer's next checkout. It works with `buttons()` using `funding: "paypal"` and with `cardFields()`. Pay Later, Apple Pay, and Google Pay reject `requestVault: true` with `UNSUPPORTED_CAPABILITY`. Offer saving and saved methods to registered customers only. A guest cannot sign in again, so a method saved for a guest is never offered back.
+
+#### Save a method
+
+Set `checkout.requestVault` to `true`. The library reads it when it creates the provider order, so a checkbox can change it after setup, for example in `onClick` or `onBeforeSubmit`.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-request.html" code lang="html" no-name -->
+
+```html
+<div id="card-number"></div>
+<div id="card-expiry"></div>
+<div id="card-cvv"></div>
+<label>
+  <input type="checkbox" id="save-card" />
+  Save this card for the next purchase
+</label>
+<button type="button" id="card-pay">Pay</button>
+```
+
+<!-- /automd -->
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-request.ts" code lang="ts" no-name -->
+
+```ts
+import { cartCheckout } from "./checkout";
+import { shopwarePayments } from "./init";
+import { onError } from "./on-error";
+import { onApprove } from "./shared-approval";
+import type { VaultableCheckoutPayload } from "./shopware-payments";
+import { requireElement } from "./snippet-context";
+
+const CARD_METHOD_ID = "CARD_METHOD_ID";
+const saveCard = requireElement("#save-card") as HTMLInputElement;
+
+const checkout: VaultableCheckoutPayload = {
+  get cart() {
+    return cartCheckout.cart;
+  },
+  get salesChannelContext() {
+    return cartCheckout.salesChannelContext;
+  },
+  requestVault: false,
+};
+
+const cardFields = await shopwarePayments.cardFields({
+  elements: {
+    number: requireElement("#card-number"),
+    expiry: requireElement("#card-expiry"),
+    cvv: requireElement("#card-cvv"),
+  },
+  checkout,
+  onApprove: (result) => onApprove(result, CARD_METHOD_ID),
+  onError,
+  onBeforeSubmit() {
+    // Read when the provider order is created, so the checkbox
+    // can change after the fields were set up.
+    checkout.requestVault = saveCard.checked;
+  },
+});
+
+requireElement("#card-pay").addEventListener("click", () => {
+  void cardFields.submit();
+});
+```
+
+<!-- /automd -->
+
+#### Pay with a saved method
+
+Call `vault("paypal")` or `vault("card")` before mounting the matching surface. The result is `null` when vaulting is disabled for the shop. A non-null `identifier` means the customer has a saved method: show it and skip `buttons()` or `cardFields()`, because those surfaces always start a new PayPal session.
+
+To pay with the saved method, select that payment method, place the Shopware order, and POST `/store-api/handle-payment` directly without `sp-id`. Shopware Payments then charges the saved method. `handlePayment()` cannot make this call, because it always needs a `providerOrderId`.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-saved-method.ts" code lang="ts" no-name -->
+
+```ts
+import { useCheckout, useShopwareContext } from "#imports";
+
+import { shopwarePayments } from "./init";
+
+const { apiClient } = useShopwareContext();
+const { createOrder, setPaymentMethod } = useCheckout();
+
+const CARD_METHOD_ID = "CARD_METHOD_ID";
+
+// null: vaulting is disabled for the shop.
+// identifier null: this customer has no saved card.
+const savedCard = await shopwarePayments.vault("card");
+const hasSavedCard = Boolean(savedCard?.identifier);
+
+// Show the saved card instead of calling cardFields() when hasSavedCard is true.
+async function payWithSavedCard() {
+  await setPaymentMethod({ id: CARD_METHOD_ID });
+  const order = await createOrder();
+
+  const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
+  const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
+
+  // No provider order and no sp-id: Shopware Payments charges the saved card.
+  // shopwarePayments.handlePayment() always sends sp-id, so call the Store API.
+  const response = await apiClient.invoke(
+    "handlePaymentMethod post /handle-payment",
+    {
+      body: {
+        orderId: order.id,
+        finishUrl,
+        errorUrl,
+      },
+    },
+  );
+
+  window.location.assign(response.data.redirectUrl || finishUrl);
+}
+
+async function removeSavedCard() {
+  await shopwarePayments.deleteVault("card");
+
+  // Lookups are not cached. Ask again to read the new state.
+  return shopwarePayments.vault("card");
+}
+
+export { hasSavedCard, payWithSavedCard, removeSavedCard };
+```
+
+<!-- /automd -->
+
+`vault()` resolves `{ identifier: null }` when the context has no customer, and also when the lookup fails. The surface then mounts as if nothing were saved, and the failure is logged with `console.warn`. `deleteVault()` rejects with `step: "submit"` when the context has no customer. Lookups are not cached, so call `vault()` again after `deleteVault()` or after a payment.
+
+### Pay upon Invoice
+
+`payUponInvoice()` adds a birth date input and a phone input to two elements you provide, and it starts PayPal FraudNet. It creates no provider order. Shopware Payments creates the PayPal order later, from the fields `handlePayment()` sends.
+
+Shopware Payments accepts the method for a German billing address, EUR, and an order of physical goods between €5 and €2,500. The Store API route `/store-api/checkout/gateway` lists the payment methods and hides this one when the cart does not fit.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/pay-upon-invoice.html" code lang="html" no-name -->
+
+```html
+<label>
+  Date of birth
+  <span id="pui-birth-date"></span>
+</label>
+<label>
+  Phone number
+  <span>+49</span>
+  <span id="pui-phone-number"></span>
+</label>
+<button type="button" id="pui-pay" disabled>Buy now</button>
+```
+
+<!-- /automd -->
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/pay-upon-invoice.ts" code lang="ts" no-name -->
+
+```ts
+import { useCheckout, useNotifications, useUser } from "#imports";
+
+import { shopwarePayments } from "./init";
+import { requireElement } from "./snippet-context";
+
+const { createOrder, setPaymentMethod } = useCheckout();
+const { pushError } = useNotifications();
+const { user, userDefaultBillingAddress } = useUser();
+
+const PAY_UPON_INVOICE_METHOD_ID = "PAY_UPON_INVOICE_METHOD_ID";
+const payButton = requireElement("#pui-pay") as HTMLButtonElement;
+
+// Select the method first, then render the two inputs.
+await setPaymentMethod({ id: PAY_UPON_INVOICE_METHOD_ID });
+
+const payUponInvoice = await shopwarePayments.payUponInvoice({
+  elements: {
+    birthDate: requireElement("#pui-birth-date"),
+    phoneNumber: requireElement("#pui-phone-number"),
+  },
+  // Values from an earlier checkout. null and undefined count as no default.
+  defaultValues: {
+    birthDate: user.value?.birthday,
+    phoneNumber: userDefaultBillingAddress.value?.phoneNumber,
+  },
+  onValidationChange(state) {
+    payButton.disabled = !state.isComplete;
+  },
+});
+
+async function payByInvoice() {
+  let fields: Awaited<ReturnType<typeof payUponInvoice.submit>>;
+
+  try {
+    fields = await payUponInvoice.submit();
+  } catch (error) {
+    // SCRIPT_NOT_LOADED: the fraud check script is blocked or still loading.
+    // The next submit() tries to load it again.
+    console.error("ShopwarePayments could not collect the invoice data", error);
+    pushError("Pay upon Invoice is not available right now. Try again.");
+    return;
+  }
+
+  // null: the birth date or the phone number is not valid yet.
+  if (!fields) {
+    return;
+  }
+
+  const order = await createOrder();
+  const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
+  const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
+
+  try {
+    // No providerOrderId: Shopware Payments creates the PayPal order
+    // from these fields. finishUrl and errorUrl are required here.
+    const response = await shopwarePayments.handlePayment({
+      orderId: order.id,
+      payUponInvoice: fields,
+      finishUrl,
+      errorUrl,
+    });
+    window.location.assign(response.redirectUrl || finishUrl);
+  } catch (error) {
+    console.error("ShopwarePayments could not handle the payment", error);
+    window.location.assign(errorUrl);
+  }
+}
+
+payButton.addEventListener("click", () => {
+  void payByInvoice();
+});
+
+export { payUponInvoice };
+```
+
+<!-- /automd -->
+
+The steps in that snippet:
+
+- Select Pay upon Invoice on the Store API context and call `payUponInvoice()`.
+- When the shopper buys, call `submit()` before placing the order. It resolves `null` while a field is invalid and focuses that field. Otherwise it resolves the five `sp-pui-*` fields. It rejects with `SCRIPT_NOT_LOADED` when FraudNet is blocked, and the next call tries again.
+- Place the order and call `handlePayment()` with that result as `payUponInvoice`. `finishUrl` and `errorUrl` are required here, because the shopper has no other page to return to.
+- Follow `redirectUrl`. It leads to a waiting page and ends on `finishUrl`, or on `errorUrl` with an `error-code` parameter when PayPal declines.
+
+On the finish page, show the bank details the shopper transfers the amount to. Pass the id of the order's latest transaction:
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/pay-upon-invoice-instructions.ts" code lang="ts" no-name -->
+
+```ts
+import { shopwarePayments } from "./init";
+
+// `orderTransactionId` is the id of the order's latest transaction.
+async function loadInvoiceInstructions(orderTransactionId: string) {
+  try {
+    // null: PayPal has not confirmed the invoice yet, or this customer
+    // may not read the details. Offer to check again.
+    return await shopwarePayments.payUponInvoiceInstructions(
+      orderTransactionId,
+    );
+  } catch (error) {
+    // Rejects when the Store API context has no customer.
+    console.error("ShopwarePayments could not load the bank details", error);
+    return null;
+  }
+}
+
+export { loadInvoiceInstructions };
+```
+
+<!-- /automd -->
+
+`null` means PayPal has not confirmed the invoice yet, or this customer may not read the details. Offer to check again. The call rejects when the context has no customer.
+
+To pay a declined order again, call `orderSetPayment post /order/payment` first, as in [Pay an existing order](#pay-an-existing-order). Without it `handlePayment()` charges nothing and returns no `redirectUrl`.
+
+The page provides the following itself:
+
+- The labels and the error messages. Put each host element inside a `<label>`, and take the field state from `onValidationChange`.
+- `+49` next to the phone input. The dialling code is fixed, and a leading `+49`, `0049`, or `0` in the input is removed.
+- Ratepay's consent text before the buy button, and the transfer notice next to the bank details.
+- A Content Security Policy that allows `https://c.paypal.com` for scripts, frames, and images, and `https://b.stats.paypal.com` for images.
+
+The two inputs belong to no form, so a hidden one neither blocks nor joins your own form. The waiting page uses the Store API context language. Pass `locale`, such as `en-GB`, to `handlePayment()` to change it. Shopware Payments saves the birth date and the phone number to the customer, so a later checkout can pass `customer.birthday` and the billing address `phoneNumber` as `defaultValues`. `customerServiceInstructions` on the handle is the shop's customer service text for the invoice, or `null`.
+
+## Not supported
 
 ::: warning
-**Pay upon Invoice (PUI)**, the **express button**, and **vaulting** are **not supported yet**. Support for them is coming soon. **PUI** and **vaulting** are planned for the next major version of Shopware Payments, so they stay unsupported on the current major.
+**Subscription checkout** is not supported. Wallet and card setup reject subscription data, including a cart that mixes subscription and one-time items. Do not use these payment flows for subscription orders.
 :::

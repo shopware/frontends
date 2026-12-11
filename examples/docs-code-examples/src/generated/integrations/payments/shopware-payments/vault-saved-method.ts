@@ -1,0 +1,46 @@
+import { useCheckout, useShopwareContext } from "#imports";
+
+import { shopwarePayments } from "./init";
+
+const { apiClient } = useShopwareContext();
+const { createOrder, setPaymentMethod } = useCheckout();
+
+const CARD_METHOD_ID = "CARD_METHOD_ID";
+
+// null: vaulting is disabled for the shop.
+// identifier null: this customer has no saved card.
+const savedCard = await shopwarePayments.vault("card");
+const hasSavedCard = Boolean(savedCard?.identifier);
+
+// Show the saved card instead of calling cardFields() when hasSavedCard is true.
+async function payWithSavedCard() {
+  await setPaymentMethod({ id: CARD_METHOD_ID });
+  const order = await createOrder();
+
+  const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
+  const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
+
+  // No provider order and no sp-id: Shopware Payments charges the saved card.
+  // shopwarePayments.handlePayment() always sends sp-id, so call the Store API.
+  const response = await apiClient.invoke(
+    "handlePaymentMethod post /handle-payment",
+    {
+      body: {
+        orderId: order.id,
+        finishUrl,
+        errorUrl,
+      },
+    },
+  );
+
+  window.location.assign(response.data.redirectUrl || finishUrl);
+}
+
+async function removeSavedCard() {
+  await shopwarePayments.deleteVault("card");
+
+  // Lookups are not cached. Ask again to read the new state.
+  return shopwarePayments.vault("card");
+}
+
+export { hasSavedCard, payWithSavedCard, removeSavedCard };
