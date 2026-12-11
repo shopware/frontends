@@ -1,5 +1,12 @@
 # @shopware/nuxt-module
 
+## 1.7.1
+
+### Patch Changes
+
+- Updated dependencies [[`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672)]:
+  - @shopware/composables@1.15.2
+
 ## 1.7.0
 
 ### Minor Changes
