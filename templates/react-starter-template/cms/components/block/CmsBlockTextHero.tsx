@@ -1,7 +1,9 @@
+import { cx } from "../../helpers/cx";
 import { getSlotContent } from "../../helpers/slots";
 import type { CmsComponentProps } from "../../registry";
 import type { CmsBlockTextHero as CmsBlockTextHeroContent } from "../../types";
 import { CmsGenericElement } from "../core/CmsGenericElement";
+import { HERO_TYPE } from "./editorial";
 
 export function CmsBlockTextHero({
   content,
@@ -15,7 +17,12 @@ export function CmsBlockTextHero({
     <CmsGenericElement
       content={slotContent}
       ctx={ctx}
-      className={className}
+      className={cx(
+        "py-16 md:py-28",
+        HERO_TYPE,
+        "motion-safe:animate-rise",
+        className,
+      )}
       style={style}
     />
   );

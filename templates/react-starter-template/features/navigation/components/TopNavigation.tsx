@@ -20,11 +20,14 @@ export function pagePath(path: string): string {
   return normalizePath(stripLocale(path).pathname);
 }
 
-const WRAPPER_CLASS = "relative bg-shell-ink text-shell-on-ink";
-const NAV_CLASS = "mx-auto w-full max-w-screen-2xl px-4";
-const LIST_CLASS = "flex min-h-12 justify-center-safe gap-x-6 overflow-x-auto";
+const WRAPPER_CLASS =
+  "relative border-b border-shell-line bg-surface-surface text-shell-ink";
+const NAV_CLASS = "mx-auto w-full max-w-screen-2xl px-4 md:px-8";
+const LIST_CLASS = "flex min-h-12 justify-center-safe gap-x-10 overflow-x-auto";
 const ITEM_CLASS =
-  "flex min-h-12 items-center border-y-2 border-transparent px-2 text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition-colors hover:border-b-shell-accent hover:text-shell-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shell-accent aria-expanded:border-b-shell-accent aria-expanded:text-shell-accent aria-[current=page]:border-b-shell-accent aria-[current=page]:text-shell-accent";
+  "relative flex min-h-12 items-center px-1 text-[0.6875rem] font-medium tracking-[0.14em] whitespace-nowrap uppercase after:absolute after:inset-x-1 after:bottom-3 after:h-px after:origin-left after:scale-x-0 after:bg-shell-ink after:ease-editorial hover:after:scale-x-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-shell-ink aria-expanded:after:scale-x-100 aria-[current=page]:font-semibold aria-[current=page]:after:scale-x-100 motion-safe:after:transition-transform motion-safe:after:duration-500";
+const MICRO_LABEL_CLASS =
+  "text-[0.6875rem] font-medium tracking-[0.14em] uppercase";
 const FLYOUT_FOCUS_CLASS =
   "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent-strong";
 
@@ -115,46 +118,71 @@ export function TopNavigation({ tree }: { tree: NavigationNode[] }) {
                   {node.name}
                 </NavigationLink>
                 {expanded ? (
-                  <div className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh_-_var(--sticky-header-height))] w-full overflow-y-auto overscroll-contain border-t-2 border-shell-accent bg-shell-sand text-shell-ink shadow-lg">
-                    <div className="mx-auto w-full max-w-screen-2xl columns-3 gap-10 px-4 py-8">
-                      {node.children.map((child) => (
-                        <div
-                          key={child.id}
-                          className="mb-8 break-inside-avoid-column"
-                        >
-                          <NavigationLink
-                            node={child}
-                            className={cx(
-                              "mb-3 flex w-fit items-center gap-1 font-semibold text-shell-ink hover:text-shell-accent-strong",
-                              FLYOUT_FOCUS_CLASS,
-                            )}
-                            onClick={close}
+                  <div className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh_-_var(--sticky-header-height))] w-full overflow-y-auto overscroll-contain border-y border-shell-line bg-surface-surface text-shell-ink">
+                    <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-16 px-4 py-14 md:px-8">
+                      <div className="columns-3 gap-10">
+                        {node.children.map((child) => (
+                          <div
+                            key={child.id}
+                            className="mb-10 break-inside-avoid-column"
                           >
-                            {child.name}
+                            <NavigationLink
+                              node={child}
+                              className={cx(
+                                "mb-5 flex w-fit items-center gap-1.5 text-shell-ink hover:text-shell-accent-strong",
+                                MICRO_LABEL_CLASS,
+                                FLYOUT_FOCUS_CLASS,
+                              )}
+                              onClick={close}
+                            >
+                              {child.name}
+                              {child.children.length > 0 ? (
+                                <ChevronRightSmallIcon className="h-2.5 w-1.5 shrink-0" />
+                              ) : null}
+                            </NavigationLink>
                             {child.children.length > 0 ? (
-                              <ChevronRightSmallIcon className="h-2.5 w-1.5 shrink-0" />
+                              <ul className="flex flex-col gap-3">
+                                {child.children.map((grandChild) => (
+                                  <li key={grandChild.id}>
+                                    <NavigationLink
+                                      node={grandChild}
+                                      className={cx(
+                                        "text-sm text-surface-on-surface-variant transition-colors hover:text-shell-ink",
+                                        FLYOUT_FOCUS_CLASS,
+                                      )}
+                                      onClick={close}
+                                    >
+                                      {grandChild.name}
+                                    </NavigationLink>
+                                  </li>
+                                ))}
+                              </ul>
                             ) : null}
-                          </NavigationLink>
-                          {child.children.length > 0 ? (
-                            <ul className="flex flex-col gap-3">
-                              {child.children.map((grandChild) => (
-                                <li key={grandChild.id}>
-                                  <NavigationLink
-                                    node={grandChild}
-                                    className={cx(
-                                      "text-surface-on-surface hover:text-shell-accent-strong",
-                                      FLYOUT_FOCUS_CLASS,
-                                    )}
-                                    onClick={close}
-                                  >
-                                    {grandChild.name}
-                                  </NavigationLink>
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </div>
-                      ))}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="flex flex-col items-start justify-between gap-8 border-l border-shell-line pl-12">
+                        <p
+                          lang={node.lang}
+                          aria-hidden="true"
+                          className="font-serif text-[clamp(3.5rem,7vw,7.5rem)] leading-[0.9] tracking-[-0.02em] break-words text-shell-ink"
+                        >
+                          {node.name}
+                        </p>
+                        <NavigationLink
+                          node={node}
+                          className={cx(
+                            "border-b border-shell-ink pb-1 transition-colors hover:border-shell-accent-strong hover:text-shell-accent-strong",
+                            MICRO_LABEL_CLASS,
+                            FLYOUT_FOCUS_CLASS,
+                          )}
+                          onClick={close}
+                        >
+                          {t("layout.navigation.shopAll", {
+                            category: node.name,
+                          })}
+                        </NavigationLink>
+                      </div>
                     </div>
                   </div>
                 ) : null}

@@ -7,6 +7,10 @@ import type { Schemas } from "#shopware";
 import { BaseButton, cx, useCmsActions } from "@/cms/client";
 import { LocaleLink } from "@/components/LocaleLink";
 import { AccountPageHeader } from "@/features/account/components/AccountPageHeader";
+import {
+  SHELL_BUTTON_PRIMARY_CLASS,
+  SHELL_BUTTON_SECONDARY_CLASS,
+} from "@/features/layout/shellButton";
 import { PageSizeSelector } from "@/features/paging/components/PageSizeSelector";
 import { Pagination } from "@/features/paging/components/Pagination";
 import {
@@ -29,16 +33,19 @@ import {
 } from "./WishlistProductTile";
 
 const GRID_CLASS =
-  "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+  "grid grid-cols-2 gap-x-4 gap-y-12 md:gap-x-6 lg:grid-cols-3 xl:grid-cols-4";
 
 const MAX_SKELETONS = 4;
 
 const LINK_BUTTON_CLASS =
-  "inline-flex min-h-12 items-center justify-center rounded-md px-6 py-3 text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus";
+  "inline-flex min-h-12 items-center justify-center px-8 py-3 text-xs leading-5 tracking-[0.14em] uppercase";
 
-const PRIMARY_LINK_CLASS = `${LINK_BUTTON_CLASS} bg-brand-primary text-brand-on-primary hover:bg-brand-primary-hover`;
+const PRIMARY_LINK_CLASS = cx(SHELL_BUTTON_PRIMARY_CLASS, LINK_BUTTON_CLASS);
 
-const SECONDARY_LINK_CLASS = `${LINK_BUTTON_CLASS} bg-brand-secondary text-brand-on-secondary hover:bg-brand-secondary-hover`;
+const SECONDARY_LINK_CLASS = cx(
+  SHELL_BUTTON_SECONDARY_CLASS,
+  LINK_BUTTON_CLASS,
+);
 
 const FAILURE_MESSAGE = "[Wishlist] reading the wishlist failed";
 
@@ -64,7 +71,7 @@ function WishlistHeader({
   const t = useTranslations();
   return (
     <AccountPageHeader
-      className="mb-14"
+      className="mb-10"
       title={t("wishlist.header")}
       subtitle={t("wishlist.subHeader")}
       headingRef={headingRef}
@@ -110,9 +117,13 @@ function EmptyWishlist({
   return (
     <div
       data-testid="wishlist-empty-container"
-      className="flex flex-col items-start gap-8"
+      className="flex flex-col items-center gap-10 border-y border-shell-line py-24 text-center md:py-32"
     >
+      <p className="text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase">
+        {t("wishlist.header")}
+      </p>
       <AccountPageHeader
+        className="items-center"
         title={t("wishlist.empty.title")}
         subtitle={t("wishlist.empty.description")}
         headingRef={headingRef}
@@ -215,18 +226,21 @@ function WishlistProducts() {
   return (
     <>
       <WishlistHeader headingRef={headingRef} />
-      <BaseButton
-        variant="outline"
-        className="mb-6 aria-disabled:cursor-progress aria-disabled:opacity-60"
-        data-testid="clear-wishlist-button"
-        aria-disabled={clearing || undefined}
-        aria-busy={clearing || undefined}
-        onClick={() => {
-          void clearWishlist();
-        }}
-      >
-        {t("wishlist.clearWishlist")}
-      </BaseButton>
+      <div className="mb-10 flex justify-end border-y border-shell-line py-2">
+        <BaseButton
+          variant="ghost"
+          size="small"
+          className="tracking-[0.14em] uppercase underline decoration-1 underline-offset-4 aria-disabled:cursor-progress aria-disabled:opacity-60"
+          data-testid="clear-wishlist-button"
+          aria-disabled={clearing || undefined}
+          aria-busy={clearing || undefined}
+          onClick={() => {
+            void clearWishlist();
+          }}
+        >
+          {t("wishlist.clearWishlist")}
+        </BaseButton>
+      </div>
       <div
         ref={listRef}
         className={cx(
@@ -291,7 +305,7 @@ export function WishlistPageContent() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl px-4 py-10 md:py-16">
+    <div className="mx-auto w-full max-w-screen-2xl px-4 py-12 md:px-8 md:py-20">
       {renderBody()}
     </div>
   );

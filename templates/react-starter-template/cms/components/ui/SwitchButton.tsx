@@ -55,7 +55,7 @@ export function SwitchButton({
         <label
           htmlFor={inputId}
           className={cx(
-            "flex-1 flex justify-start items-center gap-1 text-surface-on-surface text-base font-normal leading-normal cursor-pointer",
+            "flex-1 flex justify-start items-center gap-1 text-surface-on-surface text-sm font-normal leading-normal cursor-pointer",
             disabled && "cursor-not-allowed",
           )}
         >
@@ -66,7 +66,7 @@ export function SwitchButton({
           ) : null}
         </label>
 
-        <div className="w-10 h-6 relative">
+        <div className="w-9 h-5 relative">
           <span
             className={cx(
               "inline-block cursor-pointer",
@@ -88,21 +88,21 @@ export function SwitchButton({
             <span
               aria-hidden="true"
               className={cx(
-                "w-10 h-6 relative rounded-full flex-shrink-0 inline-block switch-track cursor-pointer transition-[background-color,box-shadow] duration-[180ms] ease-in-out focus:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-brand-primary",
+                "w-9 h-5 relative rounded-full flex-shrink-0 inline-block switch-track cursor-pointer transition-[background-color,box-shadow] duration-300 ease-editorial focus:outline-hidden peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-outline-outline-focus",
                 localChecked
-                  ? "bg-brand-secondary switch-track--on shadow-[0_0_0_4px_rgba(99,102,241,0.08)]"
-                  : "bg-surface-surface-container-highest",
+                  ? "bg-brand-primary switch-track--on"
+                  : "bg-surface-surface-container-highest shadow-[inset_0_0_0_1px_var(--color-outline-outline)]",
               )}
               onClick={activateByClick}
             >
               <span
                 className={cx(
-                  "w-4 h-4 rounded-full absolute switch-knob [transition:left_180ms_cubic-bezier(0.2,0.9,0.2,1),top_180ms_cubic-bezier(0.2,0.9,0.2,1),background-color_120ms_linear]",
+                  "w-3.5 h-3.5 rounded-full absolute switch-knob motion-safe:[transition:left_300ms_var(--ease-editorial),background-color_150ms_linear]",
                   localChecked
-                    ? "bg-brand-on-secondary"
+                    ? "bg-brand-on-primary"
                     : "bg-surface-on-surface-variant",
                 )}
-                style={{ left: localChecked ? "19px" : "4px", top: "4px" }}
+                style={{ left: localChecked ? "19px" : "3px", top: "3px" }}
               />
             </span>
           </span>

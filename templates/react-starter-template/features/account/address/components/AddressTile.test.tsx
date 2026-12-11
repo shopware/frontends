@@ -110,7 +110,6 @@ describe("AddressTile", () => {
     const html = await renderTile({ isDeleting: true });
 
     expect(html).toMatch(/^<div\b[^>]*aria-busy="true"/);
-    expect(html).toMatch(/^<div class="[^"]*opacity-50/);
     expect(
       tags(html, "a", 'aria-disabled="true"', 'tabindex="-1"'),
     ).toHaveLength(1);

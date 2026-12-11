@@ -128,10 +128,9 @@ describe("CountrySelect", () => {
 
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="country-error"');
-    expect(tag(html, /<p[^>]*id="country-error"[^>]*>/)).toContain(
-      "text-states-error",
+    expect(html).toMatch(
+      /<p[^>]*id="country-error"[^>]*>Value is required<\/p>/,
     );
-    expect(html).toContain(">Value is required</p>");
   });
 
   it("derives the ids from the id prop", async () => {
@@ -192,7 +191,6 @@ describe("CountrySelect", () => {
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="country-error"');
     expect(message).toContain('role="alert"');
-    expect(message).toContain("text-states-error");
     expect(html).toContain(">Countries could not be loaded</p>");
     expect(html).not.toContain("Value is required");
     expect(html).not.toContain('role="listbox"');

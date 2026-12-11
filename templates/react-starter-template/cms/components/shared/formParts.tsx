@@ -16,13 +16,26 @@ import { fieldAria, fieldErrorId } from "./formValidation";
 import type { FormField } from "./useFormValidation";
 
 const INPUT_CLASS =
-  "appearance-none relative block w-full px-3 py-2 border placeholder-surface-on-surface-variant text-surface-on-surface rounded-md focus:outline-hidden focus:ring-2 focus:ring-brand-primary focus:z-10 sm:text-sm";
-const INPUT_ERROR_CLASS = "border-red-600 focus:border-red-600";
-const INPUT_VALID_CLASS =
-  "border-outline-outline-variant focus:border-brand-primary";
+  "appearance-none relative block w-full min-h-12 px-4 py-3 border bg-surface-surface placeholder-surface-on-surface-variant text-surface-on-surface rounded-sm text-sm transition-colors duration-300 ease-editorial hover:border-surface-on-surface focus:outline-hidden focus:ring-2 focus:ring-brand-primary focus:ring-offset-2 focus:z-10";
+const INPUT_ERROR_CLASS = "border-states-error focus:border-states-error";
+const INPUT_VALID_CLASS = "border-outline-outline focus:border-brand-primary";
 export const FORM_SELECT_CLASS = `${INPUT_CLASS} ${INPUT_VALID_CLASS}`;
-const ERROR_MESSAGE_CLASS =
-  "pt-1 text-sm text-red-600 focus:ring-brand-primary border-gray-300";
+export const FORM_SELECT_ERROR_CLASS = `${INPUT_CLASS} ${INPUT_ERROR_CLASS}`;
+export const FORM_LABEL_CLASS =
+  "mb-2 block text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface";
+export const FORM_TITLE_CLASS =
+  "mb-10 border-b border-outline-outline-variant pb-5 font-serif text-[clamp(2rem,4vw,3rem)] font-normal leading-none tracking-[-0.02em] text-surface-on-surface";
+export const FORM_BUSY_CLASS =
+  "absolute inset-0 z-10 flex items-center justify-center bg-surface-surface/60";
+export const FORM_SPINNER_CLASS =
+  "h-8 w-8 animate-spin text-surface-on-surface-variant";
+export const FORM_ALERT_CLASS =
+  "mt-6 rounded-sm border border-states-error p-4";
+export const FORM_SUBMIT_CLASS =
+  "inline-flex min-h-12 items-center justify-center rounded-sm bg-brand-primary px-10 py-3.5 text-xs font-medium uppercase tracking-[0.14em] text-brand-on-primary transition-colors duration-300 ease-editorial hover:bg-brand-primary-hover focus:outline-hidden focus:ring-2 focus:ring-brand-primary focus:ring-offset-2 disabled:opacity-75";
+export const FORM_SUCCESS_CLASS =
+  "py-12 text-center font-serif text-3xl leading-tight text-surface-on-surface";
+const ERROR_MESSAGE_CLASS = "pt-2 text-xs text-states-error";
 
 export function useFormSubmit(
   validateAll: () => boolean,
@@ -76,17 +89,17 @@ export function FormShell({
   return (
     <form className="w-full relative" onSubmit={onSubmit}>
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white/50">
-          <SpinnerIcon className="h-15 w-15 animate-spin text-gray-500" />
+        <div className={FORM_BUSY_CLASS}>
+          <SpinnerIcon className={FORM_SPINNER_CLASS} />
         </div>
       )}
-      <h3 className="pb-3 mb-10 border-b border-gray-300">{title}</h3>
+      <h3 className={FORM_TITLE_CLASS}>{title}</h3>
       {!sent && (
         <>
-          <div className="grid grid-cols-12 gap-5">{children}</div>
+          <div className="grid grid-cols-12 gap-x-5 gap-y-6">{children}</div>
           <div className="flex justify-end mt-10">
             <button
-              className="group relative flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-brand-primary hover:bg-brand-primary-hover focus:outline-hidden focus:ring-2 focus:ring-brand-primary disabled:opacity-75"
+              className={FORM_SUBMIT_CLASS}
               type="submit"
               disabled={loading}
             >
@@ -96,7 +109,7 @@ export function FormShell({
         </>
       )}
       <div role="status">
-        {sent && <p className="py-10 text-lg text-center">{confirmation}</p>}
+        {sent && <p className={FORM_SUCCESS_CLASS}>{confirmation}</p>}
       </div>
     </form>
   );
@@ -152,7 +165,9 @@ export function FormTextField({
   };
   return (
     <div className={className}>
-      <label htmlFor={id}>{required ? `${label} *` : label}</label>
+      <label htmlFor={id} className={FORM_LABEL_CLASS}>
+        {required ? `${label} *` : label}
+      </label>
       {rows ? (
         <textarea {...props} rows={rows} />
       ) : (
@@ -181,8 +196,10 @@ export function FormSalutationSelect({
   onChange,
 }: FormSalutationSelectProps) {
   return (
-    <div className="col-span-4">
-      <label htmlFor={id}>{label}</label>
+    <div className="col-span-12 md:col-span-4">
+      <label htmlFor={id} className={FORM_LABEL_CLASS}>
+        {label}
+      </label>
       <select
         id={id}
         name="salutation"
@@ -223,7 +240,7 @@ export function FormPrivacyCheckbox({
 }: FormPrivacyCheckboxProps) {
   return (
     <fieldset className="col-span-12">
-      <legend>{`${legend} *`}</legend>
+      <legend className={FORM_LABEL_CLASS}>{`${legend} *`}</legend>
       <div className="flex gap-3 items-start">
         <input
           {...fieldAria(id, { error, required })}
@@ -234,12 +251,18 @@ export function FormPrivacyCheckbox({
           checked={checked}
           onChange={(event) => onChange(event.target.checked)}
           className={cx(
-            "mt-1 focus:ring-2 focus:ring-brand-primary h-4 w-4 border text-brand-primary rounded",
-            error ? "border-red-600" : "border-gray-300",
+            "mt-1 h-4 w-4 shrink-0 rounded-none border accent-brand-primary focus:ring-2 focus:ring-brand-primary focus:ring-offset-2",
+            error ? "border-states-error" : "border-outline-outline",
           )}
         />
         <div>
-          <label className={error ? "text-red-600" : undefined} htmlFor={id}>
+          <label
+            className={cx(
+              "text-sm",
+              error ? "text-states-error" : "text-surface-on-surface",
+            )}
+            htmlFor={id}
+          >
             {label}
           </label>
           <FormError

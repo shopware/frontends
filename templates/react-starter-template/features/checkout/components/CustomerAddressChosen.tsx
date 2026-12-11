@@ -14,7 +14,7 @@ export function CustomerAddressChosen({ address }: { address: ChosenAddress }) {
 
   return (
     <address
-      className="inline-flex flex-col items-start justify-start bg-brand-secondary p-4 not-italic"
+      className="inline-flex flex-col items-start justify-start border-l border-shell-ink pl-4 not-italic"
       data-testid="checkout-chosen-address"
     >
       <span className="text-base text-surface-on-surface">

@@ -1,7 +1,6 @@
-import { cx } from "@/cms/client";
 import { LocaleLink } from "@/components/LocaleLink";
+import { Wordmark } from "@/components/Wordmark";
 import { MetaNavigation } from "@/features/layout/components/MetaNavigation";
-import { SHELL_BUTTON_SECONDARY_CLASS } from "@/features/layout/shellButton";
 import type { Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/server";
 
@@ -12,25 +11,19 @@ export function CheckoutHeader({ locale }: CheckoutHeaderProps) {
   return (
     <header className="border-b border-shell-line bg-surface-surface">
       <MetaNavigation />
-      <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-4 px-4 py-5 md:px-8">
         <LocaleLink
           href="/"
-          className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-shell-ink"
+          className="shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-shell-ink"
         >
-          <img
-            src="/logo.svg"
-            alt={t("layout.logo")}
-            width={93}
-            height={39}
-            className="h-10 w-auto sm:h-12"
+          <Wordmark
+            name={t("layout.footer.wordmark")}
+            className="text-[1.375rem] text-shell-ink sm:text-[1.625rem]"
           />
         </LocaleLink>
         <LocaleLink
           href="/"
-          className={cx(
-            SHELL_BUTTON_SECONDARY_CLASS,
-            "inline-flex items-center gap-1 px-5 py-2 text-sm leading-6",
-          )}
+          className="text-[0.6875rem] font-medium tracking-[0.14em] text-shell-ink uppercase underline decoration-1 underline-offset-[6px] transition-colors hover:text-surface-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-shell-ink"
         >
           {t("cart.continueShopping")}
         </LocaleLink>

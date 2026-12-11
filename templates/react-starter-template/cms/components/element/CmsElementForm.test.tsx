@@ -61,17 +61,19 @@ describe("CmsElementForm", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<div class="cms-element-form mt-2" style="margin-bottom:4px">',
+    expect(html).toMatch(
+      /<div class="(?:[^"]* )?mt-2(?: [^"]*)?" style="margin-bottom:4px">/,
     );
-    expect(html).toContain(
-      '<form class="w-full relative" noValidate="" data-testid="cms-contact-form">',
+    expect(html).toMatch(
+      /<form[^>]*noValidate=""[^>]*data-testid="cms-contact-form">/,
     );
     expect(html).toContain(">Contact</h3>");
     expect(html).toContain(
       ">Fields marked with asterisks (*) are required.</p>",
     );
-    expect(html).toMatch(/<label for="[^"]*salutation">Salutation \*<\/label>/);
+    expect(html).toMatch(
+      /<label for="[^"]*salutation"[^>]*>Salutation \*<\/label>/,
+    );
     expect(html).toMatch(
       /<select id="[^"]*salutation"[^>]*aria-required="true"/,
     );
@@ -127,11 +129,13 @@ describe("CmsElementForm", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<form class="w-full relative" noValidate="" data-testid="cms-newsletter-form">',
+    expect(html).toMatch(
+      /<form[^>]*noValidate=""[^>]*data-testid="cms-newsletter-form">/,
     );
     expect(html).toContain(">Subscribe to newsletter</h3>");
-    expect(html).toMatch(/<label for="[^"]*salutation">Salutation<\/label>/);
+    expect(html).toMatch(
+      /<label for="[^"]*salutation"[^>]*>Salutation<\/label>/,
+    );
     expect(html).toContain('data-testid="cms-newsletter-form-submit"');
     expect(html).toMatch(fieldId("option"));
     expect(html).toContain(
@@ -152,7 +156,9 @@ describe("CmsElementForm", () => {
 
     expect(html).toMatch(fieldId("salutation"));
     expect(html).not.toContain("<option value=");
-    expect(html).toMatch(/<label for="[^"]*salutation">Salutation<\/label>/);
+    expect(html).toMatch(
+      /<label for="[^"]*salutation"[^>]*>Salutation<\/label>/,
+    );
     expect(html).not.toMatch(/<select id="[^"]*salutation"[^>]*aria-required/);
   });
 });
@@ -167,7 +173,7 @@ describe("CmsElementCustomForm", () => {
       />,
     );
 
-    expect(html).toContain('<div class="cms-element-form hidden">');
+    expect(html).toMatch(/<div class="(?:[^"]* )?hidden(?: [^"]*)?">/);
     expect(html).toContain(">Contact</h3>");
   });
 });

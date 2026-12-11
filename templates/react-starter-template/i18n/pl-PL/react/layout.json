@@ -21,10 +21,26 @@
       "changed": "Zmieniono walutę na {currency}."
     },
     "footer": {
-      "builtWith": "Zbudowane z Shopware Frontends i Next.js"
+      "builtWith": "Zbudowane z Shopware Frontends i Next.js",
+      "wordmark": "Frontends",
+      "newsletter": {
+        "kicker": "Newsletter"
+      }
     },
     "notFound": {
-      "backToHomepage": "Wróć do strony głównej"
+      "backToHomepage": "Wróć do strony głównej",
+      "kicker": "Błąd 404",
+      "description": "Ta rzecz zniknęła, wyprzedała się albo nigdy nie istniała. Zacznij od nowego sezonu."
+    },
+    "announcements": {
+      "label": "Komunikaty",
+      "newSeason": "Nowy sezon — już w sklepie",
+      "freeReturns": "Darmowe zwroty do 30 dni",
+      "giftWrapping": "Bezpłatne pakowanie na prezent",
+      "pause": "Wstrzymaj"
+    },
+    "navigation": {
+      "shopAll": "Zobacz całą kategorię {category}"
     }
   }
 }

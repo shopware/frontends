@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import type { ReactNode } from "react";
 
+import { cx } from "../../helpers/cx";
 import type { VerticalAlign } from "../../types";
 import { SwSlider } from "../shared/SwSlider";
 import { getSlidesToShow, getSsrBreakpoints } from "./sliderLayout";
@@ -38,13 +39,18 @@ export function CmsElementProductSliderContainer({
   return (
     <div ref={containerRef} className="cms-element-product-slider">
       {title ? (
-        <h3 className="pl-6 pb-6 text-center md:text-left text-surface-on-surface">
+        <h3
+          className={cx(
+            "pb-8 text-center font-serif text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-0.02em] text-surface-on-surface md:pb-10 md:text-left",
+            navigation && "md:px-10",
+          )}
+        >
           {title}
         </h3>
       ) : null}
       <div
         className={
-          border ? "py-5 border border-outline-outline-variant" : undefined
+          border ? "border-y border-outline-outline-variant py-8" : undefined
         }
       >
         <SwSlider
@@ -53,7 +59,7 @@ export function CmsElementProductSliderContainer({
           displayMode="contain"
           navigationDots={navigationValue}
           navigationArrows={navigationValue}
-          gap="1.25rem"
+          gap="0.5rem"
           slidesToShow={slidesToShow}
           slidesToScroll={1}
           autoplay={autoplay}

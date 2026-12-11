@@ -51,7 +51,7 @@ describe("CheckoutProductTile", () => {
       /<p[^>]*data-testid="cart-product-options"[^>]*>(.*?)<\/p>/,
     );
     expect(options?.[1]?.replace(/<!-- -->/g, "")).toBe(
-      '<span class="mr-2">Size: XL</span><span class="mr-2">Color: Blue</span>',
+      "<span>Size: XL</span><span>Color: Blue</span>",
     );
   });
 
@@ -71,7 +71,7 @@ describe("CheckoutProductTile", () => {
     );
 
     expect(html.replace(/<!-- -->/g, "")).toContain(
-      '<span class="mr-2">Color: Red</span></p>',
+      "<span>Color: Red</span></p>",
     );
     expect(html).not.toContain("Size:");
   });
@@ -247,7 +247,7 @@ describe("CheckoutProductTile in other locales", () => {
     );
 
     expect(html).toMatch(
-      /<div id="[^"]+" class="line-clamp-2" lang="en-US">Aerodynamic Bronze Brandix<\/div>/,
+      /<div id="[^"]+"[^>]*lang="en-US">Aerodynamic Bronze Brandix<\/div>/,
     );
     expect(tag(html, "cart-product-options")).toContain('lang="en-US"');
     expect(tag(html, "checkout-product-tile-image")).not.toContain("lang=");
@@ -272,7 +272,7 @@ describe("CheckoutProductTile in other locales", () => {
     );
 
     expect(html).toContain('<span lang="en-US">Summer sale</span>');
-    expect(html).toMatch(/<span class="[^"]*">Aktion<\/span>/);
+    expect(html).toMatch(/<span[^>]*>Aktion<\/span>/);
     expect(html).toContain(">Entfernen</button>");
     expect(html.match(/lang="/g)).toHaveLength(1);
   });

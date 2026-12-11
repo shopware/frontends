@@ -41,7 +41,6 @@ describe("InputField", () => {
     expect(input).toContain('data-testid="registration-email-input"');
     expect(input).toContain('name="email"');
     expect(input).toContain('value="jane@example.com"');
-    expect(input).toContain("px-3");
   });
 
   it("leaves the aria wiring off while there is no error", async () => {
@@ -63,10 +62,7 @@ describe("InputField", () => {
 
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="email-error"');
-    expect(tag(html, /<p[^>]*id="email-error"[^>]*>/)).toContain(
-      "text-states-error",
-    );
-    expect(html).toContain(">Value is required</p>");
+    expect(html).toMatch(/<p[^>]*id="email-error"[^>]*>Value is required<\/p>/);
   });
 
   it("describes the input with a hint", async () => {
@@ -81,10 +77,9 @@ describe("InputField", () => {
 
     expect(input).toContain('aria-describedby="password-hint"');
     expect(input).not.toContain('aria-invalid="');
-    expect(tag(html, /<p[^>]*id="password-hint"[^>]*>/)).toContain(
-      "text-surface-on-surface-variant",
+    expect(html).toMatch(
+      /<p[^>]*id="password-hint"[^>]*>At least 8 characters<\/p>/,
     );
-    expect(html).toContain(">At least 8 characters</p>");
   });
 
   it("describes the input with the hint and the error together", async () => {
@@ -110,8 +105,8 @@ describe("InputField", () => {
     );
 
     expect(tag(html, /<input[^>]*>/)).toMatch(/\srequired(=""|\s|>)/);
-    expect(html).toContain(
-      '>Email address<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>',
+    expect(html).toMatch(
+      />Email address<span aria-hidden="true"[^>]*>\*<\/span><\/label>/,
     );
   });
 
@@ -131,7 +126,7 @@ describe("InputField", () => {
       />,
     );
 
-    expect(tag(html, /<div[^>]*>/)).toContain('class="md:col-span-4"');
+    expect(tag(html, /<div[^>]*>/)).toContain("md:col-span-4");
     expect(tag(html, /<input[^>]*>/)).not.toContain("md:col-span-4");
   });
 });

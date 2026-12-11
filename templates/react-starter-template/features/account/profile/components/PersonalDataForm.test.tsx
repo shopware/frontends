@@ -105,8 +105,8 @@ describe("LoginData on the server", () => {
   it("renders the links without an email while the customer loads", async () => {
     const html = await renderToHtml(<LoginData />);
 
-    expect(html).toContain(
-      '<div class="grow" data-testid="account-login-data-email"></div>',
+    expect(html).toMatch(
+      /<div[^>]*data-testid="account-login-data-email"><\/div>/,
     );
     expect(html).toContain('href="/account/profile/change-email"');
   });

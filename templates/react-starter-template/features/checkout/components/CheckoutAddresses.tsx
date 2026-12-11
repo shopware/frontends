@@ -128,7 +128,7 @@ function AddressChoice({
     >
       <h3
         id={headingId}
-        className="mb-3 leading-normal font-bold text-surface-on-surface"
+        className="mb-3 text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase"
       >
         {t(
           kind === "shipping"
@@ -188,7 +188,7 @@ function AddressChoice({
               <ul className="flex flex-col gap-3">
                 {list.addresses.map((option) => (
                   <li key={option.id}>
-                    <label className="flex cursor-pointer items-start gap-3 rounded-md border border-outline-outline-variant p-4 has-checked:border-brand-primary">
+                    <label className="flex cursor-pointer items-start gap-3 rounded-sm border border-outline-outline-variant p-5 transition-colors hover:border-outline-outline has-checked:border-shell-ink has-checked:bg-shell-sand">
                       <input
                         type="radio"
                         name={`${kind}-address`}

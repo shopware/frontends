@@ -10,6 +10,7 @@ vi.mock("server-only", () => ({}));
 
 vi.mock("next/font/google", () => ({
   Inter: () => ({ variable: "font-inter" }),
+  Instrument_Serif: () => ({ variable: "font-instrument-serif" }),
 }));
 
 vi.mock("@/features/storefront/components/StorefrontProviders", () => ({

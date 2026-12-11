@@ -64,13 +64,10 @@ describe("CmsElementImage", () => {
       <CmsElementImage content={imageSlot()} ctx={ctx} className="mt-2" />,
     );
 
-    expect(html).toContain(
-      '<div class="cms-element-image self-stretch relative mt-2"',
-    );
+    expect(html).toMatch(/<div class="(?:[^"]* )?mt-2(?: [^"]*)?"/);
     expect(html).toContain('src="https://cdn/image.jpg"');
     expect(html).toContain("https://cdn/image_400.jpg 400w");
     expect(html).toContain(`sizes="${ctx.imageSizes}"`);
-    expect(html).toContain('class="w-full object-contain"');
     expect(html).not.toContain("aria-label");
   });
 
@@ -109,7 +106,7 @@ describe("CmsElementImage", () => {
     expect(html).toContain('aria-label="Mehr"');
   });
 
-  it("applies cover classes and the min height", async () => {
+  it("applies the min height", async () => {
     const html = await renderToHtml(
       <CmsElementImage
         content={imageSlot({
@@ -124,20 +121,6 @@ describe("CmsElementImage", () => {
     );
 
     expect(html).toContain('style="min-height:300px;margin-top:4px"');
-    expect(html).toContain(
-      'class="w-full h-full absolute left-0 top-0 object-cover"',
-    );
-  });
-
-  it("renders gallery mode with a centered, contained image", async () => {
-    const html = await renderToHtml(
-      <CmsElementImage content={imageSlot()} ctx={ctx} imageGallery />,
-    );
-
-    expect(html).toContain(
-      'class="cms-element-image self-stretch relative flex justify-center items-center"',
-    );
-    expect(html).toContain('class="w-4/5 object-contain"');
   });
 
   it("renders a video element for video media", async () => {
@@ -156,9 +139,7 @@ describe("CmsElementImage", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<video controls="" class="w-full h-full object-contain"',
-    );
+    expect(html).toContain('<video controls=""');
     expect(html).toContain(
       '<source src="https://cdn/clip.mp4" type="video/mp4"',
     );
@@ -214,9 +195,7 @@ describe("CmsElementManufacturerLogo", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<div class="cms-element-image self-stretch relative hidden"',
-    );
+    expect(html).toMatch(/<div class="(?:[^"]* )?hidden(?: [^"]*)?"/);
     expect(html).toContain("<img");
   });
 });

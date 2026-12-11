@@ -13,10 +13,8 @@ describe("PersonalDataSection", () => {
       />,
     );
 
-    const row =
-      '<div class="self-stretch text-base leading-normal font-normal text-surface-on-surface">';
-    expect(html).toBe(
-      `<div class="flex flex-col gap-2">${row}Jane Doe</div>${row}jane@example.com</div></div>`,
+    expect(html).toMatch(
+      /^<div[^>]*><div[^>]*>Jane Doe<\/div><div[^>]*>jane@example\.com<\/div><\/div>$/,
     );
   });
 });

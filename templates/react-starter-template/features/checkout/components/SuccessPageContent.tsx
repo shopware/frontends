@@ -111,13 +111,13 @@ function OrderSuccess({ orderId }: { orderId: string }) {
 
   if (orderLoad.status === "error") {
     return (
-      <div className="mx-auto w-full max-w-screen-2xl px-4 py-10 text-center md:py-20">
-        <p role="alert" className="mb-6 text-surface-on-surface">
+      <div className="mx-auto w-full max-w-screen-2xl px-4 py-24 text-center md:px-8 md:py-32">
+        <p role="alert" className="mb-10 text-lg text-surface-on-surface">
           {t("checkout.success.loadError")}
         </p>
         <LocaleLink
           href="/"
-          className="inline-flex items-center justify-center rounded bg-brand-primary px-4 py-3 text-center leading-6 font-bold text-brand-on-primary"
+          className="inline-flex items-center justify-center rounded-sm bg-shell-ink px-8 py-4 text-center text-xs leading-5 font-semibold tracking-[0.14em] text-shell-on-ink uppercase transition-colors hover:bg-shell-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-ink"
         >
           {t("checkout.success.continueShopping")}
         </LocaleLink>

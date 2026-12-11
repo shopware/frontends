@@ -34,6 +34,7 @@ describe("NotFoundContent", () => {
         new RegExp(`<a [^>]*href="${home}"[^>]*>${label}</a>`),
       );
       expect(html).not.toContain("This page could not be found");
+      expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf("<h2"));
     },
   );
 
@@ -44,7 +45,7 @@ describe("NotFoundContent", () => {
     expect(shop).not.toContain("<main");
     expect(shop).toContain('data-testid="error-page"');
     expect(shop).toContain('data-testid="error-page-home-button"');
-    expect(fallback).toContain('<main class="flex min-h-dvh flex-col">');
+    expect(fallback).toContain("<main");
     expect(fallback).toContain("Zurück zur Startseite");
   });
 });

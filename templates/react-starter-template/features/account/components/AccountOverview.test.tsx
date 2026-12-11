@@ -9,9 +9,7 @@ describe("AccountOverview on the server", () => {
   it("renders the page header and the busy skeleton without customer data", async () => {
     const html = await renderToHtml(<AccountOverview />);
 
-    expect(html).toContain(
-      '<h1 class="font-serif text-[40px] leading-15 text-surface-on-surface">Overview</h1>',
-    );
+    expect(html).toMatch(/<h1[^>]*>Overview<\/h1>/);
     expect(html).toContain(
       ">Directly access your profile information, the default payment method and given addresses.</p>",
     );

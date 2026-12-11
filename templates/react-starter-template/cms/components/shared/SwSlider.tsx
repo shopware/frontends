@@ -45,7 +45,27 @@ const RESIZE_DEBOUNCE = 100;
 const SWIPE_THRESHOLD = 50;
 
 const ARROW_CLASS =
-  "absolute top-1/2 transform -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center";
+  "absolute top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center border transition-colors duration-300 ease-editorial disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2";
+
+const ARROW_VARIANT_CLASS: Record<
+  "inside" | "outside",
+  [string, string, string]
+> = {
+  inside: [
+    "border-fixed-fixed-on-image/60 bg-overlay-dark-high text-fixed-fixed-on-image backdrop-blur-sm hover:bg-overlay-dark-highest focus-visible:outline-fixed-fixed-on-image",
+    "left-4",
+    "right-4",
+  ],
+  outside: [
+    "border-outline-outline-variant bg-surface-surface text-surface-on-surface hover:border-surface-on-surface focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus",
+    "left-0",
+    "right-0",
+  ],
+};
+
+function padCount(value: number): string {
+  return String(value).padStart(2, "0");
+}
 
 type TrackItem = {
   key: string;
@@ -356,6 +376,12 @@ export function SwSlider({
     : `${100 / (trackLength || 1)}%`;
   const slideHeight = displayModeValue === "standard" ? "min-content" : "100%";
 
+  const currentSlide = count ? ((activeSlideIndex % count) + count) % count : 0;
+  const [arrowClass, previousArrowPosition, nextArrowPosition] =
+    ARROW_VARIANT_CLASS[
+      navigationArrowsValue === "outside" ? "outside" : "inside"
+    ];
+
   return (
     <div
       ref={sliderRef}
@@ -418,17 +444,10 @@ export function SwSlider({
           type="button"
           aria-label="Previous slide"
           disabled={!loop && activeSlideIndex <= 0}
-          className={cx(
-            ARROW_CLASS,
-            "left-4",
-            navigationArrowsValue === "outside" &&
-              "bg-brand-tertiary text-surface-on-surface",
-            navigationArrowsValue === "inside" &&
-              "transition bg-white/20 hover:bg-white/50",
-          )}
+          className={cx(ARROW_CLASS, previousArrowPosition, arrowClass)}
           onClick={previous}
         >
-          <ChevronLeftIcon className="h-6 w-6 transition-transform" />
+          <ChevronLeftIcon className="h-5 w-5" />
         </button>
         <button
           type="button"
@@ -436,39 +455,54 @@ export function SwSlider({
           disabled={
             !loop && activeSlideIndex >= Math.max(0, count - slidesToShow)
           }
-          className={cx(
-            ARROW_CLASS,
-            "right-4",
-            navigationArrowsValue === "outside" &&
-              "bg-brand-tertiary text-surface-on-surface",
-            navigationArrowsValue === "inside" &&
-              "transition bg-white/20 hover:bg-white/50",
-          )}
+          className={cx(ARROW_CLASS, nextArrowPosition, arrowClass)}
           onClick={next}
         >
-          <ChevronRightIcon className="h-6 w-6 transition-transform" />
+          <ChevronRightIcon className="h-5 w-5" />
         </button>
       </div>
       <div
         className={cx(
-          "absolute bottom-5 left-1/2 transform -translate-x-1/2 gap-2 items-center",
+          "absolute bottom-5 left-1/2 -translate-x-1/2 items-center gap-4",
+          navigationDotsValue === "inside"
+            ? "rounded-full bg-overlay-dark-highest px-4 text-fixed-fixed-on-image backdrop-blur-sm"
+            : "text-surface-on-surface",
           navigationDotsValue !== "none" ? "flex" : "hidden",
         )}
       >
-        {slides.map((_, index) => (
-          <button
-            key={`dot-${index}`}
-            type="button"
-            aria-label={`Go to slide ${index + 1}`}
-            className={cx(
-              "rounded-full cursor-pointer transition-all duration-300",
-              index === activeSlideIndex
-                ? "w-6 h-2 bg-surface-on-surface-variant"
-                : "w-2 h-2 bg-surface-surface-container-highest",
-            )}
-            onClick={() => goToSlide(index)}
-          />
-        ))}
+        <span
+          aria-hidden="true"
+          className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] tabular-nums"
+        >
+          {padCount(currentSlide + 1)}
+        </span>
+        <div className="flex items-center">
+          {slides.map((_, index) => (
+            <button
+              key={`dot-${index}`}
+              type="button"
+              aria-label={`Go to slide ${index + 1}`}
+              aria-current={index === currentSlide ? "true" : undefined}
+              className="group flex h-8 cursor-pointer items-center px-1 focus-visible:outline-2 focus-visible:outline-current"
+              onClick={() => goToSlide(index)}
+            >
+              <span
+                className={cx(
+                  "block h-px bg-current transition-[width,opacity] duration-500 ease-editorial",
+                  index === currentSlide
+                    ? "w-10 opacity-100"
+                    : "w-5 opacity-50 group-hover:opacity-100",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+        <span
+          aria-hidden="true"
+          className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] tabular-nums"
+        >
+          {padCount(count)}
+        </span>
       </div>
     </div>
   );

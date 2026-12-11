@@ -237,7 +237,7 @@ describe("CurrencySwitcher", () => {
     );
   });
 
-  it("lists every currency in a right-aligned list with the current one marked", async () => {
+  it("lists every currency with the current one marked", async () => {
     const { opened, options, container } = await setup({
       session: sessionIn("currency-usd"),
     });
@@ -248,8 +248,6 @@ describe("CurrencySwitcher", () => {
     expect(toggle.textContent).toBe("Change currency: USD ($)");
     const list = container.querySelector("ul");
     expect(list?.id).toBe(toggle.getAttribute("aria-controls"));
-    expect(list?.className).toContain("right-0");
-    expect(list?.className).toContain("bg-shell-sand");
     expect(container.querySelector("select")).toBeNull();
     expect(
       options().map((item) => [

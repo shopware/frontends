@@ -44,8 +44,8 @@ describe("CheckboxField", () => {
     const input = tag(html, /<input[^>]*>/);
     expect(input).toMatch(/\srequired(=""|\s|>)/);
     expect(input).toMatch(/\schecked(=""|\s|>)/);
-    expect(html).toContain(
-      'information.<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></span>',
+    expect(html).toMatch(
+      /information\.<span aria-hidden="true"[^>]*>\*<\/span><\/span>/,
     );
   });
 
@@ -55,9 +55,7 @@ describe("CheckboxField", () => {
     const input = tag(html, /<input[^>]*>/);
     expect(input).toContain('aria-invalid="true"');
     expect(input).toContain('aria-describedby="privacy-error"');
-    expect(html).toContain(
-      '<p id="privacy-error" class="mt-1 block text-xs text-states-error">Please confirm.</p>',
-    );
+    expect(html).toMatch(/<p id="privacy-error"[^>]*>Please confirm\.<\/p>/);
   });
 
   it("leaves the aria wiring off without an error", async () => {

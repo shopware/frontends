@@ -22,24 +22,31 @@ export function SwCategoryNavigationLink({
   onToggle,
 }: SwCategoryNavigationLinkProps) {
   const hasChildren = navigationElement.children.length > 0;
-  const linkClassName =
-    level === 0
-      ? "flex-1 justify-start text-surface-on-surface text-base leading-normal font-bold"
-      : cx(
-          "justify-start text-surface-on-surface text-base leading-normal",
-          isActive ? "font-bold" : "font-normal",
-        );
+  const linkClassName = cx(
+    "flex-1 py-1.5 text-sm leading-snug underline-offset-4 decoration-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus",
+    isActive
+      ? "text-surface-on-surface underline"
+      : level === 0
+        ? "text-surface-on-surface"
+        : "text-surface-on-surface-variant hover:text-surface-on-surface",
+  );
+  const current = isActive ? "page" : undefined;
 
   const link = navigationElement.external ? (
     <a
       href={navigationElement.href}
       className={linkClassName}
+      aria-current={current}
       target={navigationElement.newTab ? "_blank" : undefined}
     >
       {navigationElement.name}
     </a>
   ) : (
-    <Link href={navigationElement.href} className={linkClassName}>
+    <Link
+      href={navigationElement.href}
+      className={linkClassName}
+      aria-current={current}
+    >
       {navigationElement.name}
     </Link>
   );
@@ -48,38 +55,28 @@ export function SwCategoryNavigationLink({
     <button
       type="button"
       onClick={onToggle}
-      className="w-6 h-6 relative flex items-center justify-center bg-transparent cursor-pointer"
+      className="size-8 -mr-2 flex items-center justify-center bg-transparent cursor-pointer text-surface-on-surface hover:text-surface-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
       aria-label={isExpanded ? "Collapse" : "Expand"}
+      aria-expanded={isExpanded}
     >
       <ChevronDownIcon
-        width={20}
-        height={20}
-        className={cx("transition-transform", isExpanded && "rotate-180")}
+        className={cx(
+          "size-3.5 motion-safe:transition-transform",
+          isExpanded && "rotate-180",
+        )}
       />
     </button>
   ) : null;
 
-  if (level === 0) {
-    return (
-      <div className="self-stretch flex flex-col justify-center items-center">
-        <div className="self-stretch py-3 border-b border-outline-outline-variant inline-flex justify-start items-center gap-1">
-          <div className="flex-1 flex justify-start items-center gap-2.5">
-            {link}
-          </div>
-          {toggle}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="self-stretch flex flex-col justify-center items-center">
-      <div className="self-stretch pl-4 py-1.5 inline-flex justify-start items-center gap-2">
-        <div className="py-0.5 flex-1 flex justify-start items-center gap-2.5">
-          {link}
-        </div>
-        {toggle}
-      </div>
+    <div
+      className={cx(
+        "self-stretch flex justify-start items-center gap-2",
+        level > 0 && "pl-4",
+      )}
+    >
+      {link}
+      {toggle}
     </div>
   );
 }

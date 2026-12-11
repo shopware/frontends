@@ -13,7 +13,8 @@
       "taxIncluded": "incl. {rate}% VAT",
       "taxExcluded": "plus {rate}% VAT",
       "shippingEstimate": "Shipping costs are calculated for delivery to {country}. The final costs are confirmed at checkout."
-    }
+    },
+    "itemCount": "{count} item | {count} items"
   },
   "errors": {
     "promotion-not-eligible-not-logged-in": "Please log in to redeem this promo code.",

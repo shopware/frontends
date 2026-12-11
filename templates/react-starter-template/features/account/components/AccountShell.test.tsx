@@ -28,12 +28,8 @@ describe("AccountShell", () => {
   it("renders the account navigation with its heading and links", async () => {
     const html = await render();
 
-    expect(html).toMatch(
-      /<nav aria-label="Account navigation" class="hidden min-w-56 shrink-0 flex-col gap-4 rounded-lg bg-shell-sand p-6 text-nowrap md:flex">/,
-    );
-    expect(html).toContain(
-      '<h2 class="px-3 text-base leading-normal font-bold text-shell-ink">Your account</h2>',
-    );
+    expect(html).toMatch(/<nav aria-label="Account navigation"[^>]*>/);
+    expect(html).toMatch(/<h2[^>]*>Your account<\/h2>/);
     for (const href of [
       "/account",
       "/account/profile",
@@ -44,19 +40,8 @@ describe("AccountShell", () => {
     }
     const profileLink = html.match(/<a[^>]*href="\/account\/profile"[^>]*>/);
     expect(profileLink?.[0]).toContain('aria-current="page"');
-    expect(profileLink?.[0]).toContain("bg-shell-ink text-shell-on-ink");
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html.match(/bg-shell-ink text-shell-on-ink/g)).toHaveLength(1);
     expect(html).toContain(">Logout</button>");
-  });
-
-  it("lays out the navigation next to the content column", async () => {
-    const html = await render();
-
-    expect(html).toMatch(
-      /^<div class="container mx-auto mt-5 flex w-full max-w-screen-2xl items-start gap-10 px-4 md:mt-12 lg:gap-16">/,
-    );
-    expect(html).toContain('<div class="w-full min-w-0">');
   });
 
   it("renders the busy skeleton instead of the page before the session is known", async () => {

@@ -16,8 +16,8 @@ export function CmsBlockProductHeading({
   return (
     <div
       className={cx(
-        "cms-block-product-heading flex justify-between pt-4",
-        "[&_.cms-element-image]:max-h-[7.5rem] [&_.cms-element-image]:max-w-[7.5rem]",
+        "cms-block-product-heading flex justify-between items-end gap-6 pt-6 pb-6 lg:pt-10 lg:pb-10",
+        "[&_.cms-element-image]:max-h-16 [&_.cms-element-image]:max-w-32 [&_.cms-element-image]:opacity-80",
         className,
       )}
       style={style}

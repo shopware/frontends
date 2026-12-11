@@ -21,12 +21,12 @@ export type BaseButtonProps = Omit<ComponentProps<"button">, "type"> & {
 };
 
 const BASE_CLASS =
-  "inline-flex justify-center items-center gap-2 rounded font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-offset-2";
+  "inline-flex justify-center items-center gap-2 rounded-sm font-medium uppercase tracking-[0.14em] transition-[color,background-color,border-color,opacity] duration-300 ease-editorial focus:outline-hidden focus:ring-2 focus:ring-offset-2";
 
 const SIZE_CLASSES: Record<BaseButtonSize, string> = {
-  small: "px-3 py-2 text-sm",
-  medium: "px-4 py-3 text-base",
-  large: "px-6 py-4 text-lg",
+  small: "min-h-10 px-5 py-2.5 text-[0.6875rem]",
+  medium: "min-h-12 px-8 py-3.5 text-xs",
+  large: "min-h-14 px-10 py-4 text-sm",
 };
 
 const VARIANT_CLASSES: Record<BaseButtonVariant, string> = {
@@ -35,13 +35,13 @@ const VARIANT_CLASSES: Record<BaseButtonVariant, string> = {
   secondary:
     "bg-brand-secondary hover:bg-brand-secondary-hover text-brand-on-secondary focus:ring-outline-outline-focus",
   success:
-    "bg-states-success hover:opacity-90 text-white focus:ring-states-success transition-opacity",
+    "bg-states-success hover:opacity-90 text-white focus:ring-states-success",
   warning:
-    "bg-states-warning hover:opacity-90 text-white focus:ring-states-warning transition-opacity",
+    "bg-states-warning hover:opacity-90 text-white focus:ring-states-warning",
   outline:
-    "border-2 border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-brand-on-primary focus:ring-brand-primary",
+    "border border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-brand-on-primary focus:ring-brand-primary",
   ghost:
-    "bg-transparent text-surface-on-surface-variant hover:text-surface-on-surface focus:ring-surface-on-surface",
+    "bg-transparent text-surface-on-surface underline decoration-1 underline-offset-[0.4em] hover:decoration-2 focus:ring-outline-outline-focus",
 };
 
 const DISABLED_CLASS =

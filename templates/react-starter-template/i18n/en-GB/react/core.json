@@ -72,14 +72,24 @@
     "filters": "Filters",
     "sort": "Sort",
     "resetFilters": "Reset filters",
+    "showResults": "Show results",
+    "closeFilters": "Close filters",
     "freeShipping": "Free shipping",
     "perPage": "Per Page:",
     "product": "Product",
     "products": "Products",
+    "productCount": "{count} product | {count} products",
     "min": "Min",
     "max": "Max",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "sale": "Sale",
+    "filterLabels": {
+      "price": "Price",
+      "rating": "Rating",
+      "shipping-free": "Delivery",
+      "manufacturer": "Brand"
+    }
   },
   "form": {
     "salutationPlaceholder": "Enter salutation...",
