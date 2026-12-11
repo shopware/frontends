@@ -1,5 +1,11 @@
 # @shopware/composables
 
+## 1.15.2
+
+### Patch Changes
+
+- [#2952](https://github.com/shopware/frontends/pull/2952) [`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672) Thanks [@patzick](https://github.com/patzick)! - `useInternationalization().formatLink` keeps the trailing slash of the path it is given. `localePath` from `@nuxtjs/i18n` 10.8 strips it, which turned category links such as `/Sofas/` into `/Sofas`, a path the Store API does not resolve, so every category page rendered a 404.
+
 ## 1.15.1
 
 ### Patch Changes

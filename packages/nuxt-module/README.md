@@ -192,36 +192,9 @@ The API Client instance is aware of your custom API types thanks to declaring `#
 
 Full changelog for stable version is available [here](https://github.com/shopware/frontends/blob/main/packages/nuxt-module/CHANGELOG.md)
 
-### Latest changes: 1.7.0
-
-### Minor Changes
-
-- [#2923](https://github.com/shopware/frontends/pull/2923) [`08b067a`](https://github.com/shopware/frontends/commit/08b067acbe8fa9f7fd8dda8aa03e552d16efbfcf) Thanks [@patzick](https://github.com/patzick)! - Security hardening: secret-like keys are no longer exposed in `runtimeConfig.public.shopware`. The module used to copy every `shopware` module option into public runtime config, which is serialized into the page payload, so Admin API credentials placed next to `endpoint` and `accessToken` reached every visitor.
-
-  Secret-like keys are now removed from public config at any depth, case-insensitively, whether they come from the module options or from `runtimeConfig.public.shopware`. They include keys containing `clientId`, `secret`, `password`, `privateKey`, `apiKey`, `accessKeyId` or `authorization`, keys starting with `adminApi`, `*Token` keys other than `accessToken` and `shopwareAccessToken`, and `username` under a credentials-like parent. Their build-time values are moved to private `runtimeConfig.shopware`, without overriding values already set there. Secret-like keys inside array entries are not moved; they are in private config only if they came from the module options. The module logs a warning with the path of each one. `accessToken`, `endpoint`, `devStorefrontUrl` and the other options the module reads on the client stay public.
-
-  **Migration:** if you set one of these keys at runtime through a per-key `NUXT_PUBLIC_SHOPWARE_*` environment variable, that variable is now ignored, because Nitro only applies env vars to keys that exist in the built config. The private copy then holds only the build-time placeholder, often `""`. Rename the variable to `NUXT_SHOPWARE_*` (for example `NUXT_PUBLIC_SHOPWARE_ADMIN_API_SECRET` becomes `NUXT_SHOPWARE_ADMIN_API_SECRET`) and read the value on the server from `useRuntimeConfig().shopware`. The warning names both variables for each key.
-
-  The check runs at build time only. A JSON-valued `NUXT_PUBLIC_SHOPWARE*` variable on a parent key that is still public, and modules that write to `public.shopware` later, are not filtered. Keep secrets in private `runtimeConfig`, set them with `NUXT_*` (never `NUXT_PUBLIC_*`) environment variables, and read them only in `server/` routes.
+### Latest changes: 1.7.1
 
 ### Patch Changes
 
-- [#2910](https://github.com/shopware/frontends/pull/2910) [`eba9100`](https://github.com/shopware/frontends/commit/eba91008eff20118b67268f20ab5c2fa6359d86d) Thanks [@mkucmus](https://github.com/mkucmus)! - Update `@nuxt/kit` to 4.7.0, in line with the Nuxt 4.7.0 bump that fixes GHSA-jxc9-w3j6-pwp2, GHSA-vrh2-cfcx-c3fg and GHSA-h5xj-x893-p5f7. `@shopware/nuxt-module` now declares `@nuxt/devtools-kit` as a dependency. Nuxt 4.7 no longer ships it transitively. `@shopware/cms-base-layer` now depends on `vue` 3.5.46, the version Nuxt 4.7 requires. Align your project's `vue` pin to 3.5.46, or upgrade to Nuxt 4.7. `@shopware/composables` is built and tested against the same versions.
-
-- [#2936](https://github.com/shopware/frontends/pull/2936) [`f224dc5`](https://github.com/shopware/frontends/commit/f224dc517e6ad71a97ee66313eb2a3f167692062) Thanks [@mkucmus](https://github.com/mkucmus)! - Declare the packages that shipped files import, so a scaffolded template installs and typechecks.
-
-  These packages ship files that your project resolves and typechecks. Everything those files import has to be a real dependency, `@types/*` included.
-
-  - `@shopware/api-client` now depends on `fflate`. It was a devDependency, but `build.config.ts` keeps `fflate` external, so the published `dist/helpers.mjs` imports it at runtime. Without the declaration, `import("@shopware/api-client/helpers")` fails with `ERR_MODULE_NOT_FOUND`. This hit any project that calls `encodeForQuery` and had no `fflate` of its own.
-  - `@shopware/nuxt-module` now depends on `@types/js-cookie`. It ships `plugin.ts`, which imports `js-cookie`.
-  - `@shopware/cms-base-layer` now depends on `@types/three`, pinned to `0.185.4` to match `three@0.185.1`. It was a devDependency before. The layer ships `app/components/SwMedia3D.vue`, which imports `three`.
-  - `@shopware/cms-base-layer` also declares `defu` and `@tresjs/core` now. Shipped components import both, but neither was declared. They resolved only through other packages. `@tresjs/nuxt` is pinned exactly too, so all three TresJS packages move together.
-  - `@shopware/cms-base-layer` no longer imports types from `rollup` in its shipped `nuxt.config.ts`. The `onwarn` hook gets the same types from Nuxt, so the import was dropped. `NuxtConfig` now comes from `nuxt/config`, like in `@shopware/composables`.
-  - `vue-starter-template` now declares `@nuxt/kit` and `defu`. Its `nuxt.config.ts` imports `createResolver`, and `app/composables/useProductJsonLD.ts` imports `defu`. Declaring `@nuxt/kit` also removes the `WARN [NUXT_B5023]` jiti fallback on every config load.
-
-  The monorepo hid all of this. pnpm hoisted the missing packages from unrelated workspace members, and TypeScript found them by walking up. A scaffolded project has nothing to hoist.
-
-- Updated dependencies [[`48fbb6f`](https://github.com/shopware/frontends/commit/48fbb6f03b1829ae3291323490f00410d4e32466), [`c8ef984`](https://github.com/shopware/frontends/commit/c8ef9847b9ce4ce0f0c2bd1769f671f6bba1daed), [`fe6506c`](https://github.com/shopware/frontends/commit/fe6506cbea8a709f1d13e6e1d33bb77bb91fa16a), [`fe6506c`](https://github.com/shopware/frontends/commit/fe6506cbea8a709f1d13e6e1d33bb77bb91fa16a), [`eba9100`](https://github.com/shopware/frontends/commit/eba91008eff20118b67268f20ab5c2fa6359d86d), [`f224dc5`](https://github.com/shopware/frontends/commit/f224dc517e6ad71a97ee66313eb2a3f167692062)]:
-  - @shopware/composables@1.15.1
-  - @shopware/helpers@1.10.0
-  - @shopware/api-client@1.8.1
+- Updated dependencies [[`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672)]:
+  - @shopware/composables@1.15.2

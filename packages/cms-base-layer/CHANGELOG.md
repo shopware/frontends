@@ -1,5 +1,12 @@
 # @shopware/cms-base-layer
 
+## 4.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672)]:
+  - @shopware/composables@1.15.2
+
 ## 4.1.2
 
 ### Patch Changes
