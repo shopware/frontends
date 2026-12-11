@@ -1,4 +1,4 @@
-import type { ShopwarePaymentsClient } from "./snippet-context";
+import type { ShopwarePaymentsClient } from "./shopware-payments";
 
 // These values are the shopper's current Store API session.
 // Call init() again when the token, currency, or sales channel changes,

@@ -52,7 +52,7 @@ nav:
   <div>
     <a href="shopware-payments.html" class="block max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow text-gray-700 hover:bg-gray-100 dark:bg-#242424 dark:border-#363636 dark:border-solid dark:hover:bg-#282828 mb-5 text-center">
       <span class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white my-8 inline-block">Shopware Payments</span>
-      <p class="font-normal text-gray-700 dark:text-gray-400 h-40">Render PayPal, Pay Later, Apple Pay, Google Pay and card fields with the Shopware Payments browser library.</p>
+      <p class="font-normal text-gray-700 dark:text-gray-400 h-40">Render PayPal, PayPal Express, Pay Later, Apple Pay, Google Pay, card fields and Pay upon Invoice, and save payment methods, with the Shopware Payments browser library.</p>
     </a>
   </div>
 </div>

@@ -1,6 +1,6 @@
 import { useRuntimeConfig, useSessionContext } from "#imports";
 
-import type { ShopwarePaymentsClient } from "./snippet-context";
+import type { ShopwarePaymentsClient } from "./shopware-payments";
 
 const runtimeConfig = useRuntimeConfig();
 const { currency, sessionContext } = useSessionContext();
