@@ -20,6 +20,7 @@ export abstract class ListingPage {
   readonly limitSelect: Locator;
   readonly loading: Locator;
   readonly productImages: Locator;
+  readonly productLinks: Locator;
   /** Its data-* attributes echo the listing response, not the URL. */
   readonly results: Locator;
 
@@ -36,6 +37,7 @@ export abstract class ListingPage {
       .filter({ visible: true });
     this.loading = page.getByTestId("loading");
     this.productImages = page.getByTestId("product-box-img");
+    this.productLinks = page.getByTestId("product-box-product-name-link");
   }
 
   async selectRandomManufacturerCheckbox() {

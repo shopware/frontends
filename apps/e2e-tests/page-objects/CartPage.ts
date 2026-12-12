@@ -4,12 +4,14 @@ export class CartPage {
   readonly page: Page;
   readonly miniCartContainer: Locator;
   readonly miniCartButton: Locator;
+  readonly checkoutLink: Locator;
   readonly lineItemImages: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.miniCartContainer = page.getByTestId("mini-cart-container");
     this.miniCartButton = page.getByTestId("header-mini-cart-button");
+    this.checkoutLink = page.getByTestId("checkout-cart-link");
     this.lineItemImages = page.getByTestId("checkout-product-tile-image");
   }
 

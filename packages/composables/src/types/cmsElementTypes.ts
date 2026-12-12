@@ -68,6 +68,7 @@ type ImageElementConfig = {
   boxLayout: ElementConfig<BoxLayout>;
   displayMode: ElementConfig<DisplayMode>;
   minHeight: ElementConfig<string | number>;
+  fetchPriorityHigh?: ElementConfig<boolean>;
   isDecorative?: ElementConfig<boolean>;
   verticalAlign: ElementConfig<VerticalAlign>;
   horizontalAlign: ElementConfig<VerticalAlign>;

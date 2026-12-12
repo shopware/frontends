@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Response } from "@playwright/test";
 
 import { test as base, expect } from "../../fixtures";
 import { CartPage } from "../../page-objects/CartPage";
@@ -15,6 +15,26 @@ const PERSONAL_ROUTES = [
 ];
 const LOCALE_PREFIXES = ["/de-DE", "/pl-PL"];
 const LOCALE_ROUTES = ["/checkout/cart", "/account"];
+
+/**
+ * The demo backend rate-limits. A throttled call on a client-rendered route
+ * swaps in the error page, which has no header, while the document still
+ * answered 200. Let each page settle before the next one and wait out a
+ * throttled render, as the sitemap spec does.
+ */
+async function visitSettled(home: HomePage, path: string) {
+  let response: Response | undefined;
+  await expect(async () => {
+    response = await home.visit(path);
+    expect(response.ok(), `${path} answered ${response.status()}`).toBe(true);
+    await home.page.waitForLoadState("networkidle");
+    await expect(
+      home.page.getByRole("banner"),
+      `${path} rendered the error page`,
+    ).toBeVisible({ timeout: 2_000 });
+  }).toPass({ intervals: [5_000, 10_000, 20_000], timeout: 45_000 });
+  return response as Response;
+}
 
 const test = base.extend<{ visitor: Page }>({
   visitor: async ({ browser }, use) => {
@@ -75,10 +95,7 @@ test.describe(
       ];
 
       for (const path of paths) {
-        const response = await homePage.visit(path);
-        expect(response.ok(), `${path} answered ${response.status()}`).toBe(
-          true,
-        );
+        await visitSettled(homePage, path);
       }
       await expect(homePage.signedIn).toBeVisible();
       const customerToken = await readContextToken(homePage.page);
@@ -93,11 +110,7 @@ test.describe(
       ];
 
       for (const path of paths) {
-        const response = await visitorHome.visit(path);
-        expect(response.ok(), `${path} answered ${response.status()}`).toBe(
-          true,
-        );
-        await expect(visitor.getByRole("banner"), path).toBeVisible();
+        const response = await visitSettled(visitorHome, path);
         if (/\/account(\/|$)/.test(path)) {
           await expect(
             new LoginForm(visitor).usernameInput,
@@ -112,7 +125,6 @@ test.describe(
           expect(html, `${path} delivered "${value}"`).not.toContain(value);
           await expect(visitorHome.content, path).not.toContainText(value);
         }
-        await visitor.waitForLoadState("networkidle");
         await expect
           .poll(() => readContextToken(visitor), {
             message: `${path} left the visitor without a session cookie`,

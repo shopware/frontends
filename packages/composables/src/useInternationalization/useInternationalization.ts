@@ -153,16 +153,37 @@ export function useInternationalization(
       : url;
   }
 
+  // Category SEO paths end in "/" and the Store API matches `seoPathInfo`
+  // exactly, so the slash must survive resolvers that normalise it away
+  // (`localePath` from @nuxtjs/i18n >= 10.8 strips it by default).
+  function splitPathname(url: string): [string, string] {
+    const suffixStart = url.search(/[?#]/);
+    return suffixStart === -1
+      ? [url, ""]
+      : [url.slice(0, suffixStart), url.slice(suffixStart)];
+  }
+
+  function resolvePath(path: string) {
+    const resolved = (pathResolver as (path: string) => string)(path);
+    const [pathname] = splitPathname(path);
+    if (pathname === "/" || !pathname.endsWith("/")) return resolved;
+
+    const [resolvedPathname, suffix] = splitPathname(resolved);
+    return resolvedPathname.endsWith("/")
+      ? resolved
+      : `${resolvedPathname}/${suffix}`;
+  }
+
   function formatLink(link: string | RouteObject) {
     if (!pathResolver) return link;
 
     if (typeof link === "string") {
       if (urlIsAbsolute(link)) return link;
-      return pathResolver(link);
+      return resolvePath(link);
     }
 
     if (link.path) {
-      link.path = pathResolver(link.path);
+      link.path = resolvePath(link.path);
       return link;
     }
 

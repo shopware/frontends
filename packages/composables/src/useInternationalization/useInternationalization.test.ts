@@ -118,6 +118,28 @@ describe("useInternationalization", () => {
     expect(vm.formatLink({ path: "test" })).toStrictEqual({ path: "test" });
   });
 
+  it("formatLink keeps the trailing slash a resolver strips", async () => {
+    const stripSlash = (path: string) =>
+      `/de-DE${path.replace(/\/(?=[?#]|$)/, "")}`;
+    const { vm } = useSetup(() => useInternationalization(stripSlash));
+    expect(vm.formatLink("/Sofas/")).toBe("/de-DE/Sofas/");
+    expect(vm.formatLink("/Sofas/?order=name#top")).toBe(
+      "/de-DE/Sofas/?order=name#top",
+    );
+    expect(vm.formatLink({ path: "/Sofas/" })).toStrictEqual({
+      path: "/de-DE/Sofas/",
+    });
+    expect(vm.formatLink("/Sofa-product")).toBe("/de-DE/Sofa-product");
+    expect(vm.formatLink("/")).toBe("/de-DE");
+  });
+
+  it("formatLink leaves a trailing slash the resolver kept", async () => {
+    const { vm } = useSetup(() =>
+      useInternationalization((element) => element),
+    );
+    expect(vm.formatLink("/Sofas/")).toBe("/Sofas/");
+  });
+
   it("formatLink custom structure", async () => {
     const { vm } = useSetup(() =>
       useInternationalization((element) => element),

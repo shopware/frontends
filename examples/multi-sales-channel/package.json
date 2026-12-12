@@ -13,14 +13,14 @@
     "preview": "nuxt preview"
   },
   "dependencies": {
-    "@nuxtjs/i18n": "10.7.0",
+    "@nuxtjs/i18n": "10.8.0",
     "@shopware/api-client": "canary",
     "@shopware/composables": "canary",
     "@shopware/helpers": "canary",
     "@unocss/nuxt": "66.13.0",
     "js-cookie": "3.0.7",
-    "nuxt": "4.7.0",
-    "vue": "3.5.46"
+    "nuxt": "4.7.1",
+    "vue": "3.5.47"
   },
   "devDependencies": {
     "@shopware/api-gen": "canary",

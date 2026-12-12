@@ -115,7 +115,7 @@ For example, the suite does not inspect caching headers to prove that one custom
 
 The same applies to waits. Wait for the rendered state you are about to act on or check, never for a request: one template fetches a listing in the browser, another renders it on the server and sends no request at all. Never use hard waits such as `waitForTimeout` in tests that run in CI. The listing page objects wait until the rendered listing reports the requested sorting:
 
-<!-- automd:file src="apps/e2e-tests/page-objects/ListingPage.ts" lines="148:166" code lang="ts" no-name -->
+<!-- automd:file src="apps/e2e-tests/page-objects/ListingPage.ts" lines="150:168" code lang="ts" no-name -->
 
 ```ts
   protected async sortBy(sortKey: string) {

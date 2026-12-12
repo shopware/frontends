@@ -1,5 +1,26 @@
 # @shopware/composables
 
+## 1.15.1
+
+### Patch Changes
+
+- [#2900](https://github.com/shopware/frontends/pull/2900) [`48fbb6f`](https://github.com/shopware/frontends/commit/48fbb6f03b1829ae3291323490f00410d4e32466) Thanks [@patzick](https://github.com/patzick)! - Build and test against the `vue` (`3.5.45`) and `@vueuse/core` (`15.0.0`) versions the package declares. The workspace overrides still pinned `vue` to `3.5.44` and `@vueuse/*` to `14.4.0`, so the released code was verified against older versions than the ones it ships with.
+
+  If your project type-checks with TypeScript 5.9 and `skipLibCheck: false`, `@vueuse/core` 15 types fail on the missing global `Temporal` (TypeScript adds it in the `ESNext` lib from 6.0), so upgrade to TypeScript 6 or add the `Temporal` types, e.g. `temporal-polyfill/global` in `compilerOptions.types`.
+
+- [#2949](https://github.com/shopware/frontends/pull/2949) [`c8ef984`](https://github.com/shopware/frontends/commit/c8ef9847b9ce4ce0f0c2bd1769f671f6bba1daed) Thanks [@ft4k696bk6-prog](https://github.com/ft4k696bk6-prog)! - Expose the optional `fetchPriorityHigh` setting in the CMS image configuration type.
+
+- [#2909](https://github.com/shopware/frontends/pull/2909) [`fe6506c`](https://github.com/shopware/frontends/commit/fe6506cbea8a709f1d13e6e1d33bb77bb91fa16a) Thanks [@patzick](https://github.com/patzick)! - `useUrlResolver().resolveUrl` now only rewrites CMS links of the exact form `<segment>/navigation/<id>` (optionally followed by `#`, `?query` or a fragment), where `<segment>` is the Shopware SEO placeholder or a language code such as `en-GB`. That segment is dropped and the `urlPrefix` applied, as before.
+
+  Previously the pattern was unanchored, so any URL containing `x/navigation/y` lost its first `/`-separated segment. External links such as `https://example.com/foo/navigation/abc` became broken relative paths, relative paths such as `a/b/navigation/abc` lost `a`, and a crafted relative href like `x/javascript://…/navigation/b` could come out as a `javascript:` URL after passing the CMS sanitizer. Those URLs are now returned unchanged. Paths starting with `/` (e.g. `/en/navigation/123`) are also returned unchanged instead of being prefixed.
+
+  The matching now lives in `resolveCmsNavigationUrl` from `@shopware/helpers`, which `resolveUrl` calls after its length check (it still throws `URL Input too long` above 2083 characters).
+
+- [#2910](https://github.com/shopware/frontends/pull/2910) [`eba9100`](https://github.com/shopware/frontends/commit/eba91008eff20118b67268f20ab5c2fa6359d86d) Thanks [@mkucmus](https://github.com/mkucmus)! - Update `@nuxt/kit` to 4.7.0, in line with the Nuxt 4.7.0 bump that fixes GHSA-jxc9-w3j6-pwp2, GHSA-vrh2-cfcx-c3fg and GHSA-h5xj-x893-p5f7. `@shopware/nuxt-module` now declares `@nuxt/devtools-kit` as a dependency. Nuxt 4.7 no longer ships it transitively. `@shopware/cms-base-layer` now depends on `vue` 3.5.46, the version Nuxt 4.7 requires. Align your project's `vue` pin to 3.5.46, or upgrade to Nuxt 4.7. `@shopware/composables` is built and tested against the same versions.
+- Updated dependencies [[`fe6506c`](https://github.com/shopware/frontends/commit/fe6506cbea8a709f1d13e6e1d33bb77bb91fa16a), [`f224dc5`](https://github.com/shopware/frontends/commit/f224dc517e6ad71a97ee66313eb2a3f167692062)]:
+  - @shopware/helpers@1.10.0
+  - @shopware/api-client@1.8.1
+
 ## 1.15.0
 
 ### Minor Changes

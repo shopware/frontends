@@ -71,6 +71,7 @@ describe("helpers - test global API", () => {
         "isTechnicalUrl": [Function],
         "normalizePath": [Function],
         "relativeUrlSlash": [Function],
+        "resolveCmsNavigationUrl": [Function],
         "urlIsAbsolute": [Function],
       }
     `);
