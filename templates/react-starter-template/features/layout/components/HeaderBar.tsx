@@ -175,7 +175,7 @@ export function HeaderBar({ menu }: { menu: ReactNode }) {
           >
             <Wordmark
               name={t("layout.footer.wordmark")}
-              className="text-[1.375rem] text-shell-ink sm:text-[1.75rem]"
+              className="text-[1.375rem] text-shell-ink max-[23rem]:[&>:first-child]:hidden max-[22.5rem]:text-base sm:text-[1.75rem]"
             />
           </LocaleLink>
           <HeaderSearch

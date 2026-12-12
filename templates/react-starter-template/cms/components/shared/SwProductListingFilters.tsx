@@ -72,9 +72,10 @@ export function SwProductListingFilters({
 
   useEffect(() => {
     if (!drawerOpen) return;
+    const drawer = drawerRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    drawerRef.current?.showModal();
+    drawer?.showModal();
     closeButtonRef.current?.focus();
     const desktop = window.matchMedia("(min-width: 64rem)");
     const closeOnDesktop = (event: MediaQueryListEvent) => {
@@ -84,6 +85,8 @@ export function SwProductListingFilters({
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = previousOverflow;
+      drawer?.close();
+      setDrawerOpen(false);
     };
   }, [drawerOpen, closeDrawer]);
 

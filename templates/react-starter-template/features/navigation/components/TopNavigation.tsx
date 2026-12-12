@@ -171,6 +171,7 @@ export function TopNavigation({ tree }: { tree: NavigationNode[] }) {
                         </p>
                         <NavigationLink
                           node={node}
+                          lang={undefined}
                           className={cx(
                             "border-b border-shell-ink pb-1 transition-colors hover:border-shell-accent-strong hover:text-shell-accent-strong",
                             MICRO_LABEL_CLASS,

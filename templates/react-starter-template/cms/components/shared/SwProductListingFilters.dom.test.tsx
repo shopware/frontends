@@ -1,3 +1,4 @@
+import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { interact, mount, query } from "../../__fixtures__/dom";
@@ -91,4 +92,28 @@ describe("SwProductListingFilters mobile drawer", () => {
       expect(document.activeElement).toBe(drawerTrigger(container));
     },
   );
+  it("closes the drawer and restores the scroll when the listing is hidden by a navigation", async () => {
+    const listing = (mode: "visible" | "hidden") => (
+      <Activity mode={mode}>
+        <SwProductListingFilters filters={filters} />
+      </Activity>
+    );
+    mounted = await mount(listing("visible"));
+    const { container } = mounted;
+    await interact(() => drawerTrigger(container).click());
+    const dialog = query<HTMLDialogElement>(container, "dialog");
+
+    await mounted.rerender(listing("hidden"));
+
+    expect(dialog.open).toBe(false);
+    expect(document.body.style.overflow).toBe("");
+
+    await mounted.rerender(listing("visible"));
+
+    expect(container.querySelector("dialog")).toBeNull();
+    expect(document.body.style.overflow).toBe("");
+    expect(drawerTrigger(container).getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+  });
 });
