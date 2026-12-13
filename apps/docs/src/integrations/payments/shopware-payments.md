@@ -73,8 +73,6 @@ import type {
   ShopwarePaymentsClient,
   ShopwarePaymentsError,
 } from "./shopware-payments";
-
-export type { ApprovalResult, ShopwarePaymentsClient, ShopwarePaymentsError };
 ```
 
 <!-- /automd -->
@@ -830,18 +828,38 @@ document.getElementById("card-pay")?.addEventListener("click", () => {
 
 The provider order is created from the shopper's Store API cart, so the call takes no `checkout`. On a product or listing page, add the product to the cart in `onClick`. Creating the order needs Shopware 6.7.4.0 or later. On an older shop the button renders, and every click reaches `onError` with `step: "submit"`.
 
-PayPal's last button reads "Review Order", because the shopper places the order in your checkout. After the approval, the shop registers the PayPal buyer as a new guest with PayPal selected. `onApprove` then receives `providerOrderId` and the guest's `contextToken`. Adopt the token before placing the order. The shared `onApprove` handler from [Approve a cart payment](#approve-a-cart-payment) does that. In [session mode](#session-mode) the session follows the guest itself and no token arrives.
+PayPal's last button reads "Review Order", because the shopper places the order in your checkout. After the approval, the shop registers the PayPal buyer as a new guest with PayPal selected. `onApprove` then receives `providerOrderId` and the guest's `contextToken`. In [session mode](#session-mode) the session follows the guest itself and no token arrives.
+
+Nothing is ordered or paid at that point. Adopt the token, keep the approval, and send the shopper to checkout, where they see the shipping costs and the final total. When they click the buy button, pass the kept approval to the shared `onApprove` handler from [Approve a cart payment](#approve-a-cart-payment). It places the order and pays it with the approved provider order.
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/express-button.ts" code lang="ts" no-name -->
 
 ```ts
+import {
+  navigateTo,
+  useSessionContext,
+  useShopwareContext,
+  useState,
+} from "#imports";
+
 import { shopwarePayments } from "./init";
 import { onError } from "./on-error";
 import { onApprove } from "./shared-approval";
+import type { ApprovalResult } from "./shopware-payments";
 import { requireElement } from "./snippet-context";
+
+const { apiClient } = useShopwareContext();
+const { refreshSessionContext } = useSessionContext();
 
 const element = requireElement("paypal-button");
 const PAYPAL_METHOD_ID = "PAYPAL_METHOD_ID";
+
+// Lives across client-side navigation and is gone after a full page load.
+// After a reload the shopper pays with the normal PayPal button.
+const expressApproval = useState<ApprovalResult | null>(
+  "shopware-payments-express-approval",
+  () => null,
+);
 
 const rendered = await shopwarePayments.express({
   element,
@@ -851,9 +869,16 @@ const rendered = await shopwarePayments.express({
     // Another click would register another one.
     element.remove();
 
-    // result.contextToken is the guest's session. The shared handler
-    // adopts it before it places the order.
-    await onApprove(result, PAYPAL_METHOD_ID);
+    // result.contextToken is the guest's session. Adopt it, so that
+    // checkout shows the PayPal buyer's address and shipping costs.
+    if (result.contextToken) {
+      apiClient.defaultHeaders["sw-context-token"] = result.contextToken;
+      await refreshSessionContext();
+    }
+
+    // Nothing is ordered or paid yet. Keep the approval for the buy button.
+    expressApproval.value = result;
+    await navigateTo("/checkout");
   },
   onError,
 });
@@ -863,6 +888,19 @@ const rendered = await shopwarePayments.express({
 if (rendered === null) {
   element.hidden = true;
 }
+
+// Call this from the buy button on checkout while expressApproval has a value,
+// and hide the other payment surfaces. The shared handler places the order
+// and pays it with the approved provider order.
+async function payExpressOrder() {
+  if (!expressApproval.value) {
+    return;
+  }
+
+  await onApprove(expressApproval.value, PAYPAL_METHOD_ID);
+}
+
+export { expressApproval, payExpressOrder };
 ```
 
 <!-- /automd -->
@@ -945,7 +983,7 @@ requireElement("#card-pay").addEventListener("click", () => {
 
 Call `vault("paypal")` or `vault("card")` before mounting the matching surface. The result is `null` when vaulting is disabled for the shop. A non-null `identifier` means the customer has a saved method: show it and skip `buttons()` or `cardFields()`, because those surfaces always start a new PayPal session.
 
-To pay with the saved method, select that payment method, place the Shopware order, and POST `/store-api/handle-payment` directly without `sp-id`. Shopware Payments then charges the saved method. `handlePayment()` cannot make this call, because it always needs a `providerOrderId`.
+To pay with the saved method, select that payment method, place the Shopware order, and POST `/store-api/handle-payment` directly without `sp-id`. Shopware Payments then charges the saved method. `handlePayment()` needs a `providerOrderId` or the Pay upon Invoice fields, so it cannot make this call.
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-saved-method.ts" code lang="ts" no-name -->
 
@@ -973,19 +1011,26 @@ async function payWithSavedCard() {
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
 
   // No provider order and no sp-id: Shopware Payments charges the saved card.
-  // shopwarePayments.handlePayment() always sends sp-id, so call the Store API.
-  const response = await apiClient.invoke(
-    "handlePaymentMethod post /handle-payment",
-    {
-      body: {
-        orderId: order.id,
-        finishUrl,
-        errorUrl,
+  // shopwarePayments.handlePayment() needs a providerOrderId or the
+  // Pay upon Invoice fields, so call the Store API.
+  try {
+    const response = await apiClient.invoke(
+      "handlePaymentMethod post /handle-payment",
+      {
+        body: {
+          orderId: order.id,
+          finishUrl,
+          errorUrl,
+        },
       },
-    },
-  );
+    );
 
-  window.location.assign(response.data.redirectUrl || finishUrl);
+    window.location.assign(response.data.redirectUrl || finishUrl);
+  } catch (error) {
+    // The order is placed but not paid.
+    console.error("ShopwarePayments could not handle the payment", error);
+    window.location.assign(errorUrl);
+  }
 }
 
 async function removeSavedCard() {
@@ -1076,7 +1121,18 @@ async function payByInvoice() {
     return;
   }
 
-  const order = await createOrder();
+  let order: Awaited<ReturnType<typeof createOrder>>;
+
+  try {
+    order = await createOrder();
+  } catch (error) {
+    console.error("ShopwarePayments could not place the order", error);
+    pushError("The order was not placed. Stay on checkout and try again.", {
+      persistent: true,
+    });
+    return;
+  }
+
   const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
 

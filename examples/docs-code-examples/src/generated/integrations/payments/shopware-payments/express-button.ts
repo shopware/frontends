@@ -1,10 +1,28 @@
+import {
+  navigateTo,
+  useSessionContext,
+  useShopwareContext,
+  useState,
+} from "#imports";
+
 import { shopwarePayments } from "./init";
 import { onError } from "./on-error";
 import { onApprove } from "./shared-approval";
+import type { ApprovalResult } from "./shopware-payments";
 import { requireElement } from "./snippet-context";
+
+const { apiClient } = useShopwareContext();
+const { refreshSessionContext } = useSessionContext();
 
 const element = requireElement("paypal-button");
 const PAYPAL_METHOD_ID = "PAYPAL_METHOD_ID";
+
+// Lives across client-side navigation and is gone after a full page load.
+// After a reload the shopper pays with the normal PayPal button.
+const expressApproval = useState<ApprovalResult | null>(
+  "shopware-payments-express-approval",
+  () => null,
+);
 
 const rendered = await shopwarePayments.express({
   element,
@@ -14,9 +32,16 @@ const rendered = await shopwarePayments.express({
     // Another click would register another one.
     element.remove();
 
-    // result.contextToken is the guest's session. The shared handler
-    // adopts it before it places the order.
-    await onApprove(result, PAYPAL_METHOD_ID);
+    // result.contextToken is the guest's session. Adopt it, so that
+    // checkout shows the PayPal buyer's address and shipping costs.
+    if (result.contextToken) {
+      apiClient.defaultHeaders["sw-context-token"] = result.contextToken;
+      await refreshSessionContext();
+    }
+
+    // Nothing is ordered or paid yet. Keep the approval for the buy button.
+    expressApproval.value = result;
+    await navigateTo("/checkout");
   },
   onError,
 });
@@ -26,3 +51,16 @@ const rendered = await shopwarePayments.express({
 if (rendered === null) {
   element.hidden = true;
 }
+
+// Call this from the buy button on checkout while expressApproval has a value,
+// and hide the other payment surfaces. The shared handler places the order
+// and pays it with the approved provider order.
+async function payExpressOrder() {
+  if (!expressApproval.value) {
+    return;
+  }
+
+  await onApprove(expressApproval.value, PAYPAL_METHOD_ID);
+}
+
+export { expressApproval, payExpressOrder };

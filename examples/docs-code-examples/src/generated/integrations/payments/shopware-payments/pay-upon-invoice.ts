@@ -46,7 +46,18 @@ async function payByInvoice() {
     return;
   }
 
-  const order = await createOrder();
+  let order: Awaited<ReturnType<typeof createOrder>>;
+
+  try {
+    order = await createOrder();
+  } catch (error) {
+    console.error("ShopwarePayments could not place the order", error);
+    pushError("The order was not placed. Stay on checkout and try again.", {
+      persistent: true,
+    });
+    return;
+  }
+
   const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
 

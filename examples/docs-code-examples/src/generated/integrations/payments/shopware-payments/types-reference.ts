@@ -5,5 +5,3 @@ import type {
   ShopwarePaymentsClient,
   ShopwarePaymentsError,
 } from "./shopware-payments";
-
-export type { ApprovalResult, ShopwarePaymentsClient, ShopwarePaymentsError };

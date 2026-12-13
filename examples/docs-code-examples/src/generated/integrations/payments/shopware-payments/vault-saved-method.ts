@@ -21,19 +21,26 @@ async function payWithSavedCard() {
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
 
   // No provider order and no sp-id: Shopware Payments charges the saved card.
-  // shopwarePayments.handlePayment() always sends sp-id, so call the Store API.
-  const response = await apiClient.invoke(
-    "handlePaymentMethod post /handle-payment",
-    {
-      body: {
-        orderId: order.id,
-        finishUrl,
-        errorUrl,
+  // shopwarePayments.handlePayment() needs a providerOrderId or the
+  // Pay upon Invoice fields, so call the Store API.
+  try {
+    const response = await apiClient.invoke(
+      "handlePaymentMethod post /handle-payment",
+      {
+        body: {
+          orderId: order.id,
+          finishUrl,
+          errorUrl,
+        },
       },
-    },
-  );
+    );
 
-  window.location.assign(response.data.redirectUrl || finishUrl);
+    window.location.assign(response.data.redirectUrl || finishUrl);
+  } catch (error) {
+    // The order is placed but not paid.
+    console.error("ShopwarePayments could not handle the payment", error);
+    window.location.assign(errorUrl);
+  }
 }
 
 async function removeSavedCard() {
