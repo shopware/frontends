@@ -18,7 +18,7 @@ In order to follow this guide properly, we recommend that you get familiar with 
 
 - [Payment Flow in Shopware 6](https://developer.shopware.com/docs/concepts/commerce/checkout-concept/payments)
 - [Payment API](https://shopware.stoplight.io/docs/store-api/8218801e50fe5-handling-the-payment)
-  :::
+:::
 
 This guide shows how to integrate Shopware Payments in a headless storefront with the `shopware-payments.js` library. The library renders PayPal, the PayPal express button, Pay Later, Apple Pay, Google Pay, card fields, and the Pay upon Invoice inputs. It can save a PayPal account or a card for the next checkout, and it creates the provider order (the PayPal order). The storefront keeps the cart, the customer, shipping, and the Shopware order.
 
@@ -840,6 +840,7 @@ import {
   useSessionContext,
   useShopwareContext,
   useState,
+  useUser,
 } from "#imports";
 
 import { shopwarePayments } from "./init";
@@ -850,6 +851,7 @@ import { requireElement } from "./snippet-context";
 
 const { apiClient } = useShopwareContext();
 const { refreshSessionContext } = useSessionContext();
+const { isLoggedIn } = useUser();
 
 const element = requireElement("paypal-button");
 const PAYPAL_METHOD_ID = "PAYPAL_METHOD_ID";
@@ -861,30 +863,34 @@ const expressApproval = useState<ApprovalResult | null>(
   () => null,
 );
 
-const rendered = await shopwarePayments.express({
-  element,
-  location: "cart",
-  async onApprove(result) {
-    // The approval registered the PayPal buyer as a guest.
-    // Another click would register another one.
-    element.remove();
+// The approval replaces a customer's context with a new guest,
+// so a logged-in customer gets no express button.
+const rendered = isLoggedIn.value
+  ? null
+  : await shopwarePayments.express({
+      element,
+      location: "cart",
+      async onApprove(result) {
+        // The approval registered the PayPal buyer as a guest.
+        // Another click would register another one.
+        element.remove();
 
-    // result.contextToken is the guest's session. Adopt it, so that
-    // checkout shows the PayPal buyer's address and shipping costs.
-    if (result.contextToken) {
-      apiClient.defaultHeaders["sw-context-token"] = result.contextToken;
-      await refreshSessionContext();
-    }
+        // result.contextToken is the guest's session. Adopt it, so that
+        // checkout shows the PayPal buyer's address and shipping costs.
+        if (result.contextToken) {
+          apiClient.defaultHeaders["sw-context-token"] = result.contextToken;
+          await refreshSessionContext();
+        }
 
-    // Nothing is ordered or paid yet. Keep the approval for the buy button.
-    expressApproval.value = result;
-    await navigateTo("/checkout");
-  },
-  onError,
-});
+        // Nothing is ordered or paid yet. Keep the approval for the buy button.
+        expressApproval.value = result;
+        await navigateTo("/checkout");
+      },
+      onError,
+    });
 
-// null: the shop has express disabled for this location,
-// or the sales channel has no PayPal method.
+// null: the customer is logged in, the shop has express disabled
+// for this location, or the sales channel has no PayPal method.
 if (rendered === null) {
   element.hidden = true;
 }
@@ -924,7 +930,7 @@ Set `checkout.requestVault` to `true`. The library reads it when it creates the 
 <div id="card-number"></div>
 <div id="card-expiry"></div>
 <div id="card-cvv"></div>
-<label>
+<label id="save-card-option">
   <input type="checkbox" id="save-card" />
   Save this card for the next purchase
 </label>
@@ -936,6 +942,8 @@ Set `checkout.requestVault` to `true`. The library reads it when it creates the 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-request.ts" code lang="ts" no-name -->
 
 ```ts
+import { useUser } from "#imports";
+
 import { cartCheckout } from "./checkout";
 import { shopwarePayments } from "./init";
 import { onError } from "./on-error";
@@ -945,6 +953,10 @@ import { requireElement } from "./snippet-context";
 
 const CARD_METHOD_ID = "CARD_METHOD_ID";
 const saveCard = requireElement("#save-card") as HTMLInputElement;
+const { isLoggedIn } = useUser();
+
+// Only a registered customer can save a method. Hide the option from guests.
+requireElement("#save-card-option").hidden = !isLoggedIn.value;
 
 const checkout: VaultableCheckoutPayload = {
   get cart() {
@@ -968,7 +980,7 @@ const cardFields = await shopwarePayments.cardFields({
   onBeforeSubmit() {
     // Read when the provider order is created, so the checkbox
     // can change after the fields were set up.
-    checkout.requestVault = saveCard.checked;
+    checkout.requestVault = isLoggedIn.value && saveCard.checked;
   },
 });
 
@@ -988,12 +1000,13 @@ To pay with the saved method, select that payment method, place the Shopware ord
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/vault-saved-method.ts" code lang="ts" no-name -->
 
 ```ts
-import { useCheckout, useShopwareContext } from "#imports";
+import { useCheckout, useNotifications, useShopwareContext } from "#imports";
 
 import { shopwarePayments } from "./init";
 
 const { apiClient } = useShopwareContext();
 const { createOrder, setPaymentMethod } = useCheckout();
+const { pushError } = useNotifications();
 
 const CARD_METHOD_ID = "CARD_METHOD_ID";
 
@@ -1004,8 +1017,18 @@ const hasSavedCard = Boolean(savedCard?.identifier);
 
 // Show the saved card instead of calling cardFields() when hasSavedCard is true.
 async function payWithSavedCard() {
-  await setPaymentMethod({ id: CARD_METHOD_ID });
-  const order = await createOrder();
+  let order: Awaited<ReturnType<typeof createOrder>>;
+
+  try {
+    await setPaymentMethod({ id: CARD_METHOD_ID });
+    order = await createOrder();
+  } catch (error) {
+    console.error("ShopwarePayments could not place the order", error);
+    pushError("The order was not placed. Stay on checkout and try again.", {
+      persistent: true,
+    });
+    return;
+  }
 
   const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;

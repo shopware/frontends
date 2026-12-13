@@ -1,9 +1,10 @@
-import { useCheckout, useShopwareContext } from "#imports";
+import { useCheckout, useNotifications, useShopwareContext } from "#imports";
 
 import { shopwarePayments } from "./init";
 
 const { apiClient } = useShopwareContext();
 const { createOrder, setPaymentMethod } = useCheckout();
+const { pushError } = useNotifications();
 
 const CARD_METHOD_ID = "CARD_METHOD_ID";
 
@@ -14,8 +15,18 @@ const hasSavedCard = Boolean(savedCard?.identifier);
 
 // Show the saved card instead of calling cardFields() when hasSavedCard is true.
 async function payWithSavedCard() {
-  await setPaymentMethod({ id: CARD_METHOD_ID });
-  const order = await createOrder();
+  let order: Awaited<ReturnType<typeof createOrder>>;
+
+  try {
+    await setPaymentMethod({ id: CARD_METHOD_ID });
+    order = await createOrder();
+  } catch (error) {
+    console.error("ShopwarePayments could not place the order", error);
+    pushError("The order was not placed. Stay on checkout and try again.", {
+      persistent: true,
+    });
+    return;
+  }
 
   const finishUrl = `${window.location.origin}/checkout/success/${order.id}`;
   const errorUrl = `${window.location.origin}/checkout/success/${order.id}/unpaid`;
