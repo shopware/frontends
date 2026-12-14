@@ -12,6 +12,8 @@ const shopwarePayments: ShopwarePaymentsClient =
       contextSource: "session",
     },
     currencyCode: "EUR",
+    // Required here, or as data-shop-id on the library script.
+    shopId: "YOUR_SHOP_ID",
   });
 
 export { shopwarePayments };

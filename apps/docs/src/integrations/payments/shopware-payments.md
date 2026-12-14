@@ -77,6 +77,10 @@ import type {
 
 <!-- /automd -->
 
+`import type` is required. The file exports `ShopwarePaymentsError` as a class, but no module stands behind it, so `import { ShopwarePaymentsError }` passes the typecheck and then fails the build. For an `instanceof` check, use `window.ShopwarePayments.ShopwarePaymentsError`.
+
+The downloaded file does not follow the `/headless/v1/` alias. Download it again when a new version adds an option you want to use.
+
 The examples on this page import from that file. `./snippet-context` only holds the `requireElement` helper ([snippet-context.ts](https://github.com/shopware/frontends/blob/main/examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/snippet-context.ts)).
 
 ## Versioning
@@ -93,15 +97,15 @@ The Shopware Payments library and all its methods should only be invoked on clie
 
 Call `window.ShopwarePayments.init()` after the script loads. Pass the shopper's current Store API session. The client keeps the context token, currency, and sales channel from that call. Call `init()` again, and render into new elements, when the token, currency, or sales channel changes.
 
-| Option                   | Value                                                                                                                                                                  |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `storefrontUrl`          | Absolute Shopware base URL, including a language prefix or subdirectory. A trailing `/store-api` is removed, so a Store API endpoint works too.                        |
-| `salesChannelId`         | 32-character hexadecimal id of the same sales channel as the access key                                                                                                |
-| `storeApi.accessKey`     | Sales channel Store API access key                                                                                                                                     |
-| `storeApi.contextToken`  | Shopper's current `sw-context-token`. Required unless `storeApi.contextSource` is `"session"`.                                                                         |
-| `storeApi.contextSource` | Optional. `"token"` is the default and sends `storeApi.contextToken`. `"session"` is for a page on the Shopware storefront session. See [Session mode](#session-mode). |
-| `currencyCode`           | Active currency ISO code, such as `EUR`                                                                                                                                |
-| `shopId`                 | The app shop id. Required here or as `data-shop-id` on the script. See [Shop id](#shop-id).                                                                            |
+| Option                   | Value                                                                                                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storefrontUrl`          | Absolute Shopware base URL, including a language prefix or subdirectory. It must not end in `/store-api`: the library appends that path itself, so remove it from a Store API endpoint. |
+| `salesChannelId`         | 32-character hexadecimal id of the same sales channel as the access key                                                                                                                 |
+| `storeApi.accessKey`     | Sales channel Store API access key                                                                                                                                                      |
+| `storeApi.contextToken`  | Shopper's current `sw-context-token`. Required unless `storeApi.contextSource` is `"session"`.                                                                                          |
+| `storeApi.contextSource` | Optional. `"token"` is the default and sends `storeApi.contextToken`. `"session"` is for a page on the Shopware storefront session. See [Session mode](#session-mode).                  |
+| `currencyCode`           | Active currency ISO code, such as `EUR`                                                                                                                                                 |
+| `shopId`                 | The app shop id. Required here or as `data-shop-id` on the script. See [Shop id](#shop-id).                                                                                             |
 
 <!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/init-inputs.ts" code lang="ts" no-name -->
 
@@ -114,7 +118,7 @@ import type { ShopwarePaymentsClient } from "./shopware-payments";
 const shopwarePayments: ShopwarePaymentsClient =
   await window.ShopwarePayments.init({
     // Shopware base URL, including a language prefix or subdirectory.
-    // A trailing /store-api is removed.
+    // It must not end in /store-api: the library appends that path itself.
     storefrontUrl: "https://shop.example/en",
     salesChannelId: "SALES_CHANNEL_ID",
     storeApi: {
@@ -122,6 +126,8 @@ const shopwarePayments: ShopwarePaymentsClient =
       contextToken: "CONTEXT_TOKEN",
     },
     currencyCode: "EUR",
+    // Required here, or as data-shop-id on the library script.
+    shopId: "YOUR_SHOP_ID",
   });
 
 export { shopwarePayments };
@@ -130,6 +136,24 @@ export { shopwarePayments };
 <!-- /automd -->
 
 A resolved `init()` promise means the client can render payment UI. It has not placed a Shopware order. Login and guest registration replace the context token. A client created before that change, such as one that rendered a footer message, keeps the earlier token and creates the PayPal order on that context, which is empty afterwards. Catch the rejection and keep the payment UI hidden. Invalid options reject with `step: "init"`. The codes and the steps that leave the UI mounted are listed under [Errors](#errors).
+
+### Shop id
+
+`init()` needs the app shop id. Pass it as `shopId`, as the snippets above do, or set it on the script as `data-shop-id`. The option wins when both are set. With neither, `init()` rejects with `step: "init"`.
+
+<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/shop-id.html" code lang="html" no-name -->
+
+```html
+<script
+  src="https://headless.shopware-payments.services.shopware.io/headless/v1/shopware-payments.js"
+  data-shop-id="YOUR_SHOP_ID"
+  crossorigin="anonymous"
+></script>
+```
+
+<!-- /automd -->
+
+The value is this shop's app shop id. Read it on the Shopware server with `bin/console system:config:get core.app.shopIdV2` and copy the `id` value. Shops that still store the previous key return it from `bin/console system:config:get core.app.shopId`. Copy `value` from that output.
 
 ### Session mode
 
@@ -152,6 +176,8 @@ const shopwarePayments: ShopwarePaymentsClient =
       contextSource: "session",
     },
     currencyCode: "EUR",
+    // Required here, or as data-shop-id on the library script.
+    shopId: "YOUR_SHOP_ID",
   });
 
 export { shopwarePayments };
@@ -213,7 +239,7 @@ Bancontact, EPS, BLIK, iDEAL, Przelewy24, and Klarna are Shopware redirect payme
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `onClick`            | Wallet and express buttons, before the provider session starts. A synchronous `false` or a throw leaves the session closed.                                                                                                                                                                                    |
 | `onBeforeSubmit`     | Card fields, from `submit()`, before the provider order is created. Returning `false`, throwing, or leaving the fields incomplete stops submission and does not call `onError`.                                                                                                                                |
-| `onValidationChange` | Card fields, when number, expiry, or CVV validity changes. Each field reports `isValid`, `isEmpty`, and `isPotentiallyValid`. `isComplete` covers all three.                                                                                                                                                   |
+| `onValidationChange` | Card fields, when number, expiry, or CVV validity changes, and Pay upon Invoice, when birth date or phone number validity changes. Each field reports `isValid`, `isEmpty`, and `isPotentiallyValid`. `isComplete` covers all fields of that surface.                                                          |
 | `onApprove`          | After the shopper approves the provider order. The result carries `providerOrderId` (the PayPal order id), `paymentResult`, and `contextToken` when the Store API session changed. In [session mode](#session-mode) there is never a `contextToken`. The Shopware order is still unplaced for a cart checkout. |
 | `onCancel`           | The shopper closes the session without approving.                                                                                                                                                                                                                                                              |
 | `onError`            | A failure inside a session that already started. Failures while `init()` or a render method is still setting up reject that promise instead. See [Errors](#errors).                                                                                                                                            |
@@ -327,24 +353,6 @@ The PayPal script is requested when the first payment surface is set up. A prelo
 
 Sandbox shops preload `https://www.sandbox.paypal.com/web-sdk/v6/core` instead. The same pattern applies to the scripts `applePay()` and `googlePay()` load: `https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js` and `https://pay.google.com/gp/p/js/pay.js`.
 
-### Shop id
-
-The app shop id can be passed as `shopId` to `init()`, or set on the script as `data-shop-id`. The option wins when both are set.
-
-<!-- automd:file src="examples/docs-code-examples/src/generated/integrations/payments/shopware-payments/shop-id.html" code lang="html" no-name -->
-
-```html
-<script
-  src="https://headless.shopware-payments.services.shopware.io/headless/v1/shopware-payments.js"
-  data-shop-id="YOUR_SHOP_ID"
-  crossorigin="anonymous"
-></script>
-```
-
-<!-- /automd -->
-
-`data-shop-id` is this shop's app shop id. Read it on the Shopware server with `bin/console system:config:get core.app.shopIdV2` and copy the `id` value. Shops that still store the previous key return it from `bin/console system:config:get core.app.shopId`. Copy `value` from that output.
-
 ## Examples
 
 The snippets below wire the client to Shopware Frontends. They pass the same inputs as the sections above.
@@ -378,12 +386,15 @@ if (
   throw new Error("Shopware session is not ready for ShopwarePayments");
 }
 
+// The Nuxt endpoint ends in /store-api. storefrontUrl is the Shopware base URL:
+// the library appends /store-api itself, so remove it here.
+const storefrontUrl = endpoint.replace(/\/store-api\/?$/, "");
+
 // This client keeps the token, currency, and sales channel below.
 // Call init() again when one of them changes, and render into new elements.
 const shopwarePayments: ShopwarePaymentsClient =
   await window.ShopwarePayments.init({
-    // Shopware base URL. A trailing /store-api on the Nuxt endpoint is removed.
-    storefrontUrl: endpoint,
+    storefrontUrl,
     salesChannelId,
     storeApi: {
       accessKey,

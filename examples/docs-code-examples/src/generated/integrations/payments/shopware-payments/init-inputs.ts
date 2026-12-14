@@ -6,7 +6,7 @@ import type { ShopwarePaymentsClient } from "./shopware-payments";
 const shopwarePayments: ShopwarePaymentsClient =
   await window.ShopwarePayments.init({
     // Shopware base URL, including a language prefix or subdirectory.
-    // A trailing /store-api is removed.
+    // It must not end in /store-api: the library appends that path itself.
     storefrontUrl: "https://shop.example/en",
     salesChannelId: "SALES_CHANNEL_ID",
     storeApi: {
@@ -14,6 +14,8 @@ const shopwarePayments: ShopwarePaymentsClient =
       contextToken: "CONTEXT_TOKEN",
     },
     currencyCode: "EUR",
+    // Required here, or as data-shop-id on the library script.
+    shopId: "YOUR_SHOP_ID",
   });
 
 export { shopwarePayments };
