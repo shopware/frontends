@@ -30,9 +30,9 @@
   "devDependencies": {
     "@nuxt/devtools": "4.3.0",
     "@shopware/api-gen": "canary",
-    "@unocss/core": "66.13.0",
+    "@unocss/core": "66.14.0",
     "typescript": "5.9.3",
-    "vue-tsc": "3.3.14",
+    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   },
