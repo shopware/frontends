@@ -1,6 +1,6 @@
 import { useCart, useSessionContext } from "#imports";
 
-import type { CartCheckout, PlacedOrderCheckout } from "./snippet-context";
+import type { CartCheckout, OrderCheckout } from "./shopware-payments";
 
 const { cart, refreshCart } = useCart();
 const { sessionContext } = useSessionContext();
@@ -22,7 +22,7 @@ const cartCheckout: CartCheckout = {
   },
 };
 
-function placedOrderCheckout(order: object): PlacedOrderCheckout {
+function placedOrderCheckout(order: Record<string, unknown>): OrderCheckout {
   return { order };
 }
 

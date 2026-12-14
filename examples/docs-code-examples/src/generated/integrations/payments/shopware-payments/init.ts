@@ -1,6 +1,6 @@
 import { useRuntimeConfig, useSessionContext } from "#imports";
 
-import type { ShopwarePaymentsClient } from "./snippet-context";
+import type { ShopwarePaymentsClient } from "./shopware-payments";
 
 const runtimeConfig = useRuntimeConfig();
 const { currency, sessionContext } = useSessionContext();
@@ -22,12 +22,15 @@ if (
   throw new Error("Shopware session is not ready for ShopwarePayments");
 }
 
+// The Nuxt endpoint ends in /store-api. storefrontUrl is the Shopware base URL:
+// the library appends /store-api itself, so remove it here.
+const storefrontUrl = endpoint.replace(/\/store-api\/?$/, "");
+
 // This client keeps the token, currency, and sales channel below.
 // Call init() again when one of them changes, and render into new elements.
 const shopwarePayments: ShopwarePaymentsClient =
   await window.ShopwarePayments.init({
-    // Shopware base URL. A trailing /store-api on the Nuxt endpoint is removed.
-    storefrontUrl: endpoint,
+    storefrontUrl,
     salesChannelId,
     storeApi: {
       accessKey,

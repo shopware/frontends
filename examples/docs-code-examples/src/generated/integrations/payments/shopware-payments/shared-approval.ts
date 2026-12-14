@@ -7,7 +7,7 @@ import {
 } from "#imports";
 
 import { shopwarePayments } from "./init";
-import type { ApprovalResult } from "./snippet-context";
+import type { ApprovalResult } from "./shopware-payments";
 
 const { apiClient } = useShopwareContext();
 const { refreshSessionContext } = useSessionContext();

@@ -4,7 +4,8 @@ import type { Schemas } from "#shopware";
 import { placedOrderCheckout } from "./checkout";
 import { shopwarePayments } from "./init";
 import { onError } from "./on-error";
-import { requireElement, type ApprovalResult } from "./snippet-context";
+import type { ApprovalResult } from "./shopware-payments";
+import { requireElement } from "./snippet-context";
 
 const { apiClient } = useShopwareContext();
 

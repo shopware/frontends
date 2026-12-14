@@ -1,4 +1,4 @@
-import type { ShopwarePaymentsError } from "./snippet-context";
+import type { ShopwarePaymentsError } from "./shopware-payments";
 
 function onError(error: ShopwarePaymentsError) {
   const setupFailed =
