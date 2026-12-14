@@ -23,10 +23,10 @@
   "devDependencies": {
     "@types/js-cookie": "3.0.6",
     "@types/node": "22.13.14",
-    "@unocss/nuxt": "66.13.0",
+    "@unocss/nuxt": "66.14.0",
     "@vueuse/core": "15.1.0",
     "typescript": "5.9.3",
-    "vue-tsc": "3.3.14",
+    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }
