@@ -14,7 +14,7 @@ jobs:
           node-version: "24"
           cache: "pnpm"
       - name: Audit URLs using Lighthouse
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           # No `urls:` here on purpose: the action overrides the config file's
           # `collect.url` with it, and two copies of the list only drift apart.
