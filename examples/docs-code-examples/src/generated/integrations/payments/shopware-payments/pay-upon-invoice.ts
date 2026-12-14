@@ -49,6 +49,8 @@ async function payByInvoice() {
   let order: Awaited<ReturnType<typeof createOrder>>;
 
   try {
+    // Another surface on the page may have selected its own method since.
+    await setPaymentMethod({ id: PAY_UPON_INVOICE_METHOD_ID });
     order = await createOrder();
   } catch (error) {
     console.error("ShopwarePayments could not place the order", error);
