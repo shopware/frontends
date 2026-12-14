@@ -42,11 +42,11 @@
   "dependencies": {
     "@iconify-json/carbon": "1.2.30",
     "@shopware/design-tokens": "workspace:*",
-    "@unocss/nuxt": "66.13.0",
-    "@unocss/core": "66.13.0",
-    "@unocss/preset-wind3": "66.13.0",
-    "@unocss/runtime": "66.13.0",
-    "unocss": "66.13.0"
+    "@unocss/nuxt": "66.14.0",
+    "@unocss/core": "66.14.0",
+    "@unocss/preset-wind3": "66.14.0",
+    "@unocss/runtime": "66.14.0",
+    "unocss": "66.14.0"
   },
   "devDependencies": {
     "@nuxt/schema": "4.7.1",
