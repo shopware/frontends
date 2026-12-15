@@ -17,15 +17,15 @@ Collection of common issues you may run into while working with Shopware Composa
 
 ## Which SalesChannel type to use for Composable Frontends?
 
-Use a **Headless** sales channel. From Shopware 6.7.15.0, it gets SEO URLs for products, categories and landing pages, the same as on a Storefront sales channel.
+Use a **Headless** sales channel. From Shopware 6.7.15.0, it gets SEO URLs for products, categories and landing pages, the same as on a Storefront sales channel. The customer group registration page gets its SEO URL from 6.7.17.0.
 
 Shopware creates them only for a language with an **External storefront** domain:
 
 1. In the Administration, open the sales channel. In the **Domains** card, add a domain with the public URL of your frontend for each language, for example `https://shop.example.com` and `https://shop.example.com/de-DE`.
-2. Turn on **External storefront** for one domain per language. A language without it gets no SEO URLs and no sitemap.
+2. Turn on **External storefront** for one domain per language. A language without it gets no SEO URLs and no sitemap, see [Sitemap](../guides/features/sitemap.html#sales-channel-domain).
 3. Open **Settings > System > Caches & indexes** and click **Update indexes**. The setting alone does not create SEO URLs for existing products and categories.
 
-These SEO URLs use `store-api.*` route names. Frontends maps them for you, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases).
+These SEO URLs use `store-api.*` route names. Frontends maps them from `@shopware/composables` 1.15.0 and `@shopware/helpers` 1.9.0, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases).
 
 On Shopware before 6.7.15.0, use the **Storefront** type. There, products and categories from a headless sales channel come without SEO URLs, so the frontend links to technical URLs like `/detail/<id>`.
 
