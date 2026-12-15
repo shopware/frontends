@@ -142,8 +142,8 @@ Next.js code: 16.4 differs from most training data (Cache Components,
   `seoResolver` (an in-memory LRU per instance) before a catalog path renders:
   - another spelling, a superseded URL (`isCanonical` is `NULL`, not `false`,
     on old rows) and a technical path with an SEO URL get a 301, trailing
-    slash kept (Vue drops it and then misses its own lookup). A 301 that
-    leaves the origin, or to a stored path with a backslash or control
+    slash kept: category paths end in `/` and the lookup is exact. A 301
+    that leaves the origin, or to a stored path with a backslash or control
     character, is never sent;
   - a miss is rewritten to `(shop)/sw/not-found`, which only calls
     `notFound()`, for a real 404;
@@ -549,9 +549,11 @@ Next.js code: 16.4 differs from most training data (Cache Components,
   page with `?redirect=`.
 - Tests replace `useCustomer` with `vi.mock` and
   `customer/fakeCustomer.fixture.ts`.
-- Customer-group registration has no technical path, and Shopware generates
-  its SEO URL only for storefront-type sales channels. The introduction is
-  rendered sanitized through `renderRichText`, unlike Vue's raw `v-html`.
+- Customer-group registration: the Administration hands merchants the
+  technical path `/customer-group-registration/<id>`, so it must keep
+  working. Headless sales channels get its SEO URL only from Shopware
+  6.7.17.0. The introduction is rendered sanitized through
+  `renderRichText`, unlike Vue's raw `v-html`.
   `companyOnly` is not enforced by the backend.
 - Registration settings: `birthYearMax` is computed on the server so SSR and
   hydration agree. The birthday is all or none and a real date, because the

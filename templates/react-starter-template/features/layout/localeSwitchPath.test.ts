@@ -162,6 +162,10 @@ describe("resolveLocaleSwitchPath", () => {
     ["frontend.navigation.page", "/de-DE/navigation/entity-1"],
     ["frontend.detail.page", "/de-DE/detail/entity-1"],
     ["frontend.landing.page", "/de-DE/landingPage/entity-1"],
+    [
+      "frontend.account.customer-group-registration.page",
+      "/de-DE/customer-group-registration/entity-1",
+    ],
   ])(
     "falls back to the technical path of a %s without an SEO URL in the chosen language",
     async (routeName, expected) => {
@@ -205,8 +209,8 @@ describe("resolveLocaleSwitchPath", () => {
       languageId === "language-en"
         ? [
             {
-              routeName: "frontend.account.customer-group-registration.page",
-              foreignKey: "group-1",
+              routeName: "frontend.custom.page",
+              foreignKey: "entity-1",
               seoPathInfo: "Wholesale/",
             },
           ]

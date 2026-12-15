@@ -11,7 +11,7 @@ import type { Schemas } from "#shopware";
 const { resolvePath } = useNavigationSearch();
 const route = useRoute();
 const { locale } = useI18n();
-const localePath = useLocalePath();
+const { formatLink } = useInternationalization(useLocalePath());
 
 const localeRootPath = `/${locale.value}`;
 const routePath =
@@ -55,7 +55,7 @@ const canonicalPath = getCanonicalPathForTechnicalPath(
   seoResult.value,
 );
 const canonicalRedirectTarget = canonicalPath
-  ? localePath({ path: canonicalPath, query: route.query })
+  ? formatLink({ path: canonicalPath, query: route.query })
   : null;
 
 if (canonicalRedirectTarget) {

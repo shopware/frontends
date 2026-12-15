@@ -33,6 +33,17 @@ const mockedResponse = {
   apiAlias: "seo_url",
 };
 
+function pathInfoFilter(technicalPath: string, headlessPath: string) {
+  return {
+    type: "multi",
+    operator: "or",
+    queries: [
+      { type: "equals", field: "pathInfo", value: technicalPath },
+      { type: "equals", field: "pathInfo", value: headlessPath },
+    ],
+  };
+}
+
 describe("useNavigationSearch", () => {
   it("should resolve path from api response", async () => {
     const { vm, injections } = useSetup(useNavigationSearch);
@@ -93,11 +104,7 @@ describe("useNavigationSearch", () => {
       expect.objectContaining({
         body: {
           filter: [
-            {
-              type: "equals",
-              field: "pathInfo",
-              value: "/landingPage/test",
-            },
+            pathInfoFilter("/landingPage/test", "/store-api/landing-page/test"),
           ],
         },
       }),
@@ -116,11 +123,106 @@ describe("useNavigationSearch", () => {
       expect.stringContaining("readSeoUrl"),
       expect.objectContaining({
         body: {
+          filter: [pathInfoFilter("/detail/test", "/store-api/product/test")],
+        },
+      }),
+    );
+  });
+  it("should resolve technical url to the SEO URL of a headless sales channel", async () => {
+    const { vm, injections } = useSetup(useNavigationSearch);
+    injections.apiClient.invoke.mockResolvedValue({
+      data: {
+        elements: [
+          {
+            ...mockedResponse,
+            routeName: "store-api.product.detail",
+            pathInfo: "/store-api/product/e05e9340aff4484f9009646dfd572df9",
+          },
+        ],
+      },
+    });
+
+    await expect(
+      vm.resolvePath("/detail/e05e9340aff4484f9009646dfd572df9"),
+    ).resolves.toMatchObject({
+      routeName: "frontend.detail.page",
+      foreignKey: "e05e9340aff4484f9009646dfd572df9",
+      seoPathInfo: "Fred-3-Burner-Gas-Grill/941044",
+    });
+    expect(injections.apiClient.invoke).toHaveBeenCalledWith(
+      expect.stringContaining("readSeoUrl"),
+      expect.objectContaining({
+        body: {
+          filter: [
+            pathInfoFilter(
+              "/detail/e05e9340aff4484f9009646dfd572df9",
+              "/store-api/product/e05e9340aff4484f9009646dfd572df9",
+            ),
+          ],
+        },
+      }),
+    );
+  });
+  it("should map the customer group registration route of a headless sales channel", async () => {
+    const { vm, injections } = useSetup(useNavigationSearch);
+    injections.apiClient.invoke.mockResolvedValue({
+      data: {
+        elements: [
+          {
+            ...mockedResponse,
+            routeName: "store-api.customer-group-registration.config",
+            foreignKey: "group-id",
+            pathInfo: "/store-api/customer-group-registration/config/group-id",
+            seoPathInfo: "Trade-account",
+          },
+        ],
+      },
+    });
+
+    await expect(vm.resolvePath("/Trade-account")).resolves.toMatchObject({
+      routeName: "frontend.account.customer-group-registration.page",
+      foreignKey: "group-id",
+    });
+  });
+  it("should resolve a technical customer group registration url", async () => {
+    const { vm, injections } = useSetup(useNavigationSearch);
+    injections.apiClient.invoke.mockResolvedValue({ data: { elements: [] } });
+
+    await expect(
+      vm.resolvePath("/customer-group-registration/group-id"),
+    ).resolves.toMatchObject({
+      routeName: "frontend.account.customer-group-registration.page",
+      foreignKey: "group-id",
+    });
+    expect(injections.apiClient.invoke).toHaveBeenCalledWith(
+      expect.stringContaining("readSeoUrl"),
+      expect.objectContaining({
+        body: {
+          filter: [
+            pathInfoFilter(
+              "/customer-group-registration/group-id",
+              "/store-api/customer-group-registration/config/group-id",
+            ),
+          ],
+        },
+      }),
+    );
+  });
+  it("should look up a CMS page path by its technical form only", async () => {
+    const { vm, injections } = useSetup(useNavigationSearch);
+    injections.apiClient.invoke.mockResolvedValue({ data: { elements: [] } });
+
+    await vm.resolvePath("/page/cms/cms-page-id");
+
+    expect(injections.apiClient.invoke).toHaveBeenCalledWith(
+      expect.stringContaining("readSeoUrl"),
+      expect.objectContaining({
+        body: {
           filter: [
             {
               type: "equals",
               field: "pathInfo",
-              value: "/detail/test",
+              value: "/page/cms/cms-page-id",
             },
           ],
         },
@@ -148,11 +250,10 @@ describe("useNavigationSearch", () => {
       expect.objectContaining({
         body: {
           filter: [
-            {
-              type: "equals",
-              field: "pathInfo",
-              value: "/navigation/12b149be1e924fc45e4e43b5cdc49225",
-            },
+            pathInfoFilter(
+              "/navigation/12b149be1e924fc45e4e43b5cdc49225",
+              "/store-api/category/12b149be1e924fc45e4e43b5cdc49225",
+            ),
           ],
         },
       }),
@@ -187,11 +288,10 @@ describe("useNavigationSearch", () => {
       expect.objectContaining({
         body: {
           filter: [
-            {
-              type: "equals",
-              field: "pathInfo",
-              value: "/navigation/12b149be1e924fc45e4e43b5cdc49225",
-            },
+            pathInfoFilter(
+              "/navigation/12b149be1e924fc45e4e43b5cdc49225",
+              "/store-api/category/12b149be1e924fc45e4e43b5cdc49225",
+            ),
           ],
         },
       }),

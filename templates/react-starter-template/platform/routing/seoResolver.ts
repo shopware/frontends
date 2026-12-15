@@ -1,6 +1,7 @@
 import { encodeForQuery } from "@shopware/api-client/helpers";
 import {
   getFrontendRouteName,
+  getHeadlessPathInfo,
   getRouteFromPathInfo,
   isTechnicalPath,
   normalizePath,
@@ -127,9 +128,19 @@ async function resolveTechnicalPath(
 ): Promise<SeoResolution> {
   const route = getRouteFromPathInfo(decoded);
   if (!route || !ENTITY_ID.test(route.foreignKey)) return NOT_FOUND;
+  const pathInfo = normalizePath(decoded);
+  const headlessPathInfo = getHeadlessPathInfo(decoded);
   const [canonical] = await lookup(
     client,
-    [{ type: "equals", field: "pathInfo", value: normalizePath(decoded) }],
+    [
+      headlessPathInfo
+        ? {
+            type: "equalsAny",
+            field: "pathInfo",
+            value: [pathInfo, headlessPathInfo],
+          }
+        : { type: "equals", field: "pathInfo", value: pathInfo },
+    ],
     1,
   );
   if (typeof canonical?.seoPathInfo !== "string") return FOUND;

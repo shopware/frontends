@@ -73,7 +73,7 @@ const steps = [
     title: "Composable",
     action: "Derive from the shape",
     detail:
-      "With no match, getRouteFromPathInfo maps the three known technical prefixes to a route name and an id. Anything else resolves to null.",
+      "With no match, getRouteFromPathInfo maps the known technical prefixes to a route name and an id. Anything else resolves to null.",
     code: "getRouteFromPathInfo('/detail/abc') // frontend.detail.page",
     state: "synthetic SeoUrl",
     typeKeys: ['Schemas["SeoUrl"]'],
@@ -228,7 +228,7 @@ import type { Schemas } from "#shopware";
 const { resolvePath } = useNavigationSearch();
 const route = useRoute();
 const { locale } = useI18n();
-const localePath = useLocalePath();
+const { formatLink } = useInternationalization(useLocalePath());
 
 const localeRootPath = `/${locale.value}`;
 const routePath =
@@ -272,7 +272,7 @@ const canonicalPath = getCanonicalPathForTechnicalPath(
   seoResult.value,
 );
 const canonicalRedirectTarget = canonicalPath
-  ? localePath({ path: canonicalPath, query: route.query })
+  ? formatLink({ path: canonicalPath, query: route.query })
   : null;
 
 if (canonicalRedirectTarget) {
@@ -342,14 +342,17 @@ The lookup changes nothing on the session. Whether it travels as a POST body or 
 - `resolvePath("/")` issues no request. Debugging a wrong home page means looking at the session context, not at the SEO URL table.
 - A SEO path is filtered with the leading slash removed (`path.substring(1)`), a technical path with its trailing slash removed by `normalizePath`. Sending the wrong form matches nothing.
 - With `cacheableReads: true`, a fresh guest's lookup is `readSeoUrlGet get /seo-url`, so a network assertion or a proxy rule written against `POST /seo-url` sees nothing for that guest.
-- `getRouteFromPathInfo` recognises exactly four prefixes: `/navigation/`, `/detail/`, `/landingPage/` and `/page/cms/`. It returns `null` when the remainder is empty or contains another slash.
+- `getRouteFromPathInfo` recognises five prefixes: `/navigation/`, `/detail/`, `/landingPage/`, `/page/cms/` and `/customer-group-registration/`. It returns `null` when the remainder is empty or contains another slash.
 - `/page/cms/<id>` is a standalone CMS layout, Shopware's `frontend.cms.page.full` route. Layouts that are not assigned to a category or landing page, like the legal pages from the basic information settings, have no SEO URL, so this path always resolves through the fallback. Shopware links them this way, for example in `llms.txt`. `vue-starter-template` renders them with `FrontendCmsPageFull`, which loads the layout through `readCms post /cms/{id}` and marks the page `noindex`, as the Storefront does.
+- `/customer-group-registration/<id>` is the registration form of a customer group, Shopware's `frontend.account.customer-group-registration.page` route. The Administration shows this path as the group's technical URL, so merchants share it. Like the other technical paths, it redirects to the SEO URL of the form.
 - The fallback resolution is synthetic: it has a `routeName` and a `foreignKey` and no `seoPathInfo`. `getCanonicalPathForTechnicalPath` returns `null` for it, so no redirect happens.
 - `getCanonicalPathForTechnicalPath` also returns `null` for SEO paths and for a mapping whose target is itself technical. Only a genuine technical-to-SEO mapping produces a redirect.
 - The redirect uses `301`. Getting the condition wrong caches the wrong target in browsers and CDNs.
+- The redirect keeps the trailing slash of the SEO path. Category SEO paths end in `/` and the lookup matches `seoPathInfo` exactly, so `/Sofas` returns a `404` where `/Sofas/` resolves. `localePath` from `@nuxtjs/i18n` drops the slash, so the example builds the target with `formatLink`, which keeps it.
 - `routeName` is pascal-cased into a component name, and `resolveComponent` only finds components registered `global: true`. It returns the name string rather than throwing when nothing matches, which is why the example compares the result against the name and turns a miss into a `404`.
 - The generated `SeoUrl` type limits `routeName` to the three names Shopware ships — `frontend.detail.page`, `frontend.navigation.page` and `frontend.landing.page` — and `vue-starter-template` has one global component for each, plus `FrontendCmsPageFull` for the `/page/cms/<id>` fallback. The schema describes the field as a route registered in the application's router, though, so a route name outside that set, such as one an extension registers, has no page component and ends in the same `404` until you add one.
-- Headless (API type) sales channels store their SEO URLs under `store-api.*` route names: `store-api.product.detail`, `store-api.category.detail` and `store-api.landing-page.detail`. `resolvePath` maps them to their `frontend.*` equivalents, so the same page components serve both sales channel types. If you query `/seo-url` yourself, apply the same mapping with `getFrontendRouteName` from `@shopware/helpers`.
+- Headless (API type) sales channels store their SEO URLs under `store-api.*` route names: `store-api.product.detail`, `store-api.category.detail`, `store-api.landing-page.detail` and, from Shopware 6.7.17.0, `store-api.customer-group-registration.config`. `resolvePath` maps them to their `frontend.*` equivalents, so the same page components serve both sales channel types. If you query `/seo-url` yourself, apply the same mapping with `getFrontendRouteName` from `@shopware/helpers`.
+- Their `pathInfo` differs too: `/store-api/product/<id>` instead of `/detail/<id>`. For a technical path, `resolvePath` filters on both forms, so the redirect to the SEO URL works on both sales channel types. `getHeadlessPathInfo` from `@shopware/helpers` returns the headless form.
 - `resolveUrl` throws `URL Input too long` for input over 2083 characters. It was added as a guard against a polynomial regular expression; the anchored pattern is linear, and the throw stays so existing callers see no change. It is not a validation error to surface: `CmsElementText` catches it through `getOptionsFromNode`, logs it and renders the link without an `href`.
 - `resolveUrl` only touches URLs that match `^[a-zA-Z0-9-]+/navigation/[a-zA-Z0-9]+` as a whole, optionally followed by a `?` or `#` suffix, and returns everything else unchanged — including a `/detail/<id>` link, and including `/navigation/<id>` and `/en/navigation/<id>`, which start with a slash, have no segment before it for the pattern to match and so never get the prefix. Because the first segment cannot contain `:` or `/`, an absolute, protocol-relative, `mailto:` or `tel:` URL is never rewritten, and the result always starts with `navigation/`, so it cannot carry a scheme.
 - The `history.state` shortcut keys off the field, not its provenance: `[...all].vue` takes it whenever a client-side navigation to a non-technical path carries `history.state.routeName`, and reads `foreignKey` alongside it without requiring it. A plain `<NuxtLink to="/my-category">` therefore still takes the lookup, while anything that writes that state skips it — including a link that sets `routeName` alone, whose resolution then trips the `404` guard on click and resolves fine on reload. `getProductRoute` and `getCategoryRoute` are what write the pair in practice, and both can emit a `routeName` with an undefined `foreignKey` — `getProductRoute` takes an optional product, and `getCategoryRoute` reads `internalLink` for a `product` or `landing_page` link. That is why the example above guards on both fields.
