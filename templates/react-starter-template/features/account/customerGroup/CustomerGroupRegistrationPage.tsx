@@ -4,7 +4,6 @@ import { RegistrationForm } from "@/features/account/components/RegistrationForm
 import { loadRegistrationReferences } from "@/features/account/registrationReferences";
 import { localePrefix } from "@/i18n/config";
 import type { Locale } from "@/i18n/config";
-import { notFoundOn404 } from "@/platform/shopware/errors";
 import { loadCountryOptions } from "@/platform/shopware/loadCountryOptions";
 import { readCustomerGroupRegistration } from "@/platform/shopware/reads/customerGroupRegistration";
 import { resolveContentLanguage } from "@/platform/shopware/reads/languages";
@@ -22,9 +21,7 @@ export async function CustomerGroupRegistrationPage({
 }: CustomerGroupRegistrationPageProps) {
   const [group, countryOptions, references, { contentLang }] =
     await Promise.all([
-      readCustomerGroupRegistration(customerGroupId, languageId).catch(
-        notFoundOn404,
-      ),
+      readCustomerGroupRegistration(customerGroupId, languageId),
       loadCountryOptions(locale, "CustomerGroupRegistration"),
       loadRegistrationReferences(locale),
       resolveContentLanguage(locale),
