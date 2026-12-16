@@ -1,5 +1,19 @@
 # @shopware/helpers
 
+## 1.11.0
+
+### Minor Changes
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - Support the customer group registration page. `getFrontendRouteName` maps its headless route name `store-api.customer-group-registration.config`. `getRouteFromPathInfo` and `getHeadlessPathInfo` know its technical path `/customer-group-registration/<id>`, which the Administration shows to merchants.
+
+  `isTechnicalPath` now returns `true` for paths under `/customer-group-registration/`. The types `RouteNameFromPathInfo` and `HeadlessRouteName` get the new route names, so an exhaustive `switch` over them needs a new case.
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - Add `getHeadlessPathInfo`. It returns the `pathInfo` that a headless sales channel stores for a technical path, for example `/store-api/product/<id>` for `/detail/<id>`.
+
+### Patch Changes
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - `getCanonicalPathForTechnicalPath` keeps the trailing slash of the SEO path. Category SEO paths end in `/`, so a redirect from `/navigation/<id>` went to `/Sofas` instead of `/Sofas/` and showed a 404. Build the redirect target with `formatLink` from `useInternationalization(useLocalePath())`: `localePath` from `@nuxtjs/i18n` 10.8 and later removes the slash again.
+
 ## 1.10.0
 
 ### Minor Changes
