@@ -23,11 +23,13 @@ Shopware creates them only for a language with an **External storefront** domain
 
 1. In the Administration, open the sales channel. In the **Domains** card, add a domain with the public URL of your frontend for each language, for example `https://shop.example.com` and `https://shop.example.com/de-DE`.
 2. Turn on **External storefront** for one domain per language. A language without it gets no SEO URLs and no sitemap, see [Sitemap](../guides/features/sitemap.html#sales-channel-domain).
-3. Open **Settings > System > Caches & indexes** and click **Update indexes**. The setting alone does not create SEO URLs for existing products and categories.
+3. Open **Settings > System > Caches & indexes** and click **Update indexes**. The setting alone does not create SEO URLs for existing products, categories and landing pages.
 
-These SEO URLs use `store-api.*` route names. Frontends maps them from `@shopware/composables` 1.15.0 and `@shopware/helpers` 1.9.0, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases).
+These SEO URLs use `store-api.*` route names. Frontends maps the product, category and landing page names from `@shopware/composables` 1.15.0 and `@shopware/helpers` 1.9.0, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases).
 
 On Shopware before 6.7.15.0, use the **Storefront** type. There, products and categories from a headless sales channel come without SEO URLs, so the frontend links to technical URLs like `/detail/<id>`.
+
+A **Storefront** sales channel that you already use keeps working. You do not have to switch.
 
 ## The access token for the store API is public visible?
 
