@@ -22,7 +22,7 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 
 | Folder          | Covers                                          |
 | --------------- | ----------------------------------------------- |
-| `navigation`    | error pages, client-side routing                |
+| `navigation`    | error pages, redirects, client-side routing     |
 | `catalog`       | category listing, search                        |
 | `product`       | variants, reviews                               |
 | `cart`          | adding to the cart                              |
