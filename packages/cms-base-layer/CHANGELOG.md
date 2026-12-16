@@ -1,5 +1,14 @@
 # @shopware/cms-base-layer
 
+## 4.1.3
+
+### Patch Changes
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - The customer group registration page answers 404 for an unknown or invalid customer group id. Before, it showed an empty page with status 200.
+- Updated dependencies [[`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672)]:
+  - @shopware/helpers@1.11.0
+  - @shopware/composables@1.15.2
+
 ## 4.1.2
 
 ### Patch Changes
