@@ -25,11 +25,11 @@ Shopware creates them only for a language with an **External storefront** domain
 2. Turn on **External storefront** for one domain per language. A language without it gets no SEO URLs and no sitemap, see [Sitemap](../guides/features/sitemap.html#sales-channel-domain).
 3. Open **Settings > System > Caches & indexes** and click **Update indexes**. The setting alone does not create SEO URLs for existing products, categories and landing pages.
 
-These SEO URLs use `store-api.*` route names. Frontends maps the product, category and landing page names from `@shopware/composables` 1.15.0 and `@shopware/helpers` 1.9.0, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases).
+These SEO URLs use `store-api.*` route names. Frontends maps the product, category and landing page names from `@shopware/composables` 1.15.0 and `@shopware/helpers` 1.9.0, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases). The registration page, and the redirect from a technical URL like `/detail/<id>` to its SEO URL, work from `@shopware/composables` 1.15.2 and `@shopware/helpers` 1.11.0.
 
-On Shopware before 6.7.15.0, use the **Storefront** type. There, products and categories from a headless sales channel come without SEO URLs, so the frontend links to technical URLs like `/detail/<id>`.
+On Shopware before 6.7.15.0, use the **Storefront** type. On those versions, products, categories and landing pages of a headless sales channel come without SEO URLs, so the frontend links to technical URLs like `/detail/<id>`.
 
-A **Storefront** sales channel that you already use keeps working. You do not have to switch.
+A **Storefront** sales channel that you already use keeps working. You do not have to switch. Keep the **Storefront** type if you use **Log in as customer** in the Administration. It is not available for headless sales channels.
 
 ## The access token for the store API is public visible?
 
