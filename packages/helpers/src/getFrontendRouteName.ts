@@ -2,6 +2,8 @@ const HEADLESS_ROUTE_NAME_MAP = {
   "store-api.product.detail": "frontend.detail.page",
   "store-api.category.detail": "frontend.navigation.page",
   "store-api.landing-page.detail": "frontend.landing.page",
+  "store-api.customer-group-registration.config":
+    "frontend.account.customer-group-registration.page",
 } as const;
 
 export type HeadlessRouteName = keyof typeof HEADLESS_ROUTE_NAME_MAP;

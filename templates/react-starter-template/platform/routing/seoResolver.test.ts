@@ -183,6 +183,20 @@ describe("createSeoResolver for SEO paths", () => {
     });
   });
 
+  it("renders a headless sales channel's customer group registration page", async () => {
+    const { resolver } = setup(() => [
+      {
+        routeName: "store-api.customer-group-registration.config",
+        foreignKey: ID,
+        seoPathInfo: "Trade-account",
+      },
+    ]);
+
+    await expect(resolver.resolve("/Trade-account", null)).resolves.toEqual({
+      type: "found",
+    });
+  });
+
   it("does not render route names the storefront has no page for", async () => {
     const { resolver } = setup(() => [
       { routeName: "frontend.unknown.page", foreignKey: ID, seoPathInfo: "x" },
@@ -253,7 +267,68 @@ describe("createSeoResolver for technical paths", () => {
       { type: "redirect", path: "/Clothing/" },
     );
     expect(lookups[0]?.criteria.filter).toEqual([
-      { type: "equals", field: "pathInfo", value: `/navigation/${ID}` },
+      {
+        type: "equalsAny",
+        field: "pathInfo",
+        value: [`/navigation/${ID}`, `/store-api/category/${ID}`],
+      },
+    ]);
+  });
+
+  it("redirects to the SEO URL of a headless sales channel", async () => {
+    const headlessRow = {
+      routeName: "store-api.product.detail",
+      foreignKey: ID,
+      seoPathInfo: "Shirt/SW-100",
+      pathInfo: `/store-api/product/${ID}`,
+    };
+    const { resolver } = setup((criteria) =>
+      JSON.stringify(criteria.filter).includes(headlessRow.pathInfo)
+        ? [headlessRow]
+        : [],
+    );
+
+    await expect(resolver.resolve(`/detail/${ID}`, null)).resolves.toEqual({
+      type: "redirect",
+      path: "/Shirt/SW-100",
+    });
+  });
+
+  it.each([
+    `/customer-group-registration/${ID}`,
+    `/store-api/customer-group-registration/config/${ID}`,
+  ])(
+    "redirects a registration path to the SEO URL stored under %s",
+    async (pathInfo) => {
+      const row = {
+        routeName: "frontend.account.customer-group-registration.page",
+        foreignKey: ID,
+        seoPathInfo: "Trade-account",
+        pathInfo,
+      };
+      const { resolver } = setup((criteria) =>
+        criteria.filter.some(
+          (filter) =>
+            filter.field === "pathInfo" &&
+            Array.isArray(filter.value) &&
+            filter.value.includes(pathInfo),
+        )
+          ? [row]
+          : [],
+      );
+
+      await expect(
+        resolver.resolve(`/customer-group-registration/${ID}`, null),
+      ).resolves.toEqual({ type: "redirect", path: "/Trade-account" });
+    },
+  );
+
+  it("looks up a CMS page path by its technical form only", async () => {
+    const { resolver, lookups } = setup(() => []);
+
+    await resolver.resolve(`/page/cms/${ID}`, null);
+    expect(lookups[0]?.criteria.filter).toEqual([
+      { type: "equals", field: "pathInfo", value: `/page/cms/${ID}` },
     ]);
   });
 

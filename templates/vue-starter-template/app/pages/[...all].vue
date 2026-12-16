@@ -7,7 +7,11 @@ import { pascalCase } from "scule";
 import { computed, resolveComponent } from "vue";
 import type { Ref } from "vue";
 
-import { useNavigationContext, useNavigationSearch } from "#imports";
+import {
+  useInternationalization,
+  useNavigationContext,
+  useNavigationSearch,
+} from "#imports";
 import type { Schemas } from "#shopware";
 
 defineOptions({
@@ -17,7 +21,7 @@ defineOptions({
 const { resolvePath } = useNavigationSearch();
 const route = useRoute();
 const { locale } = useI18n();
-const localePath = useLocalePath();
+const { formatLink } = useInternationalization(useLocalePath());
 const localeRootPath = `/${locale.value}`;
 const routePath =
   route.path === localeRootPath
@@ -48,7 +52,7 @@ const canonicalPath = getCanonicalPathForTechnicalPath(
   seoResult.value,
 );
 const canonicalRedirectTarget = canonicalPath
-  ? localePath({ path: canonicalPath, query: route.query })
+  ? formatLink({ path: canonicalPath, query: route.query })
   : null;
 
 if (canonicalRedirectTarget) {

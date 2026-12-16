@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getCanonicalPathForTechnicalPath,
+  getHeadlessPathInfo,
   getRouteFromPathInfo,
   isTechnicalPath,
   isTechnicalUrl,
@@ -13,6 +14,7 @@ describe("getRouteFromPathInfo", () => {
     expect(isTechnicalPath("/detail/abc/")).toBe(true);
     expect(isTechnicalPath("/landingPage/landing-1")).toBe(true);
     expect(isTechnicalPath("/page/cms/cms-page-1")).toBe(true);
+    expect(isTechnicalPath("/customer-group-registration/group-1")).toBe(true);
   });
 
   it("returns false for non-technical path", () => {
@@ -47,6 +49,15 @@ describe("getRouteFromPathInfo", () => {
     });
   });
 
+  it("returns customer group registration route info", () => {
+    expect(
+      getRouteFromPathInfo("/customer-group-registration/group-1"),
+    ).toEqual({
+      routeName: "frontend.account.customer-group-registration.page",
+      foreignKey: "group-1",
+    });
+  });
+
   it("returns null for a CMS page path without an id", () => {
     expect(getRouteFromPathInfo("/page/cms/")).toBeNull();
   });
@@ -65,6 +76,27 @@ describe("getRouteFromPathInfo", () => {
   it("returns null for invalid technical path with extra segments", () => {
     expect(getRouteFromPathInfo("/navigation/123/extra")).toBeNull();
   });
+});
+
+describe("getHeadlessPathInfo", () => {
+  it.each([
+    ["/detail/product-id", "/store-api/product/product-id"],
+    ["/navigation/category-id/", "/store-api/category/category-id"],
+    ["/landingPage/landing-id", "/store-api/landing-page/landing-id"],
+    [
+      "/customer-group-registration/group-id",
+      "/store-api/customer-group-registration/config/group-id",
+    ],
+  ])("maps %s to %s", (path, headlessPathInfo) => {
+    expect(getHeadlessPathInfo(path)).toBe(headlessPathInfo);
+  });
+
+  it.each(["/page/cms/cms-page-id", "/Product/Example", "/detail/a/b"])(
+    "returns null for %s",
+    (path) => {
+      expect(getHeadlessPathInfo(path)).toBeNull();
+    },
+  );
 });
 
 describe("isTechnicalUrl", () => {
@@ -91,6 +123,11 @@ describe("getCanonicalPathForTechnicalPath", () => {
     ["/navigation/category-id", "Category/Outdoor", "/Category/Outdoor"],
     ["/detail/product-id", "Product/Example", "/Product/Example"],
     ["/landingPage/landing-id", "Campaign/Summer", "/Campaign/Summer"],
+    [
+      "/customer-group-registration/group-id",
+      "Trade-account",
+      "/Trade-account",
+    ],
   ])(
     "resolves mapped technical path %s",
     (technicalPath, seoPathInfo, expectedPath) => {
@@ -100,12 +137,20 @@ describe("getCanonicalPathForTechnicalPath", () => {
     },
   );
 
-  it("normalizes leading and trailing slashes in the SEO path", () => {
+  it("removes a leading slash of the SEO path", () => {
     expect(
       getCanonicalPathForTechnicalPath("/detail/product-id/", {
-        seoPathInfo: "/Product/Example/",
+        seoPathInfo: "/Product/Example",
       }),
     ).toBe("/Product/Example");
+  });
+
+  it("keeps the trailing slash of a category SEO path", () => {
+    expect(
+      getCanonicalPathForTechnicalPath("/navigation/category-id", {
+        seoPathInfo: "Category/Outdoor/",
+      }),
+    ).toBe("/Category/Outdoor/");
   });
 
   it.each([undefined, {}, { seoPathInfo: undefined }, { seoPathInfo: null }])(

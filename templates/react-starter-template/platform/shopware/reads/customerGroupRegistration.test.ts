@@ -164,15 +164,22 @@ describe("readCustomerGroupRegistration", () => {
     );
   });
 
-  it("lets a 404 for an inactive or foreign group reach the caller", async () => {
-    const notFound = apiClientError(
-      [{ code: "CUSTOMER_GROUP_REGISTRATION_NOT_FOUND" }],
-      404,
+  it("renders the not-found page for an unknown, inactive or foreign group", async () => {
+    invoke.mockRejectedValue(
+      apiClientError([{ code: "CUSTOMER_GROUP_REGISTRATION_NOT_FOUND" }], 404),
     );
-    invoke.mockRejectedValue(notFound);
 
-    await expect(readCustomerGroupRegistration("missing", null)).rejects.toBe(
-      notFound,
+    await expect(
+      readCustomerGroupRegistration("missing", null),
+    ).rejects.toMatchObject({ digest: expect.stringContaining("404") });
+  });
+
+  it("lets any other failure reach the caller", async () => {
+    const failure = apiClientError([{ code: "FRAMEWORK__ERROR" }], 500);
+    invoke.mockRejectedValue(failure);
+
+    await expect(readCustomerGroupRegistration("group-b2b", null)).rejects.toBe(
+      failure,
     );
   });
 });

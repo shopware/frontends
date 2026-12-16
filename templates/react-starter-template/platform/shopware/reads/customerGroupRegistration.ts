@@ -5,6 +5,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import type { Schemas } from "#shopware";
 
 import { createShopwareClient } from "../client";
+import { notFoundOn404 } from "../errors";
 import { languageCacheTags } from "./cacheTags";
 
 export type CustomerGroupRegistration = {
@@ -44,10 +45,12 @@ export async function readCustomerGroupRegistration(
     ...languageCacheTags(`sw:customer-group:${customerGroupId}`, languageId),
   );
 
-  const { data } = await createShopwareClient({ languageId }).invoke(
-    "getCustomerGroupRegistrationInfo get /customer-group-registration/config/{customerGroupId}",
-    { pathParams: { customerGroupId } },
-  );
+  const { data } = await createShopwareClient({ languageId })
+    .invoke(
+      "getCustomerGroupRegistrationInfo get /customer-group-registration/config/{customerGroupId}",
+      { pathParams: { customerGroupId } },
+    )
+    .catch(notFoundOn404);
 
   return toCustomerGroupRegistration(data);
 }

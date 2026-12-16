@@ -3,6 +3,8 @@ const TECHNICAL_PREFIXES: Record<string, string> = {
   "frontend.detail.page": "/detail/",
   "frontend.landing.page": "/landingPage/",
   "frontend.cms.page.full": "/page/cms/",
+  "frontend.account.customer-group-registration.page":
+    "/customer-group-registration/",
 };
 
 export function seoPathFrom(
