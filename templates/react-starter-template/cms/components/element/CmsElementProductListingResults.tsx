@@ -25,7 +25,7 @@ export type CmsElementProductListingResultsProps = {
 };
 
 const GRID_CLASS =
-  "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 auto-rows-fr gap-x-4 sm:gap-x-6 lg:gap-x-8 gap-y-8 sm:gap-y-12 lg:gap-y-16";
+  "grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 auto-rows-fr gap-x-4 sm:gap-x-6 lg:gap-x-10 gap-y-12 sm:gap-y-16 lg:gap-y-24";
 
 const translationDefaults = {
   listing: {
@@ -98,7 +98,7 @@ export function CmsElementProductListingResults({
   return (
     <>
       {productCount < 1 && (
-        <div className="text-center text-xl py-16 text-surface-on-surface-variant">
+        <div className="py-24 text-center font-serif text-3xl lg:text-4xl text-surface-on-surface-variant">
           {t.listing.noProducts}
         </div>
       )}

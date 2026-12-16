@@ -10,11 +10,11 @@ import { ACCOUNT_MENU_LINKS, isCurrentAccountPage } from "./accountMenuLinks";
 import { useAccountLogout } from "./useAccountLogout";
 
 const ITEM_CLASS =
-  "block w-full rounded-md px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent-strong";
+  "inline-block py-2 text-left text-[0.6875rem] font-medium tracking-[0.14em] uppercase decoration-1 underline-offset-[6px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent-strong";
 
-const LINK_CLASS = `${ITEM_CLASS} text-surface-on-surface hover:bg-shell-sand-strong`;
+const LINK_CLASS = `${ITEM_CLASS} text-surface-on-surface-variant hover:text-surface-on-surface hover:underline`;
 
-const CURRENT_LINK_CLASS = `${ITEM_CLASS} bg-shell-ink text-shell-on-ink`;
+const CURRENT_LINK_CLASS = `${ITEM_CLASS} text-surface-on-surface underline`;
 
 export function AccountMenuList() {
   return (
@@ -49,12 +49,12 @@ function AccountMenuItems({ pathname }: { pathname: string | null }) {
           </li>
         );
       })}
-      <li className="mt-3 border-t border-shell-line pt-3">
+      <li className="mt-4 border-t border-shell-line pt-4">
         <button
           type="button"
           aria-busy={pending}
           aria-disabled={pending || undefined}
-          className={`${ITEM_CLASS} bg-transparent font-semibold text-shell-accent-strong hover:bg-shell-sand-strong aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
+          className={`${ITEM_CLASS} bg-transparent text-shell-accent-strong hover:underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
           onClick={() => {
             void logout();
           }}

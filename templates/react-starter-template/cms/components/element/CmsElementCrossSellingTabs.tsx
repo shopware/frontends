@@ -55,7 +55,10 @@ export function CmsElementCrossSellingTabs({
       className={cx("cms-element-cross-selling", className)}
       style={style}
     >
-      <div className="flex gap-10 mb-5" role="tablist">
+      <div
+        className="flex flex-wrap items-baseline gap-x-8 gap-y-2 mb-8 lg:mb-12"
+        role="tablist"
+      >
         {tabs.map((name, index) => (
           <button
             key={`tab-${index}`}
@@ -69,9 +72,10 @@ export function CmsElementCrossSellingTabs({
             aria-controls={panelId}
             tabIndex={currentTabIndex === index ? 0 : -1}
             className={cx(
-              "transition text-lg font-semibold text-surface-on-surface-variant cursor-pointer",
-              currentTabIndex === index &&
-                "border-b-[3px] border-brand-primary text-brand-primary",
+              "font-serif font-normal text-3xl md:text-4xl lg:text-5xl leading-[1.05] tracking-[-0.02em] cursor-pointer underline-offset-[0.2em] decoration-1 motion-safe:transition-colors motion-safe:duration-300 ease-editorial focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-outline-outline-focus",
+              currentTabIndex === index
+                ? "text-surface-on-surface underline"
+                : "text-surface-on-surface-variant hover:text-surface-on-surface",
             )}
             onClick={() => toggleTab(index)}
             onKeyDown={onTabKeyDown}

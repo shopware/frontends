@@ -76,11 +76,12 @@ export function SwProductAddToCartForm({
   return (
     <div
       className={cx(
-        "w-full inline-flex flex-col justify-start items-start gap-8",
+        "w-full inline-flex flex-col justify-start items-start gap-6",
         className,
       )}
       style={style}
     >
+      {children}
       <SwQuantitySelect
         value={quantity}
         onChange={setQuantity}
@@ -89,14 +90,14 @@ export function SwProductAddToCartForm({
         steps={purchaseSteps}
         translations={translationsInput}
       />
-      {children}
-      <div className="self-stretch flex flex-col justify-start items-start gap-1">
+      <div className="self-stretch flex flex-col justify-start items-start gap-3">
         <BaseButton
           variant="primary"
-          size="medium"
+          size="small"
           disabled={!available}
           loading={isAdding}
           block
+          className="h-14 uppercase tracking-[0.14em]"
           data-testid="add-to-cart-button"
           data-product-id={productId}
           onClick={() => {
@@ -105,7 +106,7 @@ export function SwProductAddToCartForm({
         >
           {translations.product.addToCart}
         </BaseButton>
-        <div className="self-stretch text-surface-on-surface text-xs font-normal leading-none">
+        <div className="self-stretch text-surface-on-surface-variant text-[0.6875rem] font-medium uppercase tracking-[0.14em]">
           {translations.product.productNumber}: {productNumber}
         </div>
       </div>

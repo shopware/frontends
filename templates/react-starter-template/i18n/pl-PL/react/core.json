@@ -72,14 +72,24 @@
     "filters": "Filtry",
     "sort": "Sortuj",
     "resetFilters": "Wyczyść filtry",
+    "showResults": "Pokaż wyniki",
+    "closeFilters": "Zamknij filtry",
     "freeShipping": "Darmowa wysyłka",
     "perPage": "Na stronie:",
     "product": "Produkt",
     "products": "Produkty",
+    "productCount": "{count} produkt | {count} produkty | {count} produktów",
     "min": "Min",
     "max": "Maks",
     "previous": "Poprzednia",
-    "next": "Następna"
+    "next": "Następna",
+    "sale": "Promocja",
+    "filterLabels": {
+      "price": "Cena",
+      "rating": "Ocena",
+      "shipping-free": "Dostawa",
+      "manufacturer": "Marka"
+    }
   },
   "form": {
     "salutationPlaceholder": "Wybierz zwrot grzecznościowy...",

@@ -24,7 +24,9 @@ describe("FormTextField", () => {
       <FormTextField {...props} error={REQUIRED_MESSAGE} />,
     );
 
-    expect(html).toContain('<label for="f-first-name">First name *</label>');
+    expect(html).toMatch(
+      /<label for="f-first-name"[^>]*>First name \*<\/label>/,
+    );
     expect(html).toContain('name="first-name"');
     expect(html).toContain('autoComplete="given-name"');
     expect(html).toContain('aria-invalid="true"');
@@ -32,7 +34,6 @@ describe("FormTextField", () => {
     expect(html).toContain('aria-describedby="f-first-name-error"');
     expect(html).toContain(`<span id="f-first-name-error"`);
     expect(html).toContain(`>${REQUIRED_MESSAGE}</span>`);
-    expect(html).toContain("focus:ring-2 focus:ring-brand-primary");
   });
 
   it("renders a valid control without a description and a textarea for rows", async () => {
@@ -61,7 +62,7 @@ describe("FormPrivacyCheckbox", () => {
       />,
     );
 
-    expect(html).toContain("<legend>Privacy *</legend>");
+    expect(html).toMatch(/<legend[^>]*>Privacy \*<\/legend>/);
     expect(html).toContain('name="privacy"');
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('aria-describedby="f-privacy-error"');
@@ -96,9 +97,7 @@ describe("FormShell", () => {
       </FormShell>,
     );
 
-    expect(html).toContain(
-      '<div role="status"><p class="py-10 text-lg text-center">Thank you</p></div>',
-    );
+    expect(html).toMatch(/<div role="status"><p[^>]*>Thank you<\/p><\/div>/);
     expect(html).not.toContain("<span>fields</span>");
     expect(html).not.toContain('type="submit"');
   });

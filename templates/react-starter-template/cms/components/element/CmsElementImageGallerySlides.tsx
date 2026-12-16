@@ -17,18 +17,20 @@ export type CmsElementImageGallerySlidesProps = {
   minHeight?: string | number;
   navigationArrows?: CmsElementImageGalleryNavigation;
   navigationDots?: CmsElementImageGalleryNavigation;
+  portrait?: boolean;
 };
 
 const SWIPE_THRESHOLD = 50;
 
 const ARROW_CLASS =
-  "w-10 h-10 rounded-full transition disabled:opacity-50 pointer-events-auto shadow-lg flex items-center justify-center";
+  "w-11 h-11 rounded-full bg-surface-surface/90 text-surface-on-surface flex items-center justify-center pointer-events-auto cursor-pointer motion-safe:transition-opacity disabled:opacity-0 disabled:cursor-default hover:bg-surface-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary";
 
 export function CmsElementImageGallerySlides({
   children,
   minHeight,
   navigationArrows,
   navigationDots,
+  portrait = false,
 }: CmsElementImageGallerySlidesProps) {
   const slides = Children.toArray(children);
   const count = slides.length;
@@ -82,17 +84,49 @@ export function CmsElementImageGallerySlides({
     touchEndX.current = 0;
   }
 
-  const arrowClass = cx(
-    ARROW_CLASS,
-    navigationArrowsValue === "outside"
-      ? "bg-brand-tertiary text-surface-on-surface"
-      : "bg-surface-surface/20 hover:bg-surface-surface/50",
-  );
+  const dotsInside = navigationDotsValue !== "outside";
+  const progress =
+    count > 1 && navigationDotsValue !== "none" ? (
+      <div
+        className={cx(
+          "flex items-center gap-4",
+          dotsInside
+            ? "absolute inset-x-0 bottom-0 px-4 pb-2 pt-12 bg-linear-to-t from-overlay-dark-highest text-fixed-fixed-on-image"
+            : "mt-3 text-surface-on-surface",
+        )}
+      >
+        <div className="flex flex-1 gap-1">
+          {slides.map((_, index) => (
+            <button
+              key={`dot-${index}`}
+              type="button"
+              className="flex-1 h-6 flex items-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+              aria-label={`Go to image ${index + 1}`}
+              aria-current={index === currentIndex || undefined}
+              onClick={() => goToSlide(index)}
+            >
+              <span
+                className={cx(
+                  "block w-full bg-current motion-safe:transition-all motion-safe:duration-500 ease-editorial",
+                  index === currentIndex ? "h-0.5" : "h-px opacity-50",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+        <p className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] tabular-nums">
+          {`${currentIndex + 1} / ${count}`}
+        </p>
+      </div>
+    ) : null;
 
   return (
     <>
       <div
-        className="w-full relative overflow-hidden"
+        className={cx(
+          "w-full relative overflow-hidden bg-surface-surface-container touch-pan-y",
+          portrait && "aspect-[3/4]",
+        )}
         style={{ minHeight }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
@@ -100,60 +134,38 @@ export function CmsElementImageGallerySlides({
       >
         <div
           key={currentIndex}
-          className="absolute inset-0 transition-all duration-300 ease-in-out starting:opacity-0 starting:scale-105 starting:translate-y-[10px]"
+          className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700 ease-editorial starting:opacity-0"
         >
           {slides[currentIndex] ?? null}
         </div>
+
+        {count > 1 && navigationArrowsValue !== "none" ? (
+          <div className="absolute inset-0 flex items-center justify-between px-3 sm:px-4 pointer-events-none">
+            <button
+              type="button"
+              className={ARROW_CLASS}
+              disabled={currentIndex === 0}
+              aria-label="Previous image"
+              onClick={previous}
+            >
+              <ChevronLeftIcon className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              className={ARROW_CLASS}
+              disabled={currentIndex === count - 1}
+              aria-label="Next image"
+              onClick={next}
+            >
+              <ChevronRightIcon className="h-5 w-5" />
+            </button>
+          </div>
+        ) : null}
+
+        {dotsInside ? progress : null}
       </div>
 
-      {count > 1 && navigationArrowsValue !== "none" ? (
-        <div className="absolute inset-0 flex items-center justify-between px-2 sm:px-4 pointer-events-none">
-          <button
-            type="button"
-            className={arrowClass}
-            disabled={currentIndex === 0}
-            aria-label="Previous image"
-            onClick={previous}
-          >
-            <ChevronLeftIcon className="h-6 w-6 transition-transform" />
-          </button>
-          <button
-            type="button"
-            className={arrowClass}
-            disabled={currentIndex === count - 1}
-            aria-label="Next image"
-            onClick={next}
-          >
-            <ChevronRightIcon className="h-6 w-6 transition-transform" />
-          </button>
-        </div>
-      ) : null}
-
-      {count > 1 && navigationDotsValue !== "none" ? (
-        <div
-          className={cx(
-            "flex justify-center items-center gap-2",
-            navigationDotsValue === "outside"
-              ? "mt-4"
-              : "absolute bottom-4 left-1/2 transform -translate-x-1/2",
-          )}
-        >
-          {slides.map((_, index) => (
-            <button
-              key={`dot-${index}`}
-              type="button"
-              className={cx(
-                "relative rounded-full transition-all duration-200 hover:scale-110",
-                index === currentIndex
-                  ? "w-6 h-2 bg-surface-on-surface-variant"
-                  : "w-2 h-2 bg-surface-surface-container-highest",
-              )}
-              aria-label={`Go to image ${index + 1}`}
-              onClick={() => goToSlide(index)}
-            />
-          ))}
-        </div>
-      ) : null}
+      {dotsInside ? null : progress}
     </>
   );
 }

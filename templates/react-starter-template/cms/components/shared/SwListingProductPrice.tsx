@@ -51,49 +51,48 @@ export function SwListingProductPrice({
 
   const fromLabel =
     displayFrom || displayFromVariants ? (
-      <span className="text-sm">{translations.listing.from}</span>
+      <span>{translations.listing.from}</span>
     ) : null;
 
   return (
     <div
       {...props}
-      className={cx("inline-flex justify-start items-center gap-2", className)}
+      className={cx(
+        "flex flex-wrap justify-start items-baseline gap-x-2 gap-y-0.5 text-sm leading-snug tabular-nums",
+        className,
+      )}
     >
       {hasListPrice ? (
-        <div className="flex items-center gap-2">
-          <div className="text-base font-bold leading-normal">
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <div className="text-other-sale">
             <SwSharedPrice
               value={unitPrice}
               ctx={ctx}
               beforePrice={fromLabel}
             />
           </div>
-          <div className="text-surface-on-surface-variant text-sm font-normal leading-tight line-through">
+          <div className="text-surface-on-surface-variant line-through">
             <SwSharedPrice value={price?.listPrice?.price} ctx={ctx} />
           </div>
         </div>
       ) : (
-        <div className="text-surface-on-surface text-base font-bold leading-normal">
+        <div className="text-surface-on-surface">
           <SwSharedPrice value={unitPrice} ctx={ctx} beforePrice={fromLabel} />
         </div>
       )}
 
       {displayFromVariants ? (
-        <div className="text-surface-on-surface text-base font-bold leading-normal">
+        <div className="text-surface-on-surface">
           <SwSharedPrice
             value={displayFromVariants}
             ctx={ctx}
-            beforePrice={
-              <span className="text-sm">
-                {translations.listing.variantsFrom}
-              </span>
-            }
+            beforePrice={<span>{translations.listing.variantsFrom}</span>}
           />
         </div>
       ) : null}
 
       {regulationPrice ? (
-        <div className="flex gap-2 text-surface-on-surface-variant text-sm">
+        <div className="flex gap-1 text-surface-on-surface-variant text-xs">
           {translations.listing.previously}
           <SwSharedPrice value={regulationPrice} ctx={ctx} />
         </div>

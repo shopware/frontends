@@ -3,6 +3,7 @@ import { getSlotContent } from "../../helpers/slots";
 import type { CmsComponentProps } from "../../registry";
 import type { CmsBlockImageThreeColumn as CmsBlockImageThreeColumnContent } from "../../types";
 import { CmsGenericElement } from "../core/CmsGenericElement";
+import { IMAGE_HOVER } from "./editorial";
 
 export function CmsBlockImageThreeColumn({
   content,
@@ -17,18 +18,18 @@ export function CmsBlockImageThreeColumn({
   return (
     <div
       className={cx(
-        "flex flex-col sm:flex-row justify-start items-start gap-6 w-full",
+        "flex flex-col sm:flex-row justify-start items-start gap-2 md:gap-4 w-full",
         className,
       )}
       style={style}
     >
-      <div className="w-full sm:flex-1">
+      <div className={cx("w-full sm:flex-1", IMAGE_HOVER)}>
         <CmsGenericElement content={leftContent} ctx={ctx} />
       </div>
-      <div className="w-full sm:flex-1">
+      <div className={cx("w-full sm:flex-1", IMAGE_HOVER)}>
         <CmsGenericElement content={centerContent} ctx={ctx} />
       </div>
-      <div className="w-full sm:flex-1">
+      <div className={cx("w-full sm:flex-1", IMAGE_HOVER)}>
         <CmsGenericElement content={rightContent} ctx={ctx} />
       </div>
     </div>

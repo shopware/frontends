@@ -8,7 +8,10 @@ import type { CmsTranslations } from "../../translations";
 import { CloseIcon, SpinnerIcon } from "../icons";
 import type { ListingFilter, ListingSortOption } from "./listingFilterTypes";
 import { SwFilterDropdown } from "./SwFilterDropdown";
-import { SwProductListingFilter } from "./SwProductListingFilter";
+import {
+  SwProductListingFilter,
+  getFilterLabel,
+} from "./SwProductListingFilter";
 import { SwSortDropdown } from "./SwSortDropdown";
 import { useListingFilters } from "./useListingFilters";
 
@@ -82,11 +85,11 @@ export function SwProductListingFiltersHorizontal({
 
   return (
     <div className={cx(className) || undefined} style={style}>
-      <div className="flex flex-wrap items-center justify-start gap-4 z-10">
+      <div className="flex flex-wrap items-center justify-start gap-2 z-10">
         {visibleFilters.map((filter) => (
           <SwFilterDropdown
             key={filter.id ?? filter.code}
-            label={filter.label}
+            label={getFilterLabel(filter, translations)}
             isActive={hasActiveFilter(filter)}
           >
             <SwProductListingFilter
@@ -117,19 +120,17 @@ export function SwProductListingFiltersHorizontal({
           <button
             type="button"
             onClick={invokeCleanFilters}
-            className="inline-flex justify-center items-center gap-2 rounded font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-offset-2 px-4 py-3 text-base bg-transparent text-surface-on-surface-variant hover:text-surface-on-surface focus:ring-surface-on-surface"
+            className="inline-flex items-center gap-2 px-2 min-h-10 text-surface-on-surface text-[0.6875rem] font-medium uppercase tracking-[0.14em] underline underline-offset-4 decoration-outline-outline hover:decoration-surface-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
           >
-            <span>
-              {t.listing.resetFilters}
-              <CloseIcon className="w-5 h-5 inline-block align-middle ml-1" />
-            </span>
+            {t.listing.resetFilters}
+            <CloseIcon className="size-3" />
           </button>
         )}
 
         {isPending && (
           <output data-testid="loading" className="inline-flex items-center">
             <SpinnerIcon
-              className="w-5 h-5 animate-spin text-brand-primary"
+              className="size-4 motion-safe:animate-spin text-surface-on-surface"
               aria-label={t.listing.loading}
             />
           </output>

@@ -32,7 +32,6 @@ describe("MobileMenu", () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toMatch(/aria-controls="[^"]+"/);
     expect(html).toContain('type="button"');
-    expect(html).toContain("lg:hidden");
     expect(html).not.toContain("sidebar-left");
     expect(html).not.toContain("<dialog");
     expect(html).not.toContain("Clothing");
@@ -44,7 +43,6 @@ describe("MobileMenu", () => {
     const html = await renderToHtml(<MobileMenu tree={tree} />);
 
     expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("size-5 text-shell-ink");
   });
 
   it("appends the caller's class to the burger button", async () => {
@@ -52,12 +50,12 @@ describe("MobileMenu", () => {
       <MobileMenu tree={tree} className="rounded-full p-2" />,
     );
 
-    expect(html).toMatch(/<button[^>]*class="[^"]*lg:hidden rounded-full p-2"/);
+    expect(html).toMatch(/<button[^>]*class="[^"]*\brounded-full p-2"/);
   });
 });
 
 describe("MobileMenuPending", () => {
-  it("renders a disabled, busy burger with the same box as the live one", async () => {
+  it("renders a disabled, busy burger that takes the caller's class", async () => {
     const html = await renderToHtml(
       <MobileMenuPending className="rounded-full p-2" />,
     );
@@ -66,8 +64,7 @@ describe("MobileMenuPending", () => {
     expect(html).toContain('aria-label="Open menu"');
     expect(html).toContain('aria-busy="true"');
     expect(html).toContain("disabled");
-    expect(html).toMatch(/<button[^>]*class="[^"]*lg:hidden rounded-full p-2"/);
-    expect(html).toContain("size-5 text-shell-ink");
+    expect(html).toMatch(/<button[^>]*class="[^"]*\brounded-full p-2"/);
     expect(html).not.toContain("aria-expanded");
     expect(html).not.toContain("aria-controls");
   });

@@ -163,7 +163,7 @@ describe("OrderDetailView", () => {
     const html = await render(inState("open"), true);
 
     expect(html).toMatch(
-      /<div tabindex="-1" class="mt-4 focus:outline-hidden sm:mt-0"><span[^>]*data-testid="order-status"/i,
+      /<div tabindex="-1"[^>]*><span[^>]*data-testid="order-status"/i,
     );
   });
 

@@ -18,41 +18,85 @@
 
 .cms-element-text {
   word-break: break-word;
+  line-height: var(--rte-line, 1.7);
 
-  :where(h1, h2, h3, h4, h5, h6) {
-    margin-bottom: var(--rte-heading-mb, 10px);
-    font-weight: var(--rte-heading-weight, 600);
+  :where(h1, h2, h3, h4) {
+    margin-bottom: var(--rte-heading-mb, 0.4em);
+    font-family: var(
+      --rte-heading-font,
+      var(--font-instrument-serif),
+      ui-serif,
+      Georgia,
+      serif
+    );
+    font-weight: var(--rte-heading-weight, 400);
+    letter-spacing: var(--rte-heading-tracking, -0.015em);
+    text-wrap: balance;
   }
 
   :where(h1) {
-    font-size: var(--rte-h1-size, 2.25rem);
-    line-height: var(--rte-h1-line, 2.5rem);
+    font-size: var(--rte-h1-size, clamp(2.75rem, 6vw, 5.5rem));
+    line-height: var(--rte-h1-line, 0.95);
   }
 
   :where(h2) {
-    font-size: var(--rte-h2-size, 1.75rem);
-    line-height: var(--rte-h2-line, 2rem);
+    font-size: var(--rte-h2-size, clamp(2.25rem, 4.5vw, 3.75rem));
+    line-height: var(--rte-h2-line, 1);
   }
 
   :where(h3) {
-    font-size: var(--rte-h3-size, 1.25rem);
-    line-height: var(--rte-h3-line, 1.5rem);
+    font-size: var(--rte-h3-size, clamp(1.75rem, 3vw, 2.5rem));
+    line-height: var(--rte-h3-line, 1.05);
   }
 
-  :where(h4, h5, h6) {
-    font-size: var(--rte-h4-size, 1.125rem);
-    line-height: var(--rte-h4-line, 1.5rem);
+  :where(h4) {
+    font-size: var(--rte-h4-size, 1.5rem);
+    line-height: var(--rte-h4-line, 1.15);
+  }
+
+  :where(h5, h6) {
+    margin-bottom: var(--rte-kicker-mb, 1.25rem);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 
   :where(p, blockquote, pre) {
-    margin-bottom: var(--rte-flow, 1rem);
+    margin-bottom: var(--rte-flow, 1.25em);
+  }
+
+  :where(p, li, blockquote) {
+    max-width: var(--rte-measure, 68ch);
+  }
+
+  :where(p, blockquote):where(
+    [style*="align: center"],
+    [style*="align:center"]
+  ) {
+    margin-inline: auto;
+  }
+
+  :where(p, blockquote):where([style*="align: right"], [style*="align:right"]) {
+    margin-left: auto;
+  }
+
+  :where(a) {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
+
+  :where(a:hover) {
+    text-decoration-thickness: 2px;
   }
 
   :where(ol, ul, dl) {
     list-style-type: disc;
-    padding-left: var(--rte-list-indent, 40px);
+    padding-left: var(--rte-list-indent, 1.25em);
     margin-top: 0;
-    margin-bottom: var(--rte-flow, 1rem);
+    margin-bottom: var(--rte-flow, 1.25em);
   }
 
   :where(ol) {
@@ -69,23 +113,28 @@
 
   :where(table) {
     width: 100%;
-    margin-bottom: var(--rte-flow, 1rem);
+    margin-bottom: var(--rte-flow, 1.25em);
     border-collapse: collapse;
   }
 
   :where(th, td) {
-    padding: var(--rte-cell-padding, 0.5rem 0.75rem);
-    border: 1px solid var(--rte-border-color, #e5e7eb);
+    padding: var(--rte-cell-padding, 0.75rem 1rem 0.75rem 0);
+    border-bottom: 1px solid
+      var(--rte-border-color, var(--color-outline-outline-variant));
   }
 
   :where(th, thead td) {
     text-align: left;
-    font-weight: var(--rte-heading-weight, 600);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 
   :where(hr) {
-    margin: var(--rte-flow, 1rem) 0;
-    border-top: 1px solid var(--rte-border-color, #e5e7eb);
+    margin: var(--rte-flow, 1.25em) 0;
+    border-top: 1px solid
+      var(--rte-border-color, var(--color-outline-outline-variant));
   }
 
   > :last-child {
@@ -94,6 +143,24 @@
 
   :where(.sw-text-editor-table__col-selector) {
     display: none;
+  }
+}
+
+@keyframes cms-ken-burns {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes cms-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
   }
 }
 

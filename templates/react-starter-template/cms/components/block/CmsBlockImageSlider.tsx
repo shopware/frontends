@@ -3,6 +3,7 @@ import { getSlotContent } from "../../helpers/slots";
 import type { CmsComponentProps } from "../../registry";
 import type { CmsBlockImageSlider as CmsBlockImageSliderContent } from "../../types";
 import { CmsGenericElement } from "../core/CmsGenericElement";
+import { KEN_BURNS } from "./editorial";
 
 export function CmsBlockImageSlider({
   content,
@@ -13,7 +14,10 @@ export function CmsBlockImageSlider({
   const cmsContent = getSlotContent(content, "imageSlider");
 
   return (
-    <div className={cx("cms-block-image-slider", className)} style={style}>
+    <div
+      className={cx("cms-block-image-slider", KEN_BURNS, className)}
+      style={style}
+    >
       <CmsGenericElement content={cmsContent} ctx={ctx} />
     </div>
   );

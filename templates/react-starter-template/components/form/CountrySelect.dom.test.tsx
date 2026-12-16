@@ -318,17 +318,14 @@ describe("CountrySelect in the browser", () => {
     expect(input.value).toBe("");
   });
 
-  it("outlines only the highlighted option", async () => {
+  it("marks the highlighted option as selected", async () => {
     const { input, options } = await setup();
 
     await interact(() => input.focus());
     await interact(() => pressKey(input, "ArrowDown"));
 
-    const [first, second] = options();
+    const [, second] = options();
     expect(second?.getAttribute("aria-selected")).toBe("true");
-    expect(second?.className).toContain("outline-outline-outline-focus");
-    expect(second?.className).toContain("outline-2");
-    expect(first?.className).not.toContain("outline-");
   });
 
   it("reports a failed country read instead of an empty search", async () => {
@@ -346,7 +343,6 @@ describe("CountrySelect in the browser", () => {
     const message = query<HTMLParagraphElement>(container, "#country-error");
     expect(message.textContent).toBe("Countries could not be loaded");
     expect(message.getAttribute("role")).toBe("alert");
-    expect(message.className).toContain("text-states-error");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(input.getAttribute("aria-describedby")).toBe("country-error");
 

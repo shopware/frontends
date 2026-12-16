@@ -36,13 +36,21 @@ export function CmsGenericBlock({ content, ctx }: CmsGenericBlockProps) {
     backgroundImage: ctx.config.backgroundImage,
   });
 
+  const { marginLeft, marginRight, ...verticalMargins } = layout.margins;
+
   return (
-    <div style={layout.background}>
+    <div
+      style={{
+        ...layout.background,
+        paddingLeft: marginLeft,
+        paddingRight: marginRight,
+      }}
+    >
       {createCmsElement(ctx.registry, {
         content,
         ctx: blockCtx,
         className: layout.className || undefined,
-        style: layout.margins,
+        style: verticalMargins,
       })}
     </div>
   );

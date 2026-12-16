@@ -1,37 +1,72 @@
 @theme {
-  --color-shell-ink: #0f2a2e;
-  --color-shell-ink-soft: #1b3b40;
-  --color-shell-on-ink: #f4f1ea;
-  --color-shell-on-ink-muted: #b7c7c4;
-  --color-shell-sand: #f4f1ea;
-  --color-shell-sand-strong: #e9e3d6;
-  --color-shell-line: #d8d0bf;
-  --color-shell-accent: #e07a3f;
-  --color-shell-on-accent: #0f2a2e;
-  --color-shell-accent-strong: #9e4516;
+  --color-shell-ink: #171513;
+  --color-shell-ink-soft: #2c2925;
+  --color-shell-on-ink: #f7f4ef;
+  --color-shell-on-ink-muted: #b9b2a7;
+  --color-shell-sand: #f4f0ea;
+  --color-shell-sand-strong: #e9e2d7;
+  --color-shell-line: #e4ddd2;
+  --color-shell-accent: #c9875e;
+  --color-shell-on-accent: #171513;
+  --color-shell-accent-strong: #8a4b28;
 
-  --color-brand-primary: #0f2a2e;
-  --color-brand-primary-hover: #1b3b40;
-  --color-brand-primary-pressed: #1b3b40;
+  --color-brand-primary: #171513;
+  --color-brand-primary-hover: #2c2925;
+  --color-brand-primary-pressed: #2c2925;
   --color-brand-on-primary: #ffffff;
-  --color-brand-secondary: #f8e1d2;
-  --color-brand-secondary-hover: #f2cdb4;
-  --color-brand-secondary-pressed: #f2cdb4;
-  --color-brand-on-secondary: #0f2a2e;
-  --color-brand-tertiary: #f1ece2;
-  --color-brand-tertiary-hover: #e6dfd0;
-  --color-brand-tertiary-pressed: #e6dfd0;
-  --color-brand-on-tertiary: #0f2a2e;
-  --color-outline-outline: #7a7264;
-  --color-outline-outline-variant: #d8d0bf;
-  --color-outline-outline-primary: #0f2a2e;
-  --color-outline-outline-focus: #9e4516;
-  --color-surface-surface-variant: #faf8f3;
-  --color-surface-surface-primary: #f8e1d2;
-  --color-surface-on-surface-primary: #6b2f0e;
-  --color-surface-surface-container-low: #f8f5ef;
-  --color-surface-surface-container: #f3eee4;
-  --color-surface-surface-container-high: #ece6d9;
-  --color-surface-surface-container-highest: #e5ddcc;
-  --color-surface-on-surface-variant: #5f5849;
+  --color-brand-secondary: #efe6da;
+  --color-brand-secondary-hover: #e5d8c6;
+  --color-brand-secondary-pressed: #e5d8c6;
+  --color-brand-on-secondary: #171513;
+  --color-brand-tertiary: #f4f0ea;
+  --color-brand-tertiary-hover: #e9e2d7;
+  --color-brand-tertiary-pressed: #e9e2d7;
+  --color-brand-on-tertiary: #171513;
+  --color-surface-on-surface: #171513;
+  --color-surface-on-background: #171513;
+  --color-surface-inverse-surface: #171513;
+  --color-outline-outline: #77706a;
+  --color-outline-outline-variant: #e4ddd2;
+  --color-outline-outline-primary: #171513;
+  --color-outline-outline-focus: #8a4b28;
+  --color-surface-surface-variant: #faf8f5;
+  --color-surface-surface-primary: #efe6da;
+  --color-surface-on-surface-primary: #5c3418;
+  --color-surface-surface-container-low: #f8f6f2;
+  --color-surface-surface-container: #f4f0ea;
+  --color-surface-surface-container-high: #ece6dc;
+  --color-surface-surface-container-highest: #e4ddd2;
+  --color-surface-on-surface-variant: #625b54;
+
+  --radius: 0.125rem;
+  --radius-xs: 0;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-rise: rise 0.9s var(--ease-editorial) both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

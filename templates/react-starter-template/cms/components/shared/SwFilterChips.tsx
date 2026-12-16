@@ -1,5 +1,7 @@
 "use client";
 
+import { withTranslationDefaults } from "../../translations";
+import type { CmsTranslations } from "../../translations";
 import { CloseIcon } from "../icons";
 import type { ListingFilter, ListingFilterChip } from "./listingFilterTypes";
 
@@ -16,8 +18,18 @@ export type SwFilterChipsState = {
 export type SwFilterChipsProps = {
   filters: SwFilterChipsState;
   availableFilters: ListingFilter[];
+  translations?: CmsTranslations;
   onRemove: (chip: ListingFilterChip) => void;
 };
+
+const defaultTranslations = {
+  listing: {
+    freeShipping: "Free shipping",
+    filterLabels: { price: "Price", rating: "Rating" },
+  },
+};
+
+type ChipLabels = typeof defaultTranslations;
 
 const getTranslatedName = (
   item: { translated?: { name?: string }; name?: string } | undefined,
@@ -26,6 +38,7 @@ const getTranslatedName = (
 function getActiveChips(
   filters: SwFilterChipsState,
   availableFilters: ListingFilter[],
+  t: ChipLabels,
 ): ListingFilterChip[] {
   const chips: ListingFilterChip[] = [];
 
@@ -80,7 +93,7 @@ function getActiveChips(
     const min = filters["min-price"] || 0;
     const max = filters["max-price"] || "∞";
     chips.push({
-      label: `Price: ${min} - ${max}`,
+      label: `${t.listing.filterLabels.price}: ${min} - ${max}`,
       code: "price",
       value: "price-range",
     });
@@ -88,7 +101,7 @@ function getActiveChips(
 
   if (filters.rating) {
     chips.push({
-      label: `Rating: ${filters.rating}★`,
+      label: `${t.listing.filterLabels.rating}: ${filters.rating}★`,
       code: "rating",
       value: filters.rating,
     });
@@ -96,7 +109,7 @@ function getActiveChips(
 
   if (filters["shipping-free"]) {
     chips.push({
-      label: "Free Shipping",
+      label: t.listing.freeShipping,
       code: "shipping-free",
       value: "true",
     });
@@ -108,24 +121,24 @@ function getActiveChips(
 export function SwFilterChips({
   filters,
   availableFilters,
+  translations,
   onRemove,
 }: SwFilterChipsProps) {
-  const activeChips = getActiveChips(filters, availableFilters);
+  const t = withTranslationDefaults(translations, defaultTranslations);
+  const activeChips = getActiveChips(filters, availableFilters, t);
   if (activeChips.length === 0) return null;
 
   return (
-    <div className="self-stretch inline-flex justify-start items-center gap-4 flex-wrap content-center mb-6">
+    <div className="self-stretch flex justify-start items-center gap-2 flex-wrap mb-6">
       {activeChips.map((chip, index) => (
         <button
           key={`${chip.code}-${chip.value}-${index}`}
           type="button"
           onClick={() => onRemove(chip)}
-          className="px-4 py-1.5 bg-brand-tertiary rounded-full inline-flex justify-center items-center gap-1 hover:bg-brand-tertiary-hover transition-colors"
+          className="min-h-9 px-3.5 rounded-full border border-outline-outline-variant inline-flex justify-center items-center gap-2 text-surface-on-surface text-[0.8125rem] leading-none hover:border-surface-on-surface transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
         >
-          <span className="text-brand-on-tertiary text-base font-normal leading-normal">
-            {chip.label}
-          </span>
-          <CloseIcon className="w-5 h-5 text-brand-on-tertiary" />
+          <span>{chip.label}</span>
+          <CloseIcon className="size-3" />
         </button>
       ))}
     </div>

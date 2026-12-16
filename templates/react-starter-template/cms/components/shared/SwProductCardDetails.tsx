@@ -30,8 +30,8 @@ export type SwProductCardDetailsProps = {
   layoutType?: BoxLayout;
 };
 
-const DETAILS_LINK_CLASS =
-  "self-stretch w-full inline-flex justify-center items-center gap-2 rounded font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-offset-2 px-4 py-3 text-base bg-brand-primary hover:bg-brand-primary-hover text-brand-on-primary focus:ring-brand-primary";
+const ACTION_CLASS =
+  "self-stretch w-full min-h-10 inline-flex justify-center items-center gap-2 rounded-sm border border-outline-outline-variant text-surface-on-surface text-[0.6875rem] font-medium uppercase tracking-[0.14em] transition-colors hover:border-shell-ink hover:bg-shell-ink hover:text-shell-on-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-outline-outline-variant disabled:hover:bg-transparent disabled:hover:text-surface-on-surface";
 
 export function SwProductCardDetails({
   product,
@@ -48,36 +48,35 @@ export function SwProductCardDetails({
     !getProductPrice(product).displayFrom && (product.childCount ?? 0) <= 0;
 
   return (
-    <div className="self-stretch p-2 flex flex-col justify-between items-start gap-4 flex-1">
-      <div className="self-stretch flex flex-col justify-start items-start gap-4">
-        <div className="self-stretch flex flex-col justify-start items-start gap-2">
-          <div className="self-stretch flex flex-col justify-start items-start gap-1">
-            {productManufacturer ? (
-              <div className="self-stretch text-surface-on-surface text-sm font-bold leading-tight">
-                {productManufacturer}
-              </div>
-            ) : null}
+    <div className="self-stretch pt-4 flex flex-col justify-between items-start gap-5 flex-1">
+      <div className="self-stretch flex flex-col md:flex-row md:justify-between md:items-start gap-x-4 gap-y-1">
+        <div className="min-w-0 flex-1 flex flex-col gap-1">
+          {productManufacturer ? (
+            <div className="text-surface-on-surface-variant text-[0.6875rem] font-medium uppercase tracking-[0.14em] leading-tight">
+              {productManufacturer}
+            </div>
+          ) : null}
 
-            <Link
-              href={productLink}
-              className="self-stretch text-surface-on-surface text-2xl font-normal font-serif leading-9 overflow-hidden line-clamp-2 break-words min-h-[4.5rem]"
-              data-testid="product-box-product-name-link"
-            >
-              {productName}
-            </Link>
-          </div>
+          <Link
+            href={productLink}
+            className="text-surface-on-surface text-sm font-normal leading-snug line-clamp-2 break-words underline-offset-4 decoration-1 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
+            data-testid="product-box-product-name-link"
+          >
+            {productName}
+          </Link>
         </div>
 
         {isMinimalLayout ? (
           <SwProductRating
             rating={product.ratingAverage ?? 0}
             reviewCount={product.productReviews?.length ?? 0}
-            className="mt-4"
+            className="md:pt-0.5"
           />
         ) : (
           <SwListingProductPrice
             product={product}
             ctx={ctx}
+            className="md:justify-end md:text-right"
             data-testid="product-box-product-price"
           />
         )}
@@ -89,6 +88,7 @@ export function SwProductCardDetails({
           productName={productName ?? ""}
           available={!!product.available}
           cartLink={cartLink}
+          className={ACTION_CLASS}
           translations={{
             addToCart: translations.product.addToCart,
             addedToCart: translations.product.addedToCart,
@@ -97,8 +97,8 @@ export function SwProductCardDetails({
           }}
         />
       ) : (
-        <Link href={productLink} className={DETAILS_LINK_CLASS}>
-          <span>{translations.product.details}</span>
+        <Link href={productLink} className={ACTION_CLASS}>
+          {translations.product.details}
         </Link>
       )}
     </div>

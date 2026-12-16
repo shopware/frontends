@@ -92,14 +92,14 @@ export function MiniCart({
       data-testid="mini-cart-container"
       aria-labelledby={titleId}
       className={cx(
-        "z-40 flex w-full max-w-[500px] flex-col rounded-lg shadow-xl lg:max-h-[calc(100dvh_-_var(--sticky-header-height)_+_2rem)]",
+        "z-40 flex w-full max-w-[460px] flex-col rounded-sm shadow-xl motion-safe:animate-rise lg:max-h-[calc(100dvh_-_var(--sticky-header-height)_+_2rem)]",
         className,
       )}
     >
-      <div className="flex shrink-0 items-center justify-between rounded-t-lg border border-shell-line bg-shell-sand px-6 py-3">
+      <div className="flex shrink-0 items-center justify-between rounded-t-sm border border-shell-line bg-shell-sand px-6 py-4">
         <h2
           id={titleId}
-          className="text-xl leading-8 font-semibold text-shell-ink"
+          className="font-serif text-[1.75rem] leading-none text-shell-ink"
         >
           {t("cart.miniCart.title")}
         </h2>
@@ -116,9 +116,9 @@ export function MiniCart({
           <CloseIcon className="size-3" />
         </button>
       </div>
-      <ul className="max-h-[365px] min-h-0 divide-y divide-shell-line overflow-y-auto overscroll-contain border border-t-0 border-shell-line bg-surface-surface px-6 py-3">
+      <ul className="max-h-[365px] min-h-0 divide-y divide-shell-line overflow-y-auto overscroll-contain border border-t-0 border-shell-line bg-surface-surface px-6">
         {lineItems.map((item) => (
-          <li key={item.id} className="py-8 first:pt-3">
+          <li key={item.id} className="py-6">
             <CheckoutProductTile
               item={item}
               onRemove={(lineItemId) => {
@@ -129,17 +129,17 @@ export function MiniCart({
           </li>
         ))}
       </ul>
-      <div className="shrink-0 rounded-b-lg border border-t-0 border-shell-line bg-surface-surface px-6 pt-3 pb-5">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-surface-on-surface">
+      <div className="shrink-0 rounded-b-sm border border-t-0 border-shell-line bg-surface-surface px-6 pt-5 pb-6">
+        <div className="mb-1 flex items-baseline justify-between">
+          <span className="text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">
             {t("cart.miniCart.subtotal")}
           </span>
           <Price
-            className="leading-6 font-bold text-surface-on-surface"
+            className="text-lg leading-6 font-medium text-surface-on-surface"
             value={subtotal}
           />
         </div>
-        <p className="mb-6 text-right leading-6 text-surface-on-surface-variant">
+        <p className="mb-6 text-xs leading-5 text-surface-on-surface-variant">
           {t("cart.miniCart.taxEstimation")}
         </p>
         <LocaleLink
@@ -147,7 +147,7 @@ export function MiniCart({
           data-testid="checkout-cart-link"
           className={cx(
             SHELL_BUTTON_PRIMARY_CLASS,
-            "mb-2 block py-2.5 text-center leading-6",
+            "mb-2 block py-2.5 text-center text-xs leading-6 tracking-[0.14em] uppercase",
           )}
         >
           {t("cart.miniCart.proceedToCheckout")}
@@ -156,7 +156,7 @@ export function MiniCart({
           href="/checkout/cart"
           className={cx(
             SHELL_BUTTON_SECONDARY_CLASS,
-            "block py-2.5 text-center leading-6",
+            "block py-2.5 text-center text-xs leading-6 tracking-[0.14em] uppercase",
           )}
         >
           {t("cart.miniCart.goToShoppingCart")}

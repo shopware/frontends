@@ -45,13 +45,13 @@ export function InputField({
       {hint ? (
         <p
           id={hintId}
-          className="mt-1 block text-xs text-surface-on-surface-variant"
+          className="mt-2 block text-xs text-surface-on-surface-variant"
         >
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="mt-1 block text-xs text-states-error">
+        <p id={errorId} className="mt-2 block text-xs text-states-error">
           {error}
         </p>
       ) : null}

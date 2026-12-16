@@ -57,10 +57,13 @@ export function SwProductListingPagination({
 
   return (
     <div
-      className={cx("flex flex-col gap-6 sm:gap-8 mt-6 sm:mt-8", className)}
+      className={cx(
+        "flex flex-col sm:flex-row items-center justify-between gap-6 mt-16 lg:mt-24 pt-8 border-t border-outline-outline-variant",
+        className,
+      )}
       style={style}
     >
-      <div className="flex justify-center w-full">
+      <div className="flex justify-center">
         <SwPagination
           total={total}
           current={current}
@@ -69,10 +72,10 @@ export function SwProductListingPagination({
         />
       </div>
 
-      <div className="flex justify-center items-center gap-3 sm:gap-4">
+      <div className="flex justify-center items-center gap-3">
         <label
           htmlFor={limitSelectId}
-          className="text-sm sm:text-base text-surface-on-surface"
+          className="text-surface-on-surface-variant text-[0.6875rem] font-medium uppercase tracking-[0.14em]"
           data-testid="listing-pagination-limit-label"
         >
           {t.listing.perPage}
@@ -83,7 +86,7 @@ export function SwProductListingPagination({
             name="limitchoices"
             value={limit}
             onChange={handleLimitChange}
-            className="appearance-none bg-surface-surface border border-outline-outline hover:border-outline-outline-primary focus:border-outline-outline-primary focus:ring-2 focus:ring-outline-outline-primary/20 px-4 py-2 pr-10 rounded-md text-sm sm:text-base text-surface-on-surface cursor-pointer transition-colors"
+            className="appearance-none bg-transparent border-0 border-b border-outline-outline hover:border-surface-on-surface h-10 pl-1 pr-7 rounded-none text-sm text-surface-on-surface cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
             data-testid="listing-pagination-limit-select"
           >
             {limitOptions(limit).map((option) => (
@@ -92,12 +95,8 @@ export function SwProductListingPagination({
               </option>
             ))}
           </select>
-          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-            <ChevronDownIcon
-              width={16}
-              height={16}
-              className="transition-transform"
-            />
+          <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-1">
+            <ChevronDownIcon className="size-3.5" />
           </div>
         </div>
       </div>
