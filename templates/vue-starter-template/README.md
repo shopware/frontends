@@ -99,9 +99,11 @@ This template uses [UnoCSS](https://unocss.dev/) for styling and follows a layer
 Build and run the production image from this directory:
 
 ```bash
-docker build -t shopware-vue-starter .
+docker build --pull -t shopware-vue-starter .
 docker run --rm -p 3000:3000 --env-file .env shopware-vue-starter
 ```
+
+`--pull` fetches the newest `node:26-alpine`, so a stale local copy cannot bring an unpatched Node version.
 
 The image reads the same variables as local development, so `--env-file .env` or individual `-e` flags are enough.
 
