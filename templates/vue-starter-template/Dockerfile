@@ -1,5 +1,5 @@
 # Build stage
-FROM node:26-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 RUN npm install -g pnpm@10.23.0
 
