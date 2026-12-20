@@ -366,7 +366,7 @@ defineExpose({
         <div
           v-for="(child, index) of children"
           :key="index"
-          :index="index - slidesToShow"
+          :data-index="index - slidesToShow"
           :style="{
             width: imageSliderWidth
               ? `${imageSliderWidth / slidesToShow}px`

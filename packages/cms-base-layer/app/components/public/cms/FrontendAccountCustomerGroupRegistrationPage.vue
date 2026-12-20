@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { ApiClientError } from "@shopware/api-client";
 
+import {
+  computed,
+  createError,
+  useAsyncData,
+  useSeoMeta,
+  useShopwareContext,
+} from "#imports";
+
 import { sanitizeHtml } from "../../../helpers/cms/sanitizeHtml";
 
 const props = defineProps<{

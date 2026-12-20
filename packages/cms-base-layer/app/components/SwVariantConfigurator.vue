@@ -6,8 +6,7 @@ import {
   getTranslatedProperty,
 } from "@shopware/helpers";
 import { defu } from "defu";
-import { computed, ref, unref, useId } from "vue";
-import type { ComputedRef } from "vue";
+import { ref, useId } from "vue";
 
 import { useProductConfigurator, useRouter, useUrlResolver } from "#imports";
 import type { Schemas } from "#shopware";
@@ -48,9 +47,6 @@ const {
   findVariantForSelectedOptions,
 } = useProductConfigurator();
 
-const selectedOptions: ComputedRef = computed(() =>
-  Object.values(unref(getSelectedOptions)),
-);
 const pendingSelection = ref<{ groupName: string; optionId: string }>();
 
 const isOptionSelected = (groupName: string, optionId: string) =>

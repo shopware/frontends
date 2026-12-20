@@ -320,7 +320,6 @@ const invokeSubmit = async () => {
             id="comment"
             v-model="state.comment"
             name="comment"
-            type="text"
             autocomplete="comment"
             class="appearance-none relative block w-full px-3 py-2 border placeholder-surface-on-surface-variant text-surface-on-surface rounded-md focus:outline-none focus:ring-brand-primary focus:z-10 sm:text-sm"
             :class="[
