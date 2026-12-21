@@ -62,10 +62,10 @@
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "5.9.3",
-    "vite": "8.4.2",
+    "vite": "8.4.4",
     "vitest": "5.1.0",
-    "vue-router": "5.6.1",
-    "vue-tsc": "3.4.1"
+    "vue-router": "5.7.2",
+    "vue-tsc": "3.4.3"
   },
   "overrides": {
     "glob": "^13",
