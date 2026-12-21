@@ -33,6 +33,12 @@ const placeholderSvg = useImagePlaceholder();
         :alt="`${item.label || item.payload?.name || ''} cart item`"
         class="object-cover object-center"
       />
+      <div
+        v-else-if="item.type === 'promotion'"
+        class="w-full h-full flex items-center justify-center bg-surface-surface-container-low"
+      >
+        <div class="w-12 h-12 i-carbon-tag text-surface-on-surface-variant" />
+      </div>
       <img
         v-else
         data-testid="checkout-product-tile-image-placeholder"

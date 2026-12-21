@@ -14,6 +14,8 @@ defineProps<{
 const emit = defineEmits<{
   download: [mediaId: string, fileName: string];
 }>();
+
+const placeholderSvg = useImagePlaceholder();
 </script>
 
 <template>
@@ -56,7 +58,7 @@ const emit = defineEmits<{
                   <img
                     v-if="item.type === 'product'"
                     class="h-10 w-10"
-                    :src="getSmallestThumbnailUrl(item.cover)"
+                    :src="getSmallestThumbnailUrl(item.cover) || placeholderSvg"
                     :alt="item.label"
                   />
                   <div
