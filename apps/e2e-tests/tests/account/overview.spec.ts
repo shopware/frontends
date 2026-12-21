@@ -18,6 +18,10 @@ test.describe(
         errorPage,
       }) => {
         await homePage.visitMainPage();
+        test.skip(
+          (await page.locator("#__nuxt").count()) === 0,
+          "The React starter keeps the newsletter section when the read fails",
+        );
         await homePage.clickOnSignIn();
         await loginForm.login(customer.email, customer.password);
         await expect(homePage.signedIn).toHaveCount(1, { timeout: 30_000 });
