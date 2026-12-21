@@ -53,7 +53,6 @@ const handleSortingClick = (key: string) => {
             :direction="isSortMenuOpen ? 'up' : 'down'"
             :size="24"
             aria-hidden="true"
-            focusable="false"
           />
         </span>
       </SwBaseButton>
