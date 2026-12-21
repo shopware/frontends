@@ -26,7 +26,7 @@
     "@shopware/api-gen": "canary",
     "@types/node": "22.13.14",
     "typescript": "5.9.3",
-    "vue-tsc": "3.4.1",
+    "vue-tsc": "3.4.2",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   },
