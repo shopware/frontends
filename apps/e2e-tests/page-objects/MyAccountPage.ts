@@ -19,6 +19,14 @@ export class MyAccountPage {
     );
   }
 
+  async visitOverview() {
+    await this.page.goto("/account");
+  }
+
+  overviewPersonalData(email: string): Locator {
+    return this.page.getByText(email, { exact: true });
+  }
+
   async changePersonalData() {
     await this.page.goto("/account/profile");
     await this.personalFirstName.waitFor({ state: "visible" });
