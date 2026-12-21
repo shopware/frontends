@@ -19,7 +19,7 @@ A Nuxt storefront foundation with all Shopware Frontends packages pre-configured
 
 Go to [Documentation > Requirements](https://developer.shopware.com/frontends/introduction/requirements.html) to see the details.
 
-Node `^22.22.3 || ^24.15.0 || >=26.0.0`, the range in `package.json`. This
+Node `^22.22.3 || ^24.15.0 || >=26.15.1`, the range in `package.json`. This
 repository uses pnpm.
 
 ## Install & Run
@@ -99,9 +99,11 @@ This template uses [UnoCSS](https://unocss.dev/) for styling and follows a layer
 Build and run the production image from this directory:
 
 ```bash
-docker build -t shopware-vue-starter .
+docker build --pull -t shopware-vue-starter .
 docker run --rm -p 3000:3000 --env-file .env shopware-vue-starter
 ```
+
+`--pull` fetches the newest `node:26-alpine`, so a stale local copy cannot bring an unpatched Node version.
 
 The image reads the same variables as local development, so `--env-file .env` or individual `-e` flags are enough.
 
