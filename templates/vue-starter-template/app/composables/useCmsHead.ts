@@ -33,7 +33,7 @@ export function useCmsHead(
 
   const title = computed(() => {
     const title = cmsMeta.value.title;
-    return shopName ? `${title} | ${shopName}` : title;
+    return title && shopName ? `${title} | ${shopName}` : title || shopName;
   });
 
   const description = computed(
