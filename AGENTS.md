@@ -56,7 +56,7 @@ Turbo handles ordering, but knowing it explains stale-code symptoms:
   Only its `./lib` and `./dist` entries come from a build.
 - Every remaining package must be built, or run in stub mode, before a template
   sees the change: `cd packages/<name> && pnpm run dev` (`unbuild --stub`).
-- The layer packages' `typecheck` is `nuxt prepare` + a TS 7 `--noEmit`, so
+- The layer packages' `typecheck` is `nuxt prepare && tsc --noEmit`, so
   re-running `nuxt prepare` by hand before it adds nothing. When it fails, read
   where the error points instead of assuming a cause — it can be the layer's own
   `app/**`, the generated `.nuxt`, the checked-in `types/` shims, or an unbuilt
