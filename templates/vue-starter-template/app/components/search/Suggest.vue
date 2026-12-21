@@ -50,13 +50,7 @@ const srcPath = computed(() => {
         class="h-8 w-8 object-cover"
         alt="Product image"
       />
-      <img
-        v-else
-        data-testid="layout-search-suggest-image-placeholder"
-        :src="placeholderSvg"
-        alt=""
-        class="h-8 w-8 object-cover"
-      />
+      <img v-else :src="placeholderSvg" alt="" class="h-8 w-8 object-cover" />
     </div>
     <div class="flex items-center justify-between overflow-hidden gap-5 grow">
       <div

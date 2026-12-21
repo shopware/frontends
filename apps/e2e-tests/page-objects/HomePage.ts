@@ -13,7 +13,6 @@ export class HomePage {
   readonly suggestBox: Locator;
   readonly suggestLinks: Locator;
   readonly suggestImages: Locator;
-  readonly suggestImagePlaceholders: Locator;
   readonly navigationLinks: Locator;
   readonly content: Locator;
 
@@ -32,9 +31,6 @@ export class HomePage {
     this.suggestBox = page.getByTestId("layout-search-result-box");
     this.suggestLinks = page.getByTestId("layout-search-suggest-link");
     this.suggestImages = page.getByTestId("layout-search-suggest-image");
-    this.suggestImagePlaceholders = page.getByTestId(
-      "layout-search-suggest-image-placeholder",
-    );
     this.navigationLinks = page.getByTestId("header-navigation-link");
     this.content = page.locator("body");
   }

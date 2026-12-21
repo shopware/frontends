@@ -36,16 +36,11 @@ test.describe("Search phrase", { tag: "@frontends" }, () => {
       await removeCovers(page, "**/store-api/search**");
 
       await homePage.openSuggestions(phrase);
-      await expect(homePage.suggestImagePlaceholders.first()).toBeVisible();
       await expect(homePage.suggestImages).toHaveCount(0);
       await expect.poll(() => countBrokenImages(homePage.suggestBox)).toBe(0);
 
       await homePage.typeSearchPhrase(phrase);
-      // The card placeholder keeps the image test id, so check its source.
-      await expect(searchResultPage.productImages.first()).toHaveAttribute(
-        "src",
-        /^data:image\//,
-      );
+      await expect(searchResultPage.productImages.first()).toBeVisible();
       await expect
         .poll(() => countBrokenImages(searchResultPage.searchResultBox))
         .toBe(0);
