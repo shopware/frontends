@@ -606,7 +606,8 @@ The three session flags are computed differently and are not interchangeable. `i
 - A duplicate email address shows a field-level error and leaves `user.email` unchanged.
 - The password field is cleared once `changeEmail` resolves, on both the reload-success and the reload-failure path.
 - A guest session renders the details form but not the email form.
-- A failing `refreshUser()` empties `user` instead of keeping a stale customer.
+- A `refreshUser()` that fails with a logged-out error empties `user`.
+- A `refreshUser()` that fails for another reason, such as a 500 or a route denied to B2B employees, keeps `user`.
 - A `changeEmail` that succeeds followed by a `readCustomer` that fails tells the customer the address _was_ changed, not that it was rejected.
 - Editing a field and then submitting the other form leaves the edit in place.
 

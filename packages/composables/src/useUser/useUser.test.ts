@@ -239,6 +239,12 @@ describe("useUser", () => {
       "a route denied to B2B employees",
       forbidden("B2B__BUSINESS_PARTNER_NOT_LOGGED_IN"),
     ],
+    [
+      "a server error without a body",
+      new ApiClientError({ status: 500 } as unknown as FetchResponse<{
+        errors: Array<{ code: string }>;
+      }>),
+    ],
     ["a network error", new Error("fetch failed")],
   ])("refreshUser - %s keeps user", async (_, error) => {
     const { vm } = useSetup(() => useUser(), {
