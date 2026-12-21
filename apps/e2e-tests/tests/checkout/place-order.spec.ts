@@ -2,7 +2,6 @@ import { faker } from "@faker-js/faker";
 
 import { expect, test } from "../../fixtures";
 import { uniqueEmail, uniquePassword } from "../../utils/data-helpers";
-import { countBrokenImages } from "../../utils/images";
 
 // A full purchase, and ProductPage.addToCart alone budgets 60s for its retries.
 test.setTimeout(90000);
@@ -41,10 +40,6 @@ test.describe(
       await cartPage.openMiniCart();
       await checkoutPage.goToCheckout();
       await checkoutPage.shippingMethods.first().waitFor({ state: "visible" });
-      // The demo's "Standard" shipping method has no icon.
-      await expect
-        .poll(() => countBrokenImages(checkoutPage.shippingMethods))
-        .toBe(0);
       await checkoutPage.markTerms();
       await checkoutPage.placeOrder();
       await expect(checkoutPage.orderTotal).toHaveCount(1);

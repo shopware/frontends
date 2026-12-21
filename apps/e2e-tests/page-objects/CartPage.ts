@@ -25,6 +25,11 @@ export class CartPage {
     await this.page.goto("/checkout/cart");
   }
 
+  /** Opens the checkout without placing an order, for its summary. */
+  async visitCheckoutSummary() {
+    await this.page.goto("/checkout");
+  }
+
   async openMiniCart() {
     await expect(this.miniCartButton).toContainText(/[1-9]/, {
       timeout: 30000,

@@ -3,7 +3,9 @@ import type { Locator, Page } from "@playwright/test";
 /** Answers Store API calls matching `url` with every `cover` removed. */
 export async function removeCovers(page: Page, url: string): Promise<void> {
   await page.route(url, async (route) => {
-    const response = await route.fetch();
+    // A call can still be in flight when the test ends.
+    const response = await route.fetch().catch(() => undefined);
+    if (!response) return route.abort().catch(() => undefined);
     const json = await response.json().catch(() => undefined);
     if (json === undefined) return route.fulfill({ response });
     await route.fulfill({ response, json: withoutCovers(json) });

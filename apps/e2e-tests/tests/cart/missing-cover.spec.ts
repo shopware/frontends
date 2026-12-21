@@ -22,5 +22,11 @@ test(
     await expect(cartPage.lineItemImagePlaceholders).toBeVisible();
     await expect(cartPage.lineItemImages).toHaveCount(0);
     await expect.poll(() => countBrokenImages(cartPage.lineItems)).toBe(0);
+
+    // The checkout summary renders the same tile.
+    await cartPage.visitCheckoutSummary();
+    await expect(cartPage.lineItemImagePlaceholders).toBeVisible();
+    await expect(cartPage.lineItemImages).toHaveCount(0);
+    await expect.poll(() => countBrokenImages(cartPage.lineItems)).toBe(0);
   },
 );
