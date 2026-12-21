@@ -142,6 +142,16 @@ export function productJsonLd(
     availability: `${SCHEMA}/${productAvailability(product, now)}`,
     url,
   };
+  const offers =
+    prices.length > 1
+      ? {
+          "@type": "AggregateOffer",
+          lowPrice: Math.min(...prices),
+          highPrice: Math.max(...prices),
+          offerCount: prices.length,
+          ...offer,
+        }
+      : { "@type": "Offer", price: prices[0], ...offer };
   return {
     "@context": SCHEMA,
     "@type": "Product",
@@ -152,15 +162,6 @@ export function productJsonLd(
     ...(product.ean ? { ean: product.ean } : {}),
     ...(brand ? { brand: { "@type": "Brand", name: brand } } : {}),
     ...(image ? { image: [image] } : {}),
-    offers:
-      prices.length > 1
-        ? {
-            "@type": "AggregateOffer",
-            lowPrice: Math.min(...prices),
-            highPrice: Math.max(...prices),
-            offerCount: prices.length,
-            ...offer,
-          }
-        : { "@type": "Offer", price: prices[0], ...offer },
+    ...(prices.length ? { offers } : {}),
   };
 }

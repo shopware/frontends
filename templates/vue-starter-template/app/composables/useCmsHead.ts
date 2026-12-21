@@ -24,7 +24,7 @@ export function useCmsHead(
 ): void {
   const unrefEntity = unref(entity);
   const product = isProduct(unrefEntity) ? unrefEntity : undefined;
-  const canonicalUrl = useCanonicalUrl();
+  const canonicalUrl = useCanonicalUrl({ query: !product });
   const shopName = options?.mainShopTitle ?? useAppConfig().shopName;
   const { currencyCode, getFormattedPrice } = usePrice();
   const { t } = useI18n();

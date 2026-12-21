@@ -9,7 +9,7 @@ export function useProductJsonLD(
   additionalData: JsonLDObject = {},
 ): Record<string, never> {
   const { currencyCode } = usePrice();
-  const canonicalUrl = useCanonicalUrl();
+  const canonicalUrl = useCanonicalUrl({ query: false });
 
   useHead(() => {
     const jsonLd = productJsonLd(product, {

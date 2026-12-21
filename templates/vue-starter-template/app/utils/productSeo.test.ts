@@ -231,4 +231,10 @@ describe("productJsonLd", () => {
       url: "https://shop.test/chair",
     });
   });
+
+  it("has no offer without a price", () => {
+    expect(
+      productJsonLd(product({ calculatedPrice: undefined }), context),
+    ).not.toHaveProperty("offers");
+  });
 });
