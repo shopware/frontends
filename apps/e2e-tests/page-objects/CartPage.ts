@@ -6,6 +6,8 @@ export class CartPage {
   readonly miniCartButton: Locator;
   readonly checkoutLink: Locator;
   readonly lineItemImages: Locator;
+  readonly lineItemImagePlaceholders: Locator;
+  readonly lineItems: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -13,6 +15,14 @@ export class CartPage {
     this.miniCartButton = page.getByTestId("header-mini-cart-button");
     this.checkoutLink = page.getByTestId("checkout-cart-link");
     this.lineItemImages = page.getByTestId("checkout-product-tile-image");
+    this.lineItemImagePlaceholders = page.getByTestId(
+      "checkout-product-tile-image-placeholder",
+    );
+    this.lineItems = page.getByTestId("checkout-product-tile-item");
+  }
+
+  async visitCartPage() {
+    await this.page.goto("/checkout/cart");
   }
 
   async openMiniCart() {

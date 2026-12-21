@@ -26,6 +26,9 @@ const { removeFromWishlist } = useProductWishlist(product.id);
 const { pushError, pushSuccess } = useNotifications();
 const { t } = useI18n();
 
+const cover = computed(() => getSmallestThumbnailUrl(product.cover?.media));
+const placeholderSvg = useImagePlaceholder();
+
 const addingProducts = ref(false);
 const removing = ref(false);
 
@@ -83,9 +86,17 @@ async function handleRemoveFromWishlist() {
 
     <NuxtLink :to="formatLink(getProductRoute(product))">
       <NuxtImg
-        :src="getSmallestThumbnailUrl(product.cover?.media)"
+        v-if="cover"
+        :src="cover"
         :alt="`${getTranslatedProperty(product, 'name')} item`"
         fit="inside"
+        class="object-cover"
+        :style="`height: ${ELEMENT_HEIGHT}px; width: ${ELEMENT_WIDTH}px;`"
+      />
+      <img
+        v-else
+        :src="placeholderSvg"
+        :alt="`${getTranslatedProperty(product, 'name')} item`"
         class="object-cover"
         :style="`height: ${ELEMENT_HEIGHT}px; width: ${ELEMENT_WIDTH}px;`"
       />

@@ -20,14 +20,18 @@ function roundUp(num: number) {
   return num ? Math.ceil(num / 100) * 100 : DEFAULT_THUMBNAIL_SIZE;
 }
 
+const thumbnailUrl = computed(() =>
+  getSmallestThumbnailUrl(product.value.cover?.media),
+);
+const placeholderSvg = useImagePlaceholder();
+
 const srcPath = computed(() => {
+  if (!thumbnailUrl.value) return undefined;
   const biggestParam =
     width.value > height.value
       ? `width=${roundUp(width.value)}`
       : `height=${roundUp(height.value)}`;
-  return `${getSmallestThumbnailUrl(
-    product.value.cover?.media,
-  )}?${biggestParam}&fit=crop,smart`;
+  return `${thumbnailUrl.value}?${biggestParam}&fit=crop,smart`;
 });
 </script>
 <template>
@@ -38,6 +42,7 @@ const srcPath = computed(() => {
       class="rounded-md border-1 border-outline-outline-variant overflow-hidden flex-none"
     >
       <NuxtImg
+        v-if="srcPath"
         ref="imageElement"
         loading="lazy"
         data-testid="layout-search-suggest-image"
@@ -45,6 +50,7 @@ const srcPath = computed(() => {
         class="h-8 w-8 object-cover"
         alt="Product image"
       />
+      <img v-else :src="placeholderSvg" alt="" class="h-8 w-8 object-cover" />
     </div>
     <div class="flex items-center justify-between overflow-hidden gap-5 grow">
       <div

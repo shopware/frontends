@@ -15,8 +15,9 @@ const emit = defineEmits<{
 }>();
 
 const cover = computed(() =>
-  item.cover ? getSmallestThumbnailUrl(item.cover) : "",
+  item.cover ? getSmallestThumbnailUrl(item.cover) : undefined,
 );
+const placeholderSvg = useImagePlaceholder();
 </script>
 <template>
   <div
@@ -26,10 +27,18 @@ const cover = computed(() =>
   >
     <div class="w-37.5 h-37.5">
       <NuxtImg
+        v-if="cover"
         data-testid="checkout-product-tile-image"
         :src="cover"
         :alt="`${item.label || item.payload?.name || ''} cart item`"
         class="object-cover object-center"
+      />
+      <img
+        v-else
+        data-testid="checkout-product-tile-image-placeholder"
+        :src="placeholderSvg"
+        alt=""
+        class="w-full h-full object-cover"
       />
     </div>
     <div class="grid grid-cols-2 justify-between py-2.5 grow">
