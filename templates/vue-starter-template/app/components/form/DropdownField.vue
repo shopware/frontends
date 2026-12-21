@@ -1,4 +1,4 @@
-<script lang="ts" setup>
+<script lang="ts" setup generic="T extends string">
 import type { MaybeRef } from "vue";
 
 defineOptions({ inheritAttrs: false });
@@ -9,7 +9,7 @@ const { errorMessage } = defineProps<{
   id: string;
   options: {
     label: string;
-    value: string;
+    value: T;
   }[];
   errorMessage?: MaybeRef<string>;
   loading?: boolean;
@@ -17,7 +17,7 @@ const { errorMessage } = defineProps<{
   variant?: "default" | "control";
 }>();
 
-const model = defineModel<string>({
+const model = defineModel<T>({
   required: true,
 });
 
