@@ -239,6 +239,7 @@ export function useUser(): UseUserReturn {
       return response.data;
     } catch (e) {
       if (isNotLoggedInError(e)) {
+        await refreshSessionContext().catch(() => undefined);
         _user.value = undefined;
       }
       throw e;

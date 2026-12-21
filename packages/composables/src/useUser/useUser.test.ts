@@ -224,13 +224,29 @@ describe("useUser", () => {
   it.each([
     "FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN",
     "CHECKOUT__CUSTOMER_NOT_LOGGED_IN",
-  ])("refreshUser - %s clears user", async (code) => {
+  ])("refreshUser - %s clears user and refreshes the context", async (code) => {
     const { vm } = useSetup(() => useUser(), {
       apiClient: { invoke: vi.fn().mockRejectedValue(forbidden(code)) },
     });
     userFromContextRef.value = { id: "existing", active: true, guest: false };
+    refreshSessionContextSpy.mockImplementation(async () => {
+      userFromContextRef.value = null;
+    });
 
     await expect(vm.refreshUser()).rejects.toThrow(ApiClientError);
+    expect(refreshSessionContextSpy).toHaveBeenCalledTimes(1);
+    expect(vm.user).toBeUndefined();
+  });
+
+  it("refreshUser - a logged-out error is rethrown when the context refresh fails", async () => {
+    const error = forbidden("FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN");
+    const { vm } = useSetup(() => useUser(), {
+      apiClient: { invoke: vi.fn().mockRejectedValue(error) },
+    });
+    userFromContextRef.value = { id: "existing", active: true, guest: false };
+    refreshSessionContextSpy.mockRejectedValue(new Error("context failed"));
+
+    await expect(vm.refreshUser()).rejects.toBe(error);
     expect(vm.user).toBeUndefined();
   });
 
@@ -256,6 +272,7 @@ describe("useUser", () => {
     await expect(vm.refreshUser()).rejects.toBe(error);
     expect(vm.user).toEqual(existingUser);
     expect(vm.isLoggedIn).toBe(true);
+    expect(refreshSessionContextSpy).not.toHaveBeenCalled();
   });
 
   it("loadCountry", async () => {
