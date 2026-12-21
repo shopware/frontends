@@ -43,6 +43,7 @@ const { data, error } = await useAsyncData(
               thumbnails: {},
             },
           },
+          manufacturer: {},
           seoUrls: {},
         },
       });
@@ -111,7 +112,7 @@ const { product } = useProduct(
   productResponse.configurator,
 );
 
-useCmsHead(product, { mainShopTitle: "Shopware Frontends Demo Store" });
+useCmsHead(product);
 </script>
 
 <template>
