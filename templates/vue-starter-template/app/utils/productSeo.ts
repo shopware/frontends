@@ -70,10 +70,10 @@ export function productAvailability(
   product: Schemas["Product"],
   now: number,
 ): ProductAvailability {
+  if (product.available === false) return "OutOfStock";
   if (product.releaseDate && Date.parse(product.releaseDate) > now) {
     return "PreOrder";
   }
-  if (product.available === false) return "OutOfStock";
   const stock = product.availableStock ?? product.stock;
   if (stock >= (product.minPurchase ?? 1)) return "InStock";
   if (product.isCloseout) return "OutOfStock";

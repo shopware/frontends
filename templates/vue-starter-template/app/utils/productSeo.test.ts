@@ -69,6 +69,11 @@ describe("productAvailability", () => {
     ["a sold out closeout", { stock: 0, isCloseout: true }, "OutOfStock"],
     ["unavailable", { available: false }, "OutOfStock"],
     ["released later", { releaseDate: "2027-01-01T00:00:00Z" }, "PreOrder"],
+    [
+      "unavailable and released later",
+      { available: false, releaseDate: "2027-01-01T00:00:00Z" },
+      "OutOfStock",
+    ],
     ["released before", { releaseDate: "2026-01-01T00:00:00Z" }, "InStock"],
   ])("%s", (_, fields, expected) => {
     expect(productAvailability(product(fields), NOW)).toBe(expected);
