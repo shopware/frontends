@@ -5,6 +5,7 @@ export class MyAccountPage {
   readonly personalFirstName: Locator;
   readonly personalLastName: Locator;
   readonly accountPersonalDataSubmitButton: Locator;
+  readonly newsletterSection: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -17,6 +18,7 @@ export class MyAccountPage {
     this.accountPersonalDataSubmitButton = page.getByTestId(
       "account-personal-data-submit-button",
     );
+    this.newsletterSection = page.getByTestId("account-newsletter-section");
   }
 
   async visitOverview() {

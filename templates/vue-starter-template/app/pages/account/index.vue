@@ -67,7 +67,11 @@ onBeforeMount(async () => {
         />
       </div>
 
-      <div v-if="newsletterAvailable" class="mb-10">
+      <div
+        v-if="newsletterAvailable"
+        class="mb-10"
+        data-testid="account-newsletter-section"
+      >
         <AccountSectionHeader
           class="mb-4"
           :title="$t('account.overview.newsletter.subscriptionSectionHeader')"
