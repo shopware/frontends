@@ -57,7 +57,7 @@
     "dev": "export NODE_ENV=development && unbuild --stub",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm typecheck",
-    "typecheck": "node ./node_modules/typescript-7/bin/tsc --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run --typecheck",
     "test:bench": "vitest bench",
     "test:watch": "vitest --typecheck",
