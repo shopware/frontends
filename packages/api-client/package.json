@@ -57,7 +57,7 @@
     "dev": "export NODE_ENV=development && unbuild --stub",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm typecheck",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "node ./node_modules/typescript-7/bin/tsc --noEmit",
     "test": "vitest run --typecheck",
     "test:bench": "vitest bench",
     "test:watch": "vitest --typecheck",
@@ -72,6 +72,7 @@
     "h3": "1.15.11",
     "happy-dom": "21.0.4",
     "tsconfig": "workspace:*",
+    "typescript-7": "npm:typescript@7.1.2",
     "unbuild": "3.6.1",
     "vitest": "5.1.0"
   },
