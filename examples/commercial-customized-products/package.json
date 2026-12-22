@@ -10,7 +10,7 @@
     "generate-types": "shopware-api-gen generate --apiType=store",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "nuxt prepare && nuxi typecheck"
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode"
   },
   "devDependencies": {
     "@shopware/api-client": "canary",
@@ -19,10 +19,11 @@
     "@shopware/helpers": "canary",
     "@shopware/nuxt-module": "canary",
     "@types/node": "22.13.14",
+    "@vue/content-mapper": "4.0.0-alpha.13",
+    "defu": "6.1.7",
     "nuxt": "4.7.1",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vue": "3.5.47",
-    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   },

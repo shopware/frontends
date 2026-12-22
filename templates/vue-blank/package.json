@@ -7,7 +7,7 @@
     "dev": "nuxt prepare && nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "typecheck": "nuxt prepare && nuxi typecheck"
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode"
   },
   "devDependencies": {
     "@shopware/cms-base-layer": "canary",
@@ -15,10 +15,11 @@
     "@shopware/nuxt-module": "canary",
     "@shopware/api-client": "canary",
     "@types/node": "22.13.14",
+    "@vue/content-mapper": "4.0.0-alpha.13",
+    "defu": "6.1.7",
     "nuxt": "4.7.1",
-    "typescript": "5.9.3",
-    "vue": "3.5.47",
-    "vue-tsc": "3.4.1"
+    "typescript": "7.1.2",
+    "vue": "3.5.47"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.15.1"

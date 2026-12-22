@@ -1,0 +1,9 @@
+{
+  // Type-checks the module (and this playground) with TypeScript 7.1 and the
+  // Vue content mapper. It lives here, not next to the module's tsconfig,
+  // because the mapper loads the `typescript` that resolves from this
+  // directory, and the module root keeps TypeScript 5 for @nuxt/module-builder,
+  // which imports TypeScript 5's JS API.
+  "extends": "../tsconfig.json",
+  "contentMappers": [{ "package": "@vue/content-mapper" }]
+}

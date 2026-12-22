@@ -33,7 +33,7 @@
   },
   "scripts": {
     "build": "unbuild && pnpm build:types",
-    "build:types": "tsgo ./src/*.ts --ignoreConfig --declaration --allowJs --emitDeclarationOnly --outDir ./temp --skipLibCheck",
+    "build:types": "tsc ./src/*.ts --ignoreConfig --declaration --allowJs --emitDeclarationOnly --outDir ./temp --skipLibCheck",
     "dev": "unbuild --stub",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
@@ -42,7 +42,6 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "@typescript/native-preview": "7.0.0-dev.20260205.1",
     "@vitest/coverage-v8": "5.1.0",
     "happy-dom": "21.0.4",
     "tsconfig": "workspace:*",

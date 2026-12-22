@@ -7,15 +7,16 @@
     "generate": "nuxt generate",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "nuxt prepare && nuxi typecheck",
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode",
     "preview": "nuxt preview"
   },
   "devDependencies": {
     "@unocss/nuxt": "66.14.0",
+    "@vue/content-mapper": "4.0.0-alpha.13",
     "@vueuse/core": "15.1.0",
     "nuxt": "4.7.1",
+    "typescript": "7.1.2",
     "unocss": "66.14.0",
-    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   },

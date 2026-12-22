@@ -7,7 +7,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "typecheck": "nuxt prepare && nuxi typecheck"
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode"
   },
   "dependencies": {
     "nuxt": "4.7.1",
@@ -16,6 +16,7 @@
   "devDependencies": {
     "@nuxtjs/i18n": "10.8.0",
     "@unocss/nuxt": "66.14.0",
-    "typescript": "5.9.3"
+    "@vue/content-mapper": "4.0.0-alpha.13",
+    "typescript": "7.1.2"
   }
 }

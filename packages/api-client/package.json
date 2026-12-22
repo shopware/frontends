@@ -53,7 +53,7 @@
   },
   "scripts": {
     "build": "export NODE_ENV=production && unbuild && pnpm build:types",
-    "build:types": "tsgo --project tsconfig.build.json --declaration --emitDeclarationOnly --outDir ./temp --skipLibCheck",
+    "build:types": "tsc --project tsconfig.build.json --declaration --emitDeclarationOnly --outDir ./temp --rootDir . --skipLibCheck",
     "dev": "export NODE_ENV=development && unbuild --stub",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm typecheck",
@@ -67,7 +67,6 @@
     "generate-admin-types": "esno ../api-gen/src/cli.ts generate --apiType=admin"
   },
   "devDependencies": {
-    "@typescript/native-preview": "7.0.0-dev.20260205.1",
     "@vitest/coverage-v8": "5.1.0",
     "h3": "1.15.11",
     "happy-dom": "21.0.4",

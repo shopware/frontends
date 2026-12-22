@@ -23,7 +23,7 @@
     "preview": "nuxt preview",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
-    "typecheck": "nuxt prepare && nuxi typecheck",
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode",
     "test": "nuxt prepare && vitest run",
     "generate-types": "shopware-api-gen generate --apiType=store"
   },
@@ -58,14 +58,14 @@
     "@nuxt/kit": "4.7.1",
     "@shopware/api-gen": "canary",
     "@vue/compiler-sfc": "3.5.47",
+    "@vue/content-mapper": "4.0.0-alpha.13",
     "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vite": "8.4.2",
     "vitest": "5.1.0",
-    "vue-router": "5.6.1",
-    "vue-tsc": "3.4.1"
+    "vue-router": "5.6.1"
   },
   "overrides": {
     "glob": "^13",

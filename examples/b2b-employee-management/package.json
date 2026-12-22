@@ -8,7 +8,7 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "generate-types": "shopware-api-gen generate --apiType=store",
-    "typecheck": "nuxt prepare && nuxi typecheck"
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode"
   },
   "dependencies": {
     "@shopware/api-client": "canary",
@@ -21,6 +21,8 @@
   "devDependencies": {
     "@shopware/api-gen": "canary",
     "@unocss/nuxt": "66.14.0",
-    "typescript": "5.9.3"
+    "@vue/content-mapper": "4.0.0-alpha.13",
+    "defu": "6.1.7",
+    "typescript": "7.1.2"
   }
 }
