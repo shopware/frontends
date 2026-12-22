@@ -8,7 +8,7 @@ import {
 } from "@shopware/helpers";
 import { computed, inject } from "vue";
 
-import { useUser } from "#imports";
+import { useImagePlaceholder, useUser } from "#imports";
 import type { Schemas } from "#shopware";
 
 type Translations = {
@@ -36,6 +36,8 @@ const coverSrcPath = computed(() => {
     getSmallestThumbnailUrl(props.product?.cover?.media)
   );
 });
+
+const placeholderSvg = useImagePlaceholder();
 
 const coverAlt = computed(() => {
   return (
@@ -70,6 +72,7 @@ function handleWishlistClick() {
       class="self-stretch h-full relative overflow-hidden"
     >
       <NuxtImg
+        v-if="coverSrcPath"
         preset="productCard"
         class="w-full h-full absolute top-0 left-0 object-cover"
         :src="coverSrcPath"
@@ -77,6 +80,16 @@ function handleWishlistClick() {
         width="400"
         height="400"
         densities="1x"
+        loading="lazy"
+        data-testid="product-box-img"
+      />
+      <img
+        v-else
+        class="w-full h-full absolute top-0 left-0 object-cover"
+        :src="placeholderSvg"
+        :alt="coverAlt"
+        width="400"
+        height="400"
         loading="lazy"
         data-testid="product-box-img"
       />
