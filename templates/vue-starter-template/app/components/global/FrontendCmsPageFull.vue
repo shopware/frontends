@@ -53,12 +53,11 @@ if (!cmsPage.value) {
 
 const page = cmsPage.value;
 const pageName = getTranslatedProperty(page, "name");
+const { shopName } = useAppConfig();
 
 useBreadcrumbs(getCmsBreadcrumbs(page));
 useSeoMeta({
-  title: pageName
-    ? `${pageName} | Shopware Frontends Demo Store`
-    : "Shopware Frontends Demo Store",
+  title: pageName ? `${pageName} | ${shopName}` : shopName,
   // the Storefront sends `x-robots-tag: noindex` for this route as well
   robots: "noindex",
 });
