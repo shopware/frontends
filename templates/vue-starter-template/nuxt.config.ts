@@ -103,7 +103,7 @@ export default defineNuxtConfig({
         // header are live. Turn it on once Shopware runs the plugin.
         enabled: false,
       },
-      // Public URL of the storefront. /sitemap.xml builds its links from it.
+      // Public URL of the storefront, for /sitemap.xml, the canonical link and og:url.
       siteUrl: "",
       // WebMCP agent tools, off by default: NUXT_PUBLIC_WEBMCP_ENABLED=true.
       webmcpEnabled: false,

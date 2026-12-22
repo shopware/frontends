@@ -1,3 +1,5 @@
+import { ApiClientError } from "@shopware/api-client";
+import type { ApiError } from "@shopware/api-client";
 import { syncRefs } from "@vueuse/core";
 import { computed, ref } from "vue";
 import type { ComputedRef, Ref } from "vue";
@@ -64,7 +66,8 @@ export type UseUserReturn = {
    */
   defaultShippingAddressId: ComputedRef<string | null>;
   /**
-   * Fetches the user data from the API
+   * Fetches the user data from the API.
+   * Clears the user only when the session is logged out.
    */
   refreshUser(params?: Schemas["Criteria"]): Promise<Schemas["Customer"]>;
   /**
@@ -124,6 +127,20 @@ export type UseUserReturn = {
    */
   userDefaultShippingAddress: ComputedRef<Schemas["CustomerAddress"] | null>;
 };
+
+const NOT_LOGGED_IN_CODES = [
+  "FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN",
+  "CHECKOUT__CUSTOMER_NOT_LOGGED_IN",
+];
+
+function isNotLoggedInError(error: unknown): boolean {
+  return (
+    error instanceof ApiClientError &&
+    !!error.details?.errors?.some(
+      ({ code }: ApiError) => !!code && NOT_LOGGED_IN_CODES.includes(code),
+    )
+  );
+}
 
 /**
  * Composable for user management.
@@ -221,7 +238,10 @@ export function useUser(): UseUserReturn {
       _user.value = response.data;
       return response.data;
     } catch (e) {
-      _user.value = undefined;
+      if (isNotLoggedInError(e)) {
+        await refreshSessionContext().catch(() => undefined);
+        _user.value = undefined;
+      }
       throw e;
     }
   }
