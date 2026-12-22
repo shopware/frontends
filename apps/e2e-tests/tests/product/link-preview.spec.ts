@@ -42,11 +42,14 @@ test.describe("Product link preview", { tag: "@frontends" }, () => {
     )
       .map((block) => JSON.parse(block))
       .find((block) => block["@type"] === "Product");
+    expect(jsonLd, "Product JSON-LD").toBeDefined();
     expect(jsonLd.sku).toBeTruthy();
     expect(jsonLd.offers.availability).toMatch(/^https:\/\/schema\.org\//);
-    expect(await meta("product:price:amount")).toBe(
-      String(jsonLd.offers.price ?? jsonLd.offers.lowPrice),
-    );
+    // One unit costs the offer price, or a tier price inside the range.
+    const { price, lowPrice = price, highPrice = price } = jsonLd.offers;
+    const amount = Number(await meta("product:price:amount"));
+    expect(amount).toBeGreaterThanOrEqual(lowPrice);
+    expect(amount).toBeLessThanOrEqual(highPrice);
     expect(await meta("product:price:currency")).toBe(
       jsonLd.offers.priceCurrency,
     );

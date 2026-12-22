@@ -1,19 +1,8 @@
-import {
-  getCategoryImageUrl,
-  getCmsMeta,
-  getTranslatedProperty,
-  isLandingPage,
-  isProduct,
-} from "@shopware/helpers";
+import { isProduct } from "@shopware/helpers";
 
-import type { Schemas } from "#shopware";
+import type { CmsPageEntity } from "../utils/cmsHead";
 
 export type UseCmsHeadReturn = ReturnType<typeof useCmsHead>;
-
-type CmsPageEntity =
-  | Schemas["Category"]
-  | Schemas["LandingPage"]
-  | Schemas["Product"];
 
 export function useCmsHead(
   entity: Ref<CmsPageEntity> | ComputedRef<CmsPageEntity>,
@@ -24,52 +13,22 @@ export function useCmsHead(
 ): void {
   const unrefEntity = unref(entity);
   const product = isProduct(unrefEntity) ? unrefEntity : undefined;
-  const canonicalUrl = useCanonicalUrl({ query: !product });
+  const route = useRoute();
+  const { origin } = useRequestURL();
+  const { siteUrl } = useRuntimeConfig().public;
   const shopName = options?.mainShopTitle ?? useAppConfig().shopName;
   const { currencyCode, getFormattedPrice } = usePrice();
   const { t } = useI18n();
-  // get title and meta tags available in the Shopware instance
-  const cmsMeta = computed(() => getCmsMeta(unrefEntity));
 
-  const title = computed(() => {
-    const title = cmsMeta.value.title;
-    return title && shopName ? `${title} | ${shopName}` : title || shopName;
-  });
-
-  const description = computed(
-    () => cmsMeta.value.metaDescription || undefined,
+  const tags = computed(() =>
+    cmsHeadTags(unrefEntity, { shopName, route, origin, siteUrl }),
   );
-
-  const ogTitle = computed(() =>
-    product
-      ? getTranslatedProperty(product, "ogTitle") ||
-        cmsMeta.value.metaTitle ||
-        title.value
-      : cmsMeta.value.metaTitle || undefined,
-  );
-
-  const ogDescription = computed(() =>
-    product
-      ? getTranslatedProperty(product, "ogDescription") ||
-        description.value ||
-        productShareDescription(product) ||
-        undefined
-      : description.value,
-  );
-
-  // access to image varies depending on the type of the entity
-  const ogImage = computed(() => {
-    if (product) return productShareImage(product);
-    if (isLandingPage(unrefEntity)) return;
-    const url = getCategoryImageUrl(unrefEntity as Schemas["Category"]);
-    return url ? { url } : undefined;
-  });
 
   const price = computed(() => product && productSharePrice(product));
 
   const additionalMeta = computed(() => [
-    ...(cmsMeta.value.keywords
-      ? [{ name: "keywords", content: cmsMeta.value.keywords }]
+    ...(tags.value.keywords
+      ? [{ name: "keywords", content: tags.value.keywords }]
       : []),
     ...(product
       ? productShareTags(product, {
@@ -80,16 +39,16 @@ export function useCmsHead(
   ]);
 
   useSeoMeta({
-    title,
-    description,
-    ogTitle,
-    ogDescription,
-    ogImage: () => ogImage.value?.url,
-    ogImageWidth: () => ogImage.value?.width,
-    ogImageHeight: () => ogImage.value?.height,
-    ogUrl: canonicalUrl,
-    ogType: product ? undefined : "website",
-    ogSiteName: shopName,
+    title: () => tags.value.title,
+    description: () => tags.value.description,
+    ogTitle: () => tags.value.ogTitle,
+    ogDescription: () => tags.value.ogDescription,
+    ogImage: () => tags.value.ogImage,
+    ogImageWidth: () => tags.value.ogImageWidth,
+    ogImageHeight: () => tags.value.ogImageHeight,
+    ogUrl: () => tags.value.url,
+    ogType: () => tags.value.ogType,
+    ogSiteName: () => tags.value.ogSiteName,
     ...(product && {
       twitterCard: "summary_large_image",
       twitterLabel1: () =>
@@ -110,7 +69,7 @@ export function useCmsHead(
     link: [
       {
         rel: "canonical",
-        href: canonicalUrl.value,
+        href: tags.value.url,
       },
     ],
   }));

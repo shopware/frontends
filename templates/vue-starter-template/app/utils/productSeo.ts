@@ -3,6 +3,7 @@ import {
   getProductManufacturerName,
   getTranslatedProperty,
 } from "@shopware/helpers";
+import { createDefu } from "defu";
 
 import type { Schemas } from "#shopware";
 
@@ -90,8 +91,7 @@ function productUnitPrices(product: Schemas["Product"]): number[] {
 export function productSharePrice(
   product: Schemas["Product"],
 ): number | undefined {
-  const prices = productUnitPrices(product);
-  return prices.length ? Math.min(...prices) : undefined;
+  return productUnitPrices(product)[0];
 }
 
 export function productShareImage(
@@ -125,6 +125,13 @@ export function productShareTags(
     content ? [{ property, content }] : [],
   );
 }
+
+/** A deep merge where the first object wins. Its arrays replace, not join. */
+export const mergeJsonLd = createDefu((merged, key, value) => {
+  if (!Array.isArray(value)) return false;
+  merged[key] = value;
+  return true;
+});
 
 export function productJsonLd(
   product: Schemas["Product"],

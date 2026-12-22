@@ -1,5 +1,3 @@
-import { defu } from "defu";
-
 import type { Schemas } from "#shopware";
 
 import type { JsonLDObject } from "../utils/productSeo";
@@ -21,7 +19,7 @@ export function useProductJsonLD(
       script: [
         {
           type: "application/ld+json",
-          innerHTML: JSON.stringify(defu(additionalData, jsonLd)),
+          innerHTML: JSON.stringify(mergeJsonLd(additionalData, jsonLd)),
         },
       ],
     };

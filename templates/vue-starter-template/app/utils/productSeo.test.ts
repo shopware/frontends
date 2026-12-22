@@ -4,6 +4,7 @@ import type { Schemas } from "#shopware";
 
 import {
   htmlToPlainText,
+  mergeJsonLd,
   productAvailability,
   productJsonLd,
   productShareDescription,
@@ -151,7 +152,7 @@ describe("productShareTags", () => {
     ]);
   });
 
-  it("takes the lowest tier price and leaves out what it does not know", () => {
+  it("takes the first tier price and leaves out what it does not know", () => {
     const tags = productShareTags(
       product({
         available: false,
@@ -162,7 +163,7 @@ describe("productShareTags", () => {
 
     expect(tags).toEqual([
       { property: "og:type", content: "product" },
-      { property: "product:price:amount", content: "80" },
+      { property: "product:price:amount", content: "90" },
       { property: "product:price:currency", content: "EUR" },
       { property: "product:availability", content: "out of stock" },
     ]);
@@ -236,5 +237,34 @@ describe("productJsonLd", () => {
     expect(
       productJsonLd(product({ calculatedPrice: undefined }), context),
     ).not.toHaveProperty("offers");
+  });
+});
+
+describe("mergeJsonLd", () => {
+  it("lets the first object win and replaces arrays", () => {
+    const jsonLd = mergeJsonLd(
+      {
+        name: "Stool",
+        image: ["https://cdn.test/own.png"],
+        offers: { priceValidUntil: "2027-01-01" },
+      },
+      {
+        name: "Chair",
+        sku: "SW-1",
+        image: ["https://cdn.test/cover.png"],
+        offers: { "@type": "Offer", price: 99.5 },
+      },
+    );
+
+    expect(jsonLd).toEqual({
+      name: "Stool",
+      sku: "SW-1",
+      image: ["https://cdn.test/own.png"],
+      offers: {
+        "@type": "Offer",
+        price: 99.5,
+        priceValidUntil: "2027-01-01",
+      },
+    });
   });
 });
