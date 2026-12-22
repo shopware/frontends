@@ -570,7 +570,7 @@ The three session flags are computed differently and are not interchangeable. `i
 - `vatIds` is generated as a non-empty tuple, `[string, ...string[]]`. Build it inside the call, where the parameter types the array literal; a `string[]` held in a variable first is rejected.
 - `changeEmail` requires `email`, `emailConfirmation` **and** the current `password`. The server compares the two addresses, so a client-side check is a convenience only.
 - The new email address has to be unique across all customers. That rejection is a normal outcome and belongs on the email field.
-- `refreshUser()` sets the shared customer to `undefined` and rethrows when the request fails, so an expired session empties the page rather than freezing it. It does this on _any_ rejection, not just a 401 — a 500 or a timeout empties the page while the token is still valid. Whatever you set in that `catch` has to render outside the branch that depends on `user`, or it is destroyed before it is ever shown.
+- `refreshUser()` rethrows when the request fails. It sets the shared customer to `undefined` only when the session is logged out (`FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN` or `CHECKOUT__CUSTOMER_NOT_LOGGED_IN`), so an expired session empties the page. It refreshes the context first, so the next `useUser()` call cannot copy the old customer back. A 500, a timeout or a route denied to B2B employees keeps the customer. For a logged-out session, whatever you set in that `catch` has to render outside the branch that depends on `user`, or it is destroyed before it is ever shown.
 - A failed read-back after a successful write is not a failed write. Give `updatePersonalInfo`/`updateEmail` and the `refreshUser()` that follows their own `catch`, and say which of the two failed — after `changeEmail` resolves, the new address is already the customer's login.
 - Constraint violations arrive as `ApiClientError.details.errors`, each carrying a `code` and a `source.pointer`. The pointer shape differs per operation — `/email` and `/data/attributes/lastName` both occur — so key on its last segment rather than matching the whole string.
 - `convertGuest post /account/convert-guest` takes only a password and turns the guest into a customer. It has no composable, and the session flags stay wrong until the context is refreshed.
@@ -606,7 +606,8 @@ The three session flags are computed differently and are not interchangeable. `i
 - A duplicate email address shows a field-level error and leaves `user.email` unchanged.
 - The password field is cleared once `changeEmail` resolves, on both the reload-success and the reload-failure path.
 - A guest session renders the details form but not the email form.
-- A failing `refreshUser()` empties `user` instead of keeping a stale customer.
+- A `refreshUser()` that fails with a logged-out error empties `user`.
+- A `refreshUser()` that fails for another reason, such as a 500 or a route denied to B2B employees, keeps `user`.
 - A `changeEmail` that succeeds followed by a `readCustomer` that fails tells the customer the address _was_ changed, not that it was rejected.
 - Editing a field and then submitting the other form leaves the edit in place.
 

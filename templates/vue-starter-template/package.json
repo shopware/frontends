@@ -72,7 +72,7 @@
     "eslint-visitor-keys": "^4"
   },
   "engines": {
-    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+    "node": "^22.22.3 || ^24.15.0 || >=26.15.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

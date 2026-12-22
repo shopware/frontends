@@ -1,7 +1,7 @@
 # Build stage
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 
-RUN corepack enable && corepack prepare pnpm@10.23.0 --activate
+RUN npm install -g pnpm@10.23.0
 
 WORKDIR /app
 
@@ -26,7 +26,7 @@ COPY . .
 RUN pnpm build
 
 # Production stage
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 
 WORKDIR /app
 

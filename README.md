@@ -19,7 +19,7 @@
 ## Getting started (contribution)
 
 Node.js (current LTS) and [pnpm](https://pnpm.io/installation#using-npm) are required to run the project.
-To be sure about the version compatibility you can enable Node's [corepack](https://nodejs.org/api/corepack.html).
+pnpm 10 and newer switch to the version pinned in `packageManager` on their own. Node.js 26 no longer ships corepack.
 
 ```sh
 # Install dependencies
