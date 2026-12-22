@@ -37,7 +37,7 @@ onMounted(() => {
 
 <template>
   <div
-    test-id="test-wrapper"
+    data-test-id="test-wrapper"
     class="min-h-screen bg-slate-50 pb-28 font-sans text-slate-900 antialiased"
   >
     <PageBuilder :sections="sections" />
