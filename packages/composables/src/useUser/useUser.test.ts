@@ -1,5 +1,7 @@
+import { ApiClientError } from "@shopware/api-client";
 import type { operations } from "@shopware/api-client/api-types";
 import { encodeForQuery } from "@shopware/api-client/helpers";
+import type { FetchResponse } from "ofetch";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 
@@ -29,6 +31,13 @@ vi.mock("../useSessionContext/useSessionContext.ts", async () => {
     },
   };
 });
+
+function forbidden(code: string) {
+  return new ApiClientError({
+    status: 403,
+    _data: { errors: [{ code, status: "403" }] },
+  } as unknown as FetchResponse<{ errors: Array<{ code: string }> }>);
+}
 
 const REGISTRATION_DATA: Omit<
   operations["register post /account/register"]["body"],
@@ -212,18 +221,58 @@ describe("useUser", () => {
     expect(result).toEqual(customerData);
   });
 
-  it("refreshUser - error clears user", async () => {
+  it.each([
+    "FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN",
+    "CHECKOUT__CUSTOMER_NOT_LOGGED_IN",
+  ])("refreshUser - %s clears user and refreshes the context", async (code) => {
     const { vm } = useSetup(() => useUser(), {
-      apiClient: {
-        invoke: vi.fn().mockImplementation(() => {
-          throw new Error("error test");
-        }),
-      },
+      apiClient: { invoke: vi.fn().mockRejectedValue(forbidden(code)) },
     });
     userFromContextRef.value = { id: "existing", active: true, guest: false };
+    refreshSessionContextSpy.mockImplementation(async () => {
+      userFromContextRef.value = null;
+    });
 
-    await expect(vm.refreshUser()).rejects.toThrowError();
+    await expect(vm.refreshUser()).rejects.toThrow(ApiClientError);
+    expect(refreshSessionContextSpy).toHaveBeenCalledTimes(1);
     expect(vm.user).toBeUndefined();
+  });
+
+  it("refreshUser - a logged-out error is rethrown when the context refresh fails", async () => {
+    const error = forbidden("FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN");
+    const { vm } = useSetup(() => useUser(), {
+      apiClient: { invoke: vi.fn().mockRejectedValue(error) },
+    });
+    userFromContextRef.value = { id: "existing", active: true, guest: false };
+    refreshSessionContextSpy.mockRejectedValue(new Error("context failed"));
+
+    await expect(vm.refreshUser()).rejects.toBe(error);
+    expect(vm.user).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "a route denied to B2B employees",
+      forbidden("B2B__BUSINESS_PARTNER_NOT_LOGGED_IN"),
+    ],
+    [
+      "a server error without a body",
+      new ApiClientError({ status: 500 } as unknown as FetchResponse<{
+        errors: Array<{ code: string }>;
+      }>),
+    ],
+    ["a network error", new Error("fetch failed")],
+  ])("refreshUser - %s keeps user", async (_, error) => {
+    const { vm } = useSetup(() => useUser(), {
+      apiClient: { invoke: vi.fn().mockRejectedValue(error) },
+    });
+    const existingUser = { id: "existing", active: true, guest: false };
+    userFromContextRef.value = existingUser;
+
+    await expect(vm.refreshUser()).rejects.toBe(error);
+    expect(vm.user).toEqual(existingUser);
+    expect(vm.isLoggedIn).toBe(true);
+    expect(refreshSessionContextSpy).not.toHaveBeenCalled();
   });
 
   it("loadCountry", async () => {
