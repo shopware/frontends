@@ -1,5 +1,17 @@
 # @shopware/composables
 
+## 1.15.2
+
+### Patch Changes
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - `useNavigationSearch` finds the SEO URL of a technical path like `/detail/<id>` on a headless sales channel too. These channels store it under `/store-api/product/<id>`, so the lookup found nothing and the page did not redirect to its SEO URL. It also resolves the customer group registration page, by its headless SEO URL and by its technical path `/customer-group-registration/<id>`.
+
+- [#2952](https://github.com/shopware/frontends/pull/2952) [`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672) Thanks [@patzick](https://github.com/patzick)! - `useInternationalization().formatLink` keeps the trailing slash of the path it is given. `localePath` from `@nuxtjs/i18n` 10.8 strips it, which turned category links such as `/Sofas/` into `/Sofas`, a path the Store API does not resolve, so every category page rendered a 404.
+
+- [#2968](https://github.com/shopware/frontends/pull/2968) [`0727fe2`](https://github.com/shopware/frontends/commit/0727fe2fbb7d611530bee05e13050551a8c462de) Thanks [@mkucmus](https://github.com/mkucmus)! - `useUser().refreshUser` clears the user only when the session is logged out (`FRAMEWORK__ROUTING_CUSTOMER_NOT_LOGGED_IN` or `CHECKOUT__CUSTOMER_NOT_LOGGED_IN`). It refreshes the session context first, so the next `useUser()` call cannot copy the old customer back. Before, any error cleared the user. A B2B employee was then sent to the login page, because B2B Components deny them `/account/customer`. A network error did the same. The error is still thrown, so an app that needs the old behaviour can handle any failure in its own `catch`. The types do not change.
+- Updated dependencies [[`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893)]:
+  - @shopware/helpers@1.11.0
+
 ## 1.15.1
 
 ### Patch Changes
