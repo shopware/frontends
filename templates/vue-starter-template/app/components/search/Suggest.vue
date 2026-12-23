@@ -70,7 +70,7 @@ const srcPath = computed(() => {
             <span v-if="displayFrom">{{ $t("product.price.from") }}</span>
           </template>
         </SharedPrice>
-        <ProductUnits
+        <SwProductUnits
           data-testid="layout-search-suggest-units"
           :product="product"
           :show-content="false"

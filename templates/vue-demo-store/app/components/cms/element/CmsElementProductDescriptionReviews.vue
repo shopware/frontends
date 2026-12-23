@@ -133,7 +133,7 @@ onMounted(async () => {
                 currentTab !== 2 ? 'hidden' : 'block',
               ]"
             >
-              <ProductReviews :product="product" :reviews="reviews" />
+              <ProductReviews :reviews="reviews" />
               <ClientOnly>
                 <ProductReviewsForm
                   v-if="isLoggedIn && !reviewAdded"

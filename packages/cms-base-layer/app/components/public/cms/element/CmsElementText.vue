@@ -137,7 +137,7 @@ const CmsTextRender = defineComponent({
           },
           renderer(
             node: NodeObject,
-            children: RawChildren[],
+            _children: RawChildren[],
             createElement: typeof h,
           ) {
             return createElement(

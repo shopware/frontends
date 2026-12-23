@@ -14,7 +14,6 @@ defineProps<{
     :class="{
       'opacity-50 pointer-events-none': disabled,
     }"
-    variant="tertiary"
     :disabled="disabled"
   >
     <slot />

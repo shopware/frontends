@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const modelValue = defineModel<string | null>();
+const modelValue = defineModel<string | null>({ required: true });
 
 const { selected } = defineProps<{
   selected: boolean;
