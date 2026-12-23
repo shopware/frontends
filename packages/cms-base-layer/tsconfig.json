@@ -12,9 +12,9 @@
     // content mapper also needs outDir inside this "type": "module" package
     // (TS18125 otherwise).
     "outDir": "./temp",
-    // The layer ships its sources, it emits no declarations. Declaration
-    // checks on mapper-generated code (TS2883 on __VLS_template) only show up
-    // in incremental runs otherwise, so cold and warm runs disagree.
+    // The layer ships its sources, it emits no declarations. With declaration
+    // checks on, the mapper's generated component types report TS2883 (types
+    // they cannot name, such as NuxtImg's slot props).
     "declaration": false,
     "declarationMap": false,
     "tsBuildInfoFile": "./node_modules/.cache/typecheck.tsbuildinfo",

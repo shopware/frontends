@@ -58,7 +58,7 @@
     "@nuxt/kit": "4.7.1",
     "@shopware/api-gen": "canary",
     "@vue/compiler-sfc": "3.5.47",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",

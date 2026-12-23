@@ -12,6 +12,10 @@ minimumReleaseAgeExclude:
   - "@shopware/*"
   # security fix for GHSA-ghv9-86vm-4v8m, published less than 3 days ago
   - "cross-spawn@7.1.0"
+  # Temporary: the Vue content mapper's newest alpha (published
+  # 2026-12-22T23:29Z), the version the type-check is pinned to. Remove this
+  # entry once it is 3 days old (from 2026-12-26).
+  - "@vue/content-mapper@4.0.0-alpha.17"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"

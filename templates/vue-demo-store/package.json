@@ -39,7 +39,7 @@
     "@iconify/utils": "3.1.8",
     "@nuxtjs/i18n": "10.8.0",
     "@shopware/api-gen": "canary",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "nuxt": "4.7.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",

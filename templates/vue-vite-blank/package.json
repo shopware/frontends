@@ -18,7 +18,7 @@
     "@types/js-cookie": "3.0.6",
     "@types/node": "22.13.14",
     "@vitejs/plugin-vue": "6.1.1",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "typescript": "7.1.2",
     "vite": "8.4.2"
   },

@@ -16,7 +16,7 @@
   "devDependencies": {
     "@nuxtjs/i18n": "10.8.0",
     "@unocss/nuxt": "66.14.0",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "typescript": "7.1.2"
   }
 }

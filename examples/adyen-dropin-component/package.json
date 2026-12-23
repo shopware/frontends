@@ -18,7 +18,7 @@
     "@shopware/api-client": "canary",
     "@shopware/api-gen": "canary",
     "@unocss/nuxt": "66.14.0",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "defu": "6.1.7",
     "nuxt": "4.7.1",
     "oxfmt": "0.78.0",

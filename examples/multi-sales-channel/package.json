@@ -25,7 +25,7 @@
   "devDependencies": {
     "@shopware/api-gen": "canary",
     "@types/node": "22.13.14",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "defu": "6.1.7",
     "typescript": "7.1.2",
     "oxfmt": "0.78.0",

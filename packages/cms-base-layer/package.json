@@ -63,7 +63,7 @@
   "devDependencies": {
     "@nuxt/schema": "4.7.1",
     "@vitest/coverage-v8": "5.1.0",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "nuxt": "4.7.1",
     "tsconfig": "workspace:*",
     "typescript": "7.1.2",

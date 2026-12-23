@@ -32,7 +32,7 @@
     "@nuxt/devtools": "4.3.0",
     "@shopware/api-gen": "canary",
     "@unocss/core": "66.14.0",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "typescript": "7.1.2",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"

@@ -26,7 +26,7 @@
     "@shopware/api-gen": "canary",
     "@types/node": "22.13.14",
     "@vitejs/plugin-vue": "6.1.1",
-    "@vue/content-mapper": "4.0.0-alpha.13",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "@vueuse/core": "15.1.0",
     "typescript": "7.1.2",
     "unocss": "66.14.0",
