@@ -39,7 +39,7 @@ jobs:
         # so the handoff specs ask the storefront whether it is on.
         include: ${{ fromJSON(inputs.base_url && '[{"leg":"deployed","handoff":"","specs":""}]' || '[{"leg":"defaults","handoff":"false","specs":""},{"leg":"handoff-on","handoff":"true","specs":"tests/checkout/agent-handoff"}]') }}
     # Above the step timeout below, so a slow run fails on the step.
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       BASE_E2E_URL: ${{ inputs.base_url || 'http://localhost:3000/' }}
     steps:
@@ -113,8 +113,9 @@ jobs:
         id: e2e
         # No continue-on-error: the run has to fail for failed-job-check.yml to
         # notify. Nothing is gated on it, since this is scheduled only.
-        # 13 min for the suite, plus a 30 s cool-down before every retry.
-        timeout-minutes: 30
+        # A clean pass of 63 tests took 26-28 min, most of it retries of ~16
+        # flaky tests, each after a 30 s cool-down. Grows with every new spec.
+        timeout-minutes: 45
         env:
           # The leg knows the answer. The specs otherwise ask the app, and a
           # switch that never reached it would pass by skipping.
