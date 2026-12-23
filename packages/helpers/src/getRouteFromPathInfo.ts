@@ -5,10 +5,22 @@ const TECHNICAL_ROUTE_MAP = {
   // standalone CMS layout, e.g. a legal page from the basic information
   // settings. Layouts have no SEO URLs, so this path is always the fallback.
   "/page/cms/": "frontend.cms.page.full",
+  "/customer-group-registration/":
+    "frontend.account.customer-group-registration.page",
 } as const;
 
 export type RouteNameFromPathInfo =
   (typeof TECHNICAL_ROUTE_MAP)[keyof typeof TECHNICAL_ROUTE_MAP];
+
+const HEADLESS_PATH_INFO_PREFIX: Partial<
+  Record<RouteNameFromPathInfo, string>
+> = {
+  "frontend.navigation.page": "/store-api/category/",
+  "frontend.detail.page": "/store-api/product/",
+  "frontend.landing.page": "/store-api/landing-page/",
+  "frontend.account.customer-group-registration.page":
+    "/store-api/customer-group-registration/config/",
+};
 
 export type RouteInfoFromPathInfo = {
   routeName: RouteNameFromPathInfo;
@@ -61,6 +73,14 @@ export function getRouteFromPathInfo(
   return null;
 }
 
+export function getHeadlessPathInfo(path: string): string | null {
+  const route = getRouteFromPathInfo(path);
+  if (!route) return null;
+
+  const prefix = HEADLESS_PATH_INFO_PREFIX[route.routeName];
+  return prefix ? `${prefix}${route.foreignKey}` : null;
+}
+
 /**
  * Get the canonical path for a mapped technical Shopware URL.
  *
@@ -80,8 +100,7 @@ export function getCanonicalPathForTechnicalPath(
     return null;
   }
 
-  const seoPathInfo = seoUrl.seoPathInfo.replace(/^\/+/, "");
-  const canonicalPath = seoPathInfo ? normalizePath(`/${seoPathInfo}`) : "/";
+  const canonicalPath = `/${seoUrl.seoPathInfo.replace(/^\/+/, "")}`;
   if (isTechnicalPath(canonicalPath)) return null;
 
   return canonicalPath;

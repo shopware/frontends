@@ -19,6 +19,9 @@ describe("technicalPath", () => {
     );
     expect(technicalPath("frontend.detail.page", "b")).toBe("/detail/b");
     expect(technicalPath("frontend.landing.page", "c")).toBe("/landingPage/c");
+    expect(
+      technicalPath("frontend.account.customer-group-registration.page", "d"),
+    ).toBe("/customer-group-registration/d");
   });
 });
 

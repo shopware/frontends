@@ -21,6 +21,12 @@ describe("getFrontendRouteName", () => {
     );
   });
 
+  it("maps headless customer group registration route to the storefront registration page", () => {
+    expect(
+      getFrontendRouteName("store-api.customer-group-registration.config"),
+    ).toBe("frontend.account.customer-group-registration.page");
+  });
+
   it("keeps storefront route names unchanged", () => {
     expect(getFrontendRouteName("frontend.detail.page")).toBe(
       "frontend.detail.page",

@@ -78,4 +78,35 @@ describe("resolveSeoPath", () => {
       foreignKey: "product-1",
     });
   });
+
+  it("maps the headless customer group registration route", async () => {
+    invoke.mockResolvedValue({
+      data: {
+        elements: [
+          {
+            seoPathInfo: "Trade-account",
+            routeName: "store-api.customer-group-registration.config",
+            foreignKey: "group-1",
+          },
+        ],
+      },
+    });
+
+    await expect(resolveSeoPath("/Trade-account", null)).resolves.toMatchObject(
+      {
+        routeName: "frontend.account.customer-group-registration.page",
+        foreignKey: "group-1",
+      },
+    );
+  });
+
+  it("resolves a technical registration path without a lookup", async () => {
+    await expect(
+      resolveSeoPath("/customer-group-registration/group-1", null),
+    ).resolves.toEqual({
+      routeName: "frontend.account.customer-group-registration.page",
+      foreignKey: "group-1",
+    });
+    expect(invoke).not.toHaveBeenCalled();
+  });
 });

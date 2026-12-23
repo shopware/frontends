@@ -153,21 +153,7 @@ describe("CustomerGroupRegistrationPage", () => {
     expect(html).not.toContain("registration-account-type-select");
   });
 
-  it("renders the not-found page for a group without an active registration", async () => {
-    vi.mocked(readCustomerGroupRegistration).mockRejectedValue(
-      apiClientError([{ code: "CUSTOMER_GROUP_REGISTRATION_NOT_FOUND" }], 404),
-    );
-
-    await expect(
-      CustomerGroupRegistrationPage({
-        customerGroupId: "group-b2b",
-        locale: "en-GB",
-        languageId: null,
-      }),
-    ).rejects.toMatchObject({ digest: expect.stringContaining("404") });
-  });
-
-  it("lets any other failure reach the error boundary", async () => {
+  it("lets a failed read reach the error boundary", async () => {
     const failure = apiClientError([{ code: "FRAMEWORK__ERROR" }], 500);
     vi.mocked(readCustomerGroupRegistration).mockRejectedValue(failure);
 

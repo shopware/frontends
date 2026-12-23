@@ -22,9 +22,9 @@ Specs are grouped by shop area, one folder per area under `tests/`:
 
 | Folder          | Covers                                          |
 | --------------- | ----------------------------------------------- |
-| `navigation`    | error pages, client-side routing                |
+| `navigation`    | error pages, redirects, client-side routing     |
 | `catalog`       | category listing, search                        |
-| `product`       | variants, reviews                               |
+| `product`       | variants, reviews, link preview tags            |
 | `cart`          | adding to the cart                              |
 | `checkout`      | placing orders, the agent checkout handoff      |
 | `account`       | registration, login, password recovery, profile |

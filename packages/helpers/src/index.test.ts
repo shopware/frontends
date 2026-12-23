@@ -32,6 +32,7 @@ describe("helpers - test global API", () => {
         "getCmsTranslate": [Function],
         "getFormattedPrice": [Function],
         "getFrontendRouteName": [Function],
+        "getHeadlessPathInfo": [Function],
         "getLanguageName": [Function],
         "getListingFilters": [Function],
         "getListingFiltersQuery": [Function],

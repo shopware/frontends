@@ -2,9 +2,11 @@
 import { getPrefix } from "#imports";
 import type { Schemas } from "#shopware";
 
+const { shopName } = useAppConfig();
+
 useHead({
-  title: "Shopware Starter Demo store",
-  meta: [{ name: "description", content: "Shopware Starter Demo store" }],
+  title: shopName,
+  meta: [{ name: "description", content: shopName }],
   link: [
     {
       rel: "preconnect",

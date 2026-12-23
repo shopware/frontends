@@ -1,5 +1,6 @@
 import {
   getFrontendRouteName,
+  getHeadlessPathInfo,
   getRouteFromPathInfo,
   isTechnicalPath,
   normalizePath,
@@ -44,17 +45,24 @@ export function useNavigationSearch(): UseNavigationSearchReturn {
       ? normalizePath(path)
       : path.substring(1);
 
-    const criteria = {
-      filter: [
-        {
+    const headlessPathInfo = getHeadlessPathInfo(path);
+    const filter = headlessPathInfo
+      ? {
+          type: "multi" as const,
+          operator: "or" as const,
+          queries: [normalizedPath, headlessPathInfo].map((value) => ({
+            type: "equals" as const,
+            field: "pathInfo",
+            value,
+          })),
+        }
+      : {
           type: "equals" as const,
           field: isTechnicalUrl ? "pathInfo" : "seoPathInfo",
           value: normalizedPath,
-        },
-      ],
-    };
+        };
     const seoResult = await invokeRead("readSeoUrl post /seo-url", {
-      body: criteria,
+      body: { filter: [filter] },
     });
 
     const element = seoResult.data.elements?.[0];

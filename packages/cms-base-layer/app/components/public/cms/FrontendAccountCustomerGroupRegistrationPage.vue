@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ApiClientError } from "@shopware/api-client";
+
 import { sanitizeHtml } from "../../../helpers/cms/sanitizeHtml";
 
 const props = defineProps<{
@@ -7,18 +9,43 @@ const props = defineProps<{
 
 const { apiClient } = useShopwareContext();
 
-const { data: registrationResponse } = await useAsyncData(
+const { data: registrationResponse, error } = await useAsyncData(
   `cmsNavigation${props.navigationId}`,
   async () => {
-    const response = await apiClient.invoke(
-      "getCustomerGroupRegistrationInfo get /customer-group-registration/config/{customerGroupId}",
-      {
-        pathParams: { customerGroupId: props.navigationId },
-      },
-    );
-    return response.data || {};
+    try {
+      const response = await apiClient.invoke(
+        "getCustomerGroupRegistrationInfo get /customer-group-registration/config/{customerGroupId}",
+        {
+          pathParams: { customerGroupId: props.navigationId },
+        },
+      );
+      return response.data;
+    } catch (registrationError) {
+      // 400: the id in the URL is not a valid UUID
+      if (
+        registrationError instanceof ApiClientError &&
+        [400, 404].includes(registrationError.status)
+      ) {
+        throw createError({
+          statusCode: 404,
+          statusMessage: "Customer group registration not found",
+        });
+      }
+      throw registrationError;
+    }
   },
 );
+
+if (error.value) {
+  throw error.value;
+}
+
+if (!registrationResponse.value) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "Customer group registration not found",
+  });
+}
 
 const registrationIntroduction = computed(() =>
   sanitizeHtml(

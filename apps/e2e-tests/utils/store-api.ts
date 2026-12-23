@@ -164,9 +164,11 @@ type Product = {
   translated?: { name?: string | null };
 };
 
-async function findProduct(
+/** First entity a Store API search returns, retried while it is throttled. */
+async function findFirst<T>(
   page: Page,
   storeApi: { value?: StoreApi },
+  path: string,
   filter: Record<string, unknown>[],
 ) {
   await expect
@@ -177,33 +179,52 @@ async function findProduct(
     .toBeTruthy();
   const { endpoint, accessKey } = requireStoreApi(storeApi);
 
-  let product: Product | undefined;
+  let entity: T | undefined;
   await expect(async () => {
-    const response = await page.request.post(`${endpoint}/product`, {
+    const response = await page.request.post(`${endpoint}${path}`, {
       headers: await storeApiHeaders(page, accessKey),
       timeout: STORE_API_TIMEOUT,
-      data: {
-        limit: 1,
-        filter: [
-          { type: "equals", field: "available", value: true },
-          ...filter,
-        ],
-      },
+      data: { limit: 1, filter },
     });
     expect(
       response.ok(),
-      `Product lookup failed with ${response.status()}: ${(await response.text()).slice(0, 200)}`,
+      `POST ${path} failed with ${response.status()}: ${(await response.text()).slice(0, 200)}`,
     ).toBe(true);
-    product = ((await response.json()) as { elements?: Product[] })
-      .elements?.[0];
+    entity = ((await response.json()) as { elements?: T[] }).elements?.[0];
   }).toPass({ intervals: [1_000, 2_000, 5_000], timeout: 60_000 });
 
-  if (!product) {
+  if (!entity) {
     throw new Error(
-      `No available product in this sales channel matches ${JSON.stringify(filter)}.`,
+      `POST ${path} found nothing for ${JSON.stringify(filter)}.`,
     );
   }
-  return product;
+  return entity;
+}
+
+async function findProduct(
+  page: Page,
+  storeApi: { value?: StoreApi },
+  filter: Record<string, unknown>[],
+) {
+  return findFirst<Product>(page, storeApi, "/product", [
+    { type: "equals", field: "available", value: true },
+    ...filter,
+  ]);
+}
+
+/** The id of the category, product or landing page behind a SEO path. */
+export async function entityIdBySeoPath(
+  page: Page,
+  storeApi: { value?: StoreApi },
+  pathname: string,
+) {
+  const seoUrl = await findFirst<{ foreignKey: string }>(
+    page,
+    storeApi,
+    "/seo-url",
+    [{ type: "equals", field: "seoPathInfo", value: pathname.slice(1) }],
+  );
+  return seoUrl.foreignKey;
 }
 
 export async function productSearchTerm(

@@ -45,6 +45,10 @@
       "dependsOn": ["^build", "nuxt-prepare"],
       "outputs": []
     },
+    "vue-starter-template#test": {
+      "dependsOn": ["^build", "nuxt-prepare", "build"],
+      "outputs": []
+    },
     "test:watch": {
       "dependsOn": ["^build"],
       "persistent": true
