@@ -125,7 +125,7 @@ onMounted(async () => {
                 <input
                   class="w-12 ml-6 border-2 border-gray-300 rounded-lg text-center"
                   type="number"
-                  v-model="cartItem.quantity"
+                  :value="cartItem.quantity"
                   :id="cartItem.id"
                   @change="changeItemQuantity"
                 />
