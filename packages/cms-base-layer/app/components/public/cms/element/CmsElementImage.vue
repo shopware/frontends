@@ -87,10 +87,7 @@ const imageComputedContainerAttrs = computed(() => {
       getUrlPrefix(),
     ).path;
   }
-  // `aria-label` goes through the object rather than `:aria-label` on the
-  // <component :is>: @vue/content-mapper 4.0.0-alpha.13–15 camelizes attributes
-  // bound on a dynamic native element and then reports `ariaLabel` (TS2561).
-  return { ...imageAttrsCopy, "aria-label": linkAriaLabel.value };
+  return imageAttrsCopy;
 });
 
 const SwMedia3D = computed(() => {
@@ -111,6 +108,7 @@ const SwMedia3D = computed(() => {
     }"
     :style="containerStyle"
     v-bind="imageComputedContainerAttrs"
+    :aria-label="linkAriaLabel"
   >
     <video
       v-if="isVideoElement"
