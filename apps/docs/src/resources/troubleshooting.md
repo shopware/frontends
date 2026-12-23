@@ -17,7 +17,19 @@ Collection of common issues you may run into while working with Shopware Composa
 
 ## Which SalesChannel type to use for Composable Frontends?
 
-Currently you should use the default **Storefront SalesChannel type**. This sounds wrong, but if you using the Headless SalesChannel type you will not have nice speaking seo urls at the moment. Because the generation of seo urls will only be executed for SalesChannels with the type Storefront. We working on a more flexible solution with the core team to not have this confusion in the future.
+Use a **Headless** sales channel. From Shopware 6.7.15.0, it gets SEO URLs for products, categories and landing pages, the same as on a Storefront sales channel. The customer group registration page gets its SEO URL from 6.7.17.0.
+
+Shopware creates them only for a language with an **External storefront** domain:
+
+1. In the Administration, open the sales channel. In the **Domains** card, add a domain with the public URL of your frontend for each language, for example `https://shop.example.com` and `https://shop.example.com/de-DE`.
+2. Turn on **External storefront** for one domain per language. A language without it gets no SEO URLs and no sitemap, see [Sitemap](../guides/features/sitemap.html#sales-channel-domain).
+3. Open **Settings > System > Caches & indexes** and click **Update indexes**. The setting alone does not create SEO URLs for existing products, categories and landing pages.
+
+These SEO URLs use `store-api.*` route names. Frontends maps them to its pages, see [URL resolving](../frontends-recipes/context/url-resolving.html#edge-cases). Update `@shopware/composables` and `@shopware/helpers` to the latest version before you switch.
+
+On Shopware before 6.7.15.0, use the **Storefront** type. On those versions, products, categories and landing pages of a headless sales channel come without SEO URLs, so the frontend links to technical URLs like `/detail/<id>`.
+
+A **Storefront** sales channel that you already use keeps working. You do not have to switch. Keep the **Storefront** type if you use **Log in as customer** in the Administration. It is not available for headless sales channels.
 
 ## The access token for the store API is public visible?
 
