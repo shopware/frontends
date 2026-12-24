@@ -20,6 +20,11 @@ import type {
   DisplayMode,
 } from "../types";
 
+/**
+ * Min-height the Storefront gives a cover image whose element has none.
+ */
+const COVER_MIN_HEIGHT_FALLBACK = "340px";
+
 export type ImageContainerAttrs = {
   href?: string;
   target?: string;
@@ -49,9 +54,22 @@ export function useCmsElementImage(
 ): UseCmsElementImage {
   const { getConfigValue } = useCmsElementConfig(element);
 
-  const containerStyle: ComputedRef<CSSProperties> = computed(() => ({
-    minHeight: getConfigValue("minHeight"),
-  }));
+  /**
+   * Shopware saves an empty `minHeight` for image elements, and image blocks
+   * such as `image-three-column` preset their slots to the `cover` display mode
+   * without one. A cover image is positioned absolutely, so its container would
+   * collapse to a height of 0. The Storefront falls back to 340px in that case
+   * (`cms-element-image.html.twig`), and so do we.
+   */
+  const containerStyle: ComputedRef<CSSProperties> = computed(() => {
+    const minHeight = getConfigValue("minHeight");
+
+    if (!minHeight && getConfigValue("displayMode") === "cover") {
+      return { minHeight: COVER_MIN_HEIGHT_FALLBACK };
+    }
+
+    return { minHeight };
+  });
 
   const anchorAttrs = computed(() => ({
     href: getConfigValue("url"),
