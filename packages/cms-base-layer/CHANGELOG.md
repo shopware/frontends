@@ -1,5 +1,26 @@
 # @shopware/cms-base-layer
 
+## 4.1.3
+
+### Patch Changes
+
+- [#2970](https://github.com/shopware/frontends/pull/2970) [`33e1f57`](https://github.com/shopware/frontends/commit/33e1f57f256d3b82a06a387222b47bfcc774b721) Thanks [@patzick](https://github.com/patzick)! - Fix template and script issues found by type-checking the layer's Vue components:
+
+  - `FrontendAccountCustomerGroupRegistrationPage` imports its Nuxt and composable helpers explicitly
+  - `SwContactForm` no longer sets an invalid `type` attribute on its `<textarea>`
+  - `SwSlider` slides carry the offset as `data-index` instead of a non-standard `index` attribute
+  - `CmsElementImageGallery3dPlaceholder` uses the SVG 2 `href` instead of `xlink:href`
+  - unused bindings removed from `SwProductCard`, `SwProductListingFilters`, `SwProductListingFiltersHorizontal`, `SwVariantConfigurator` and `CmsElementText`
+
+- [#2965](https://github.com/shopware/frontends/pull/2965) [`3df4bf7`](https://github.com/shopware/frontends/commit/3df4bf74ad9b19e86047d385f6bce0dfb99e3d20) Thanks [@mkucmus](https://github.com/mkucmus)! - `SwProductCardImage` shows the image placeholder for a product without a cover. Before, `NuxtImg` built a `srcset` from the missing URL, so the browser requested `/undefined` and showed a broken image.
+
+- [#2970](https://github.com/shopware/frontends/pull/2970) [`33e1f57`](https://github.com/shopware/frontends/commit/33e1f57f256d3b82a06a387222b47bfcc774b721) Thanks [@patzick](https://github.com/patzick)! - The customer group registration page renders `AccountRegistrationForm` only when the app provides that component, and no longer passes the SVG-only `focusable` attribute to the sort dropdown's chevron image.
+
+- [#2957](https://github.com/shopware/frontends/pull/2957) [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893) Thanks [@mkucmus](https://github.com/mkucmus)! - The customer group registration page answers 404 for an unknown or invalid customer group id. Before, it showed an empty page with status 200.
+- Updated dependencies [[`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672), [`0727fe2`](https://github.com/shopware/frontends/commit/0727fe2fbb7d611530bee05e13050551a8c462de)]:
+  - @shopware/helpers@1.11.0
+  - @shopware/composables@1.15.2
+
 ## 4.1.2
 
 ### Patch Changes
