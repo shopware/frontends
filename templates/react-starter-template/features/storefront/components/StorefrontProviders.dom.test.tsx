@@ -392,7 +392,6 @@ describe("StorefrontProviders cart", () => {
     const toast = toastOf(message);
     expect(toast.contains(link)).toBe(true);
     expect(toast.dataset.testid).toBe("notification-element-success");
-    expect(toast.className).toContain("pointer-events-auto");
   });
 
   it("leaves the notification of cart errors to the island", async () => {

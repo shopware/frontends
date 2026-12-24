@@ -48,13 +48,9 @@ export function CmsElementImageGallery({
     }
     if (isSpatial(media)) {
       return (
-        <div
-          key={`${media.id}-${index}-3d`}
-          className="w-full h-full relative"
-          style={{ minHeight }}
-        >
+        <div key={`${media.id}-${index}-3d`} className="absolute inset-0">
           <CmsElementImageGallery3dPlaceholder className={IMAGE_CLASS} />
-          <span className="absolute bottom-4 right-4 text-sm bg-gray-800 rounded px-2 py-1 text-white">
+          <span className="absolute bottom-4 right-4 rounded-sm bg-shell-ink px-2 py-1 text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-shell-on-ink">
             3D
           </span>
         </div>
@@ -71,6 +67,8 @@ export function CmsElementImageGallery({
     );
   });
 
+  const editorial = !!ctx.product && slides.length > 0;
+
   return (
     <div
       className={cx(
@@ -79,15 +77,39 @@ export function CmsElementImageGallery({
       )}
       style={style}
     >
-      <div className="w-full">
+      <div
+        className={cx(
+          "w-full",
+          editorial &&
+            "lg:hidden max-md:w-screen max-md:max-w-none max-md:self-start max-md:ml-[calc(50%-50vw)]",
+        )}
+      >
         <CmsElementImageGallerySlides
           minHeight={minHeight}
           navigationArrows={navigationArrows}
           navigationDots={navigationDots}
+          portrait={editorial}
         >
           {slides.length ? slides : renderPlaceholder("placeholder")}
         </CmsElementImageGallerySlides>
       </div>
+      {editorial ? (
+        <div
+          className={cx(
+            "hidden lg:grid w-full gap-1",
+            slides.length > 1 && "lg:grid-cols-2",
+          )}
+        >
+          {slides.map((slide, index) => (
+            <div
+              key={`mosaic-${index}`}
+              className="group relative aspect-[3/4] overflow-hidden bg-surface-surface-container [&_img]:motion-safe:transition-transform [&_img]:motion-safe:duration-700 [&_img]:ease-editorial [&_img]:motion-safe:group-hover:scale-[1.03]"
+            >
+              {slide}
+            </div>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

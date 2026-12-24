@@ -67,8 +67,8 @@ describe("BirthdayField", () => {
   it("marks every select and the legend when the birthday is required", async () => {
     const html = await render({ required: true });
 
-    expect(html).toContain(
-      'Date of birth<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></legend>',
+    expect(html).toMatch(
+      /Date of birth<span aria-hidden="true"[^>]*>\*<\/span><\/legend>/,
     );
     for (const part of ["day", "month", "year"]) {
       expect(select(html, `birthday-${part}`)).toMatch(/\srequired(=""|\s|>)/);

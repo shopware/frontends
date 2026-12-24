@@ -126,11 +126,11 @@ function ProductLineItemTile({
 
   return (
     <div
-      className={cx("flex gap-4", className)}
+      className={cx("flex gap-4 sm:gap-6", className)}
       data-testid="checkout-product-tile-item"
       data-product-id={item.referencedId}
     >
-      <div className="size-24 shrink-0 overflow-hidden sm:size-37.5">
+      <div className="aspect-[3/4] w-20 shrink-0 overflow-hidden bg-surface-surface-container sm:w-28">
         {cover ? (
           <img
             data-testid="checkout-product-tile-image"
@@ -145,19 +145,23 @@ function ProductLineItemTile({
           />
         )}
       </div>
-      <div className="grid grow grid-cols-2 justify-between gap-y-2 py-2.5">
+      <div className="grid grow grid-cols-[minmax(0,1fr)_auto] content-between gap-x-4 gap-y-4 py-1">
         <div className="text-surface-on-surface">
-          <div id={labelId} className="line-clamp-2" lang={contentLang}>
+          <div
+            id={labelId}
+            className="line-clamp-2 text-sm leading-snug font-medium sm:text-base"
+            lang={contentLang}
+          >
             {item.label}
           </div>
           {options.length > 0 ? (
             <p
               data-testid="cart-product-options"
               lang={contentLang}
-              className="mt-1 text-sm text-surface-on-surface-variant"
+              className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase"
             >
               {options.map(({ group, option }, index) => (
-                <span key={`${index}-${group}-${option}`} className="mr-2">
+                <span key={`${index}-${group}-${option}`}>
                   {group}: {option}
                 </span>
               ))}
@@ -165,7 +169,7 @@ function ProductLineItemTile({
           ) : null}
         </div>
         <Price
-          className="ml-auto justify-start text-right text-surface-on-surface"
+          className="ml-auto justify-start text-right text-sm text-surface-on-surface sm:text-base"
           value={item.price?.totalPrice}
         />
         <div className="content-end">
@@ -188,7 +192,7 @@ function ProductLineItemTile({
               data-testid="checkout-product-tile-remove-button"
               data-line-item-remove
               aria-describedby={labelId}
-              className="inline-flex items-center gap-1 border-b border-brand-primary bg-transparent text-sm text-brand-primary hover:border-transparent"
+              className="inline-flex items-center text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase underline decoration-1 underline-offset-4 transition-colors hover:text-surface-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
               onClick={() => onRemove(item.id)}
             >
               {t("cart.remove")}

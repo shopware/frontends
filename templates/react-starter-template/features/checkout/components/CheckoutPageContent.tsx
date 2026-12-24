@@ -11,12 +11,13 @@ import {
 import type { MouseEvent } from "react";
 
 import type { Schemas } from "#shopware";
-import { BaseButton, useCmsActions } from "@/cms/client";
+import { BaseButton, cx, useCmsActions } from "@/cms/client";
 import { LocaleLink } from "@/components/LocaleLink";
 import { useRequestLogin } from "@/features/account/components/LoginModal";
 import { useCartLoadNotices } from "@/features/cart/components/useCartLoadNotices";
 import { useCartRefresh } from "@/features/cart/components/useCartRefresh";
 import { useCart } from "@/features/cart/useCart";
+import { SHELL_BUTTON_PRIMARY_CLASS } from "@/features/layout/shellButton";
 import { useSessionActions } from "@/features/session/components/SessionActionsContext";
 import { useSession } from "@/features/session/components/SessionProvider";
 import { useShopwareClient } from "@/features/storefront/components/ShopwareClientContext";
@@ -668,13 +669,16 @@ export function CheckoutPageContent({
 
     if (cart.isEmpty) {
       return (
-        <div className="mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-center px-4 py-20">
-          <h1 className="mb-6 text-lg text-surface-on-surface">
+        <div className="mx-auto flex w-full max-w-screen-2xl flex-col items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
+          <h1 className="mb-10 font-serif text-[clamp(2rem,4vw,3rem)] leading-tight text-surface-on-surface">
             {t("cart.emptyCartLabel")}
           </h1>
           <LocaleLink
             href="/"
-            className="rounded-md bg-brand-primary px-4 py-3 text-center leading-6 font-bold text-brand-on-primary"
+            className={cx(
+              SHELL_BUTTON_PRIMARY_CLASS,
+              "inline-block px-8 py-4 text-center text-xs leading-5 tracking-[0.14em] uppercase",
+            )}
           >
             {t("cart.continueShopping")}
           </LocaleLink>
@@ -684,20 +688,20 @@ export function CheckoutPageContent({
   }
 
   return (
-    <div className="mx-auto w-full max-w-screen-2xl px-4">
-      <h1 className="my-10 font-serif text-[40px] leading-tight text-surface-on-surface md:my-20">
+    <div className="mx-auto w-full max-w-screen-2xl px-4 pb-24 md:px-8">
+      <h1 className="pt-12 pb-10 font-serif text-[clamp(3rem,7vw,6rem)] leading-[0.9] tracking-[-0.02em] text-surface-on-surface md:pt-16 md:pb-16">
         {t("checkout.title")}
       </h1>
 
-      <div className="flex flex-col justify-between gap-10 lg:flex-row lg:gap-20">
-        <div className="relative w-full lg:w-1/2">
+      <div className="flex flex-col justify-between gap-12 lg:flex-row lg:gap-16 xl:gap-24">
+        <div className="relative w-full lg:w-[55%]">
           {isPlacingOrder ? (
             <div
               className={`${OVERLAY_CLASS} flex items-center justify-center`}
               aria-hidden="true"
             >
               <div className="flex flex-col items-center gap-3">
-                <span className="size-8 animate-spin rounded-full border-2 border-brand-primary border-t-transparent motion-reduce:animate-none" />
+                <span className="size-8 animate-spin rounded-full border border-shell-ink border-t-transparent motion-reduce:animate-none" />
                 <span className="text-sm font-bold text-surface-on-surface">
                   {t("checkout.placingOrder")}
                 </span>
@@ -801,20 +805,22 @@ export function CheckoutPageContent({
                 }}
               />
             </StepHeader>
-            {settings.showCustomerComment ? (
-              <CustomerComment
-                className="mb-10"
-                value={customerComment}
-                onChange={setCustomerComment}
+            <StepHeader step={4} label={t("checkout.steps.review")}>
+              {settings.showCustomerComment ? (
+                <CustomerComment
+                  className="mb-10"
+                  value={customerComment}
+                  onChange={setCustomerComment}
+                />
+              ) : null}
+              <CheckoutTerms
+                values={terms}
+                errors={submitted ? termsErrors : {}}
+                requirements={termsRequirements}
+                legalLinks={settings.legalLinks}
+                onChange={setTerm}
               />
-            ) : null}
-            <CheckoutTerms
-              values={terms}
-              errors={submitted ? termsErrors : {}}
-              requirements={termsRequirements}
-              legalLinks={settings.legalLinks}
-              onChange={setTerm}
-            />
+            </StepHeader>
           </div>
           {registrationErrors.length > 0 ? (
             <div
@@ -829,6 +835,8 @@ export function CheckoutPageContent({
           ) : null}
           <BaseButton
             data-testid="checkout-place-order-button"
+            block
+            className="h-14 tracking-[0.14em] uppercase"
             aria-disabled={isPlacingOrder || undefined}
             disabled={
               (isUserSession && !canPlaceOrder) ||
@@ -846,7 +854,7 @@ export function CheckoutPageContent({
               : t("checkout.placeOrderButton")}
           </BaseButton>
         </div>
-        <div className="relative w-full lg:w-1/2" inert={isPlacingOrder}>
+        <div className="relative w-full lg:w-[45%]" inert={isPlacingOrder}>
           {isPlacingOrder ? (
             <div className={OVERLAY_CLASS} aria-hidden="true" />
           ) : null}

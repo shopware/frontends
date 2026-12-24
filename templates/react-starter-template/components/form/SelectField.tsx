@@ -56,7 +56,7 @@ export function SelectField({
         <ChevronDownIcon className="pointer-events-none absolute top-1/2 right-3 size-3 -translate-y-1/2 text-surface-on-surface-variant" />
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1 block text-xs text-states-error">
+        <p id={`${id}-error`} className="mt-2 block text-xs text-states-error">
           {error}
         </p>
       ) : null}

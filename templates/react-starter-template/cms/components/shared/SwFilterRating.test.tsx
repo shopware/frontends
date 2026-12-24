@@ -29,7 +29,7 @@ describe("SwFilterRating", () => {
     expect(html.match(/data-icon="star-filled"/g)).toHaveLength(3);
     expect(html.match(/data-icon="star"/g)).toHaveLength(2);
     expect(html.match(/<svg[^>]*aria-hidden="true"/g)).toHaveLength(5);
-    expect(html).toMatch(/<div id="[^"]+" class="self-stretch/);
+    expect(html).toMatch(/<div id="[^"]+"/);
   });
 
   it("links the accordion header to the panel id", async () => {

@@ -29,6 +29,11 @@ const translationDefaults = {
   },
 };
 
+const MICRO_LABEL_CLASS =
+  "text-[0.6875rem] font-medium uppercase tracking-[0.14em] text-surface-on-surface-variant";
+const TIER_CELL_CLASS =
+  "border-b border-outline-outline-variant py-3 pr-4 text-left";
+
 export function CmsElementBuyBox({
   content,
   ctx,
@@ -50,6 +55,7 @@ export function CmsElementBuyBox({
   const purchaseUnit = product.purchaseUnit;
   const unitName = getTranslatedProperty(product.unit, "name");
   const productName = product.translated?.name || "";
+  const manufacturerName = getTranslatedProperty(product.manufacturer, "name");
 
   return (
     <div
@@ -62,58 +68,70 @@ export function CmsElementBuyBox({
       )}
       style={style}
     >
-      <div className="self-stretch inline-flex flex-col justify-start items-start gap-8 mt-4 min-w-0">
-        <div className="md:hidden self-stretch text-surface-on-surface text-4xl font-normal font-serif leading-[60px]">
-          {productName}
-        </div>
-
-        {tierPrices.length <= 1 ? (
-          <div>
-            {hasListPrice ? (
-              <SwSharedPrice
-                className="text-xl text-surface-on-surface basis-2/6 justify-start line-through"
-                value={price?.listPrice?.price}
-                ctx={ctx}
-              />
-            ) : null}
-            {unitPrice ? (
-              <SwSharedPrice
-                className={cx(
-                  "text-surface-on-surface text-base font-bold leading-normal",
-                  hasListPrice && "text-states-error",
-                )}
-                value={unitPrice}
-                ctx={ctx}
-              />
-            ) : null}
-            {regulationPrice ? (
-              <div className="text-xs flex text-surface-on-surface-variant">
-                {translations.product.previously}
-                <SwSharedPrice
-                  className="ml-1"
-                  value={regulationPrice}
-                  ctx={ctx}
-                />
-              </div>
-            ) : null}
+      <div className="self-stretch flex flex-col justify-start items-start gap-8 mt-4 lg:mt-0 min-w-0 lg:sticky lg:top-[calc(var(--sticky-header-height,0px)+2rem)]">
+        <div className="self-stretch flex flex-col gap-4">
+          {manufacturerName ? (
+            <p className={MICRO_LABEL_CLASS}>{manufacturerName}</p>
+          ) : null}
+          <div className="md:hidden self-stretch text-surface-on-surface text-4xl font-normal font-serif leading-[1.05] tracking-[-0.02em] text-balance">
+            {productName}
           </div>
-        ) : (
-          <div>
-            <table className="border-collapse table-auto w-full text-sm mb-8">
+
+          {tierPrices.length <= 1 ? (
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-baseline gap-x-3">
+                {unitPrice ? (
+                  <SwSharedPrice
+                    className={cx(
+                      "text-2xl font-normal tracking-[-0.01em] tabular-nums",
+                      hasListPrice
+                        ? "text-states-error"
+                        : "text-surface-on-surface",
+                    )}
+                    value={unitPrice}
+                    ctx={ctx}
+                  />
+                ) : null}
+                {hasListPrice ? (
+                  <SwSharedPrice
+                    className="text-base text-surface-on-surface-variant line-through tabular-nums"
+                    value={price?.listPrice?.price}
+                    ctx={ctx}
+                  />
+                ) : null}
+              </div>
+              {regulationPrice ? (
+                <div className="text-xs flex text-surface-on-surface-variant">
+                  {translations.product.previously}
+                  <SwSharedPrice
+                    className="ml-1"
+                    value={regulationPrice}
+                    ctx={ctx}
+                  />
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <table className="border-collapse table-auto w-full text-sm">
               <thead>
                 <tr>
-                  <th className="border-b font-medium p-4 pl-8 pt-0 pb-3 text-surface-on-surface-variant text-left">
+                  <th className={cx(TIER_CELL_CLASS, MICRO_LABEL_CLASS)}>
                     {translations.product.amount}
                   </th>
-                  <th className="border-b font-medium p-4 pr-8 pt-0 pb-3 text-surface-on-surface-variant text-left">
+                  <th className={cx(TIER_CELL_CLASS, MICRO_LABEL_CLASS)}>
                     {translations.product.price.label}
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white">
+              <tbody>
                 {tierPrices.map((tierPrice, index) => (
                   <tr key={tierPrice.label}>
-                    <td className="border-b border-outline-outline-variant p-4 pl-8 font-medium text-surface-on-surface-variant">
+                    <td
+                      className={cx(
+                        TIER_CELL_CLASS,
+                        "text-surface-on-surface-variant",
+                      )}
+                    >
                       <span>
                         {index < tierPrices.length - 1
                           ? translations.product.to
@@ -121,38 +139,44 @@ export function CmsElementBuyBox({
                       </span>{" "}
                       {tierPrice.quantity}
                     </td>
-                    <td className="border-b border-outline-outline-variant p-4 pr-8 font-medium text-current">
+                    <td
+                      className={cx(
+                        TIER_CELL_CLASS,
+                        "text-surface-on-surface tabular-nums",
+                      )}
+                    >
                       {formatPrice(tierPrice.unitPrice, ctx)}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          </div>
-        )}
+          )}
 
-        {purchaseUnit && unitName ? (
-          <div className="mt-1">
-            <span className="font-light">{`${translations.product.content}: `}</span>
-            <span className="font-light">{`${purchaseUnit} ${unitName}`}</span>
-            {referencePrice ? (
-              <span className="font-light">
-                {` ${formatReferencePrice(referencePrice.price, ctx)} / ${referencePrice.referenceUnit} ${referencePrice.unitName}`}
-              </span>
-            ) : null}
-          </div>
-        ) : null}
+          {purchaseUnit && unitName ? (
+            <div className="text-sm text-surface-on-surface-variant">
+              <span>{`${translations.product.content}: `}</span>
+              <span>{`${purchaseUnit} ${unitName}`}</span>
+              {referencePrice ? (
+                <span>
+                  {` ${formatReferencePrice(referencePrice.price, ctx)} / ${referencePrice.referenceUnit} ${referencePrice.unitName}`}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
 
-        <span className="text-brand-primary">
-          {ctx.taxState === "gross"
-            ? translations.product.pricesIncl
-            : translations.product.pricesExcl}
-        </span>
+          <span className="text-xs text-surface-on-surface-variant">
+            {ctx.taxState === "gross"
+              ? translations.product.pricesIncl
+              : translations.product.pricesExcl}
+          </span>
+        </div>
 
         <SwVariantConfigurator
           product={product}
           optionGroups={content.data?.configuratorSettings}
           ctx={ctx}
+          className="self-stretch"
         />
         <SwProductAddToCart product={product} ctx={ctx} />
       </div>

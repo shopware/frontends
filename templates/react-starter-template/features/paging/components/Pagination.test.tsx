@@ -11,17 +11,15 @@ describe("Pagination", () => {
       <Pagination total={20} current={10} onChangePage={() => {}} />,
     );
 
-    expect(html).toContain(
-      '<nav class="relative z-0 inline-flex space-x-px rounded-md" aria-label="Pagination">',
-    );
+    expect(html).toMatch(/<nav[^>]*aria-label="Pagination">/);
     expect(html).toContain('aria-label="Previous page"');
     expect(html).toContain('aria-label="Next page"');
     expect(html).toContain('aria-current="page" aria-label="Page 10"');
     expect(html).toContain('aria-label="Page 1"');
     expect(html).toContain('aria-label="Page 20"');
-    expect(
-      html.match(/aria-hidden="true" class="[^"]*">\.\.\.<\/span>/g),
-    ).toHaveLength(2);
+    expect(html.match(/aria-hidden="true"[^>]*>\.\.\.<\/span>/g)).toHaveLength(
+      2,
+    );
   });
 
   it("disables the arrows at the ends", async () => {

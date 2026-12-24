@@ -4,7 +4,7 @@ import { cx } from "@/cms/client";
 import { useTranslations } from "@/i18n/I18nProvider";
 
 const LINK_BUTTON_CLASS =
-  "inline-flex items-center gap-1 rounded-sm text-sm font-bold text-brand-primary hover:underline focus-visible:ring-2 focus-visible:ring-outline-outline-focus focus-visible:outline-hidden";
+  "inline-flex items-center gap-1 rounded-sm text-sm font-medium text-shell-ink underline decoration-1 underline-offset-4 hover:text-surface-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus";
 
 export type CheckoutSignInPromptProps = {
   onSignIn: () => void;

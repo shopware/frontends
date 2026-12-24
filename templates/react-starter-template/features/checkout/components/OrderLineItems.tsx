@@ -79,15 +79,15 @@ export function OrderLineItem({
 
   return (
     <li
-      className="flex gap-4 py-4 text-surface-on-surface"
+      className="flex gap-4 py-6 text-surface-on-surface sm:gap-6"
       data-testid="order-line-item"
     >
-      <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden bg-surface-surface-container-low">
+      <div className="flex aspect-[3/4] w-20 shrink-0 items-center justify-center overflow-hidden bg-surface-surface-container-low sm:w-24">
         <LineItemMedia lineItem={lineItem} kind={kind} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="leading-normal text-surface-on-surface">
+          <div className="text-sm leading-snug font-medium text-surface-on-surface sm:text-base">
             <span lang={contentLang}>{lineItem.label}</span>
             {isDigital ? (
               <span
@@ -105,7 +105,7 @@ export function OrderLineItem({
               </span>
             ) : null}
           </div>
-          <div className="mt-1 text-sm text-surface-on-surface-variant">
+          <div className="mt-2 text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase">
             {t("account.order.quantity")} {lineItem.quantity}
           </div>
         </div>
@@ -141,7 +141,7 @@ export function OrderLineItems({
 }) {
   if (lineItems.length === 0) return null;
   return (
-    <ul className="divide-y divide-outline-outline-variant">
+    <ul className="divide-y divide-shell-line">
       {lineItems.map((lineItem) => (
         <OrderLineItem
           key={lineItem.identifier || lineItem.id}

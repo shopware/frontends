@@ -26,28 +26,28 @@ export function PromotionLineItemTile({
 
   return (
     <div
-      className={cx("flex gap-4", className)}
+      className={cx("flex gap-4 sm:gap-6", className)}
       data-testid="checkout-product-tile-item"
       data-product-id={item.referencedId}
       data-line-item-type="promotion"
     >
-      <div className="flex size-24 shrink-0 items-center justify-center bg-surface-surface-container sm:size-37.5">
-        <TagIcon className="size-8 text-brand-primary" />
+      <div className="flex aspect-[3/4] w-20 shrink-0 items-center justify-center bg-shell-sand sm:w-28">
+        <TagIcon className="size-6 text-shell-ink" />
       </div>
-      <div className="grid grow grid-cols-2 justify-between gap-y-2 py-2.5">
+      <div className="grid grow grid-cols-[minmax(0,1fr)_auto] content-between gap-x-4 gap-y-4 py-1">
         <div
           id={labelId}
           data-testid="cart-promotion-name"
-          className="text-surface-on-surface"
+          className="text-sm font-medium text-surface-on-surface sm:text-base"
         >
           <span lang={contentLang}>{item.label}</span>
-          <span className="ml-2 inline-block rounded-full bg-states-success-container px-2.5 py-0.5 text-xs font-medium text-states-on-success-container">
+          <span className="mt-2 block w-fit rounded-full bg-states-success-container px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-[0.14em] text-states-on-success-container uppercase">
             {t("cart.promotion")}
           </span>
         </div>
         <Price
           data-testid="cart-promotion-price"
-          className="ml-auto justify-start text-right text-surface-on-surface"
+          className="ml-auto justify-start text-right text-sm text-surface-on-surface sm:text-base"
           value={item.price?.totalPrice}
         />
         <div className="col-span-2 content-end text-right">
@@ -57,7 +57,7 @@ export function PromotionLineItemTile({
               data-testid="promotion-remove-button"
               data-line-item-remove
               aria-describedby={labelId}
-              className="inline-flex items-center gap-1 border-b border-brand-primary bg-transparent text-sm text-brand-primary hover:border-transparent"
+              className="inline-flex items-center text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant uppercase underline decoration-1 underline-offset-4 transition-colors hover:text-surface-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
               onClick={() => onRemove(item.id)}
             >
               {t("cart.remove")}

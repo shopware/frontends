@@ -51,7 +51,7 @@ describe("CheckoutTerms", () => {
     const html = await renderToHtml(render());
 
     expect(html).toMatch(
-      /^<fieldset data-testid="checkout-terms-box" class="[^"]*"><legend[^>]*>Terms and conditions<\/legend>/,
+      /^<fieldset data-testid="checkout-terms-box"[^>]*><legend[^>]*>Terms and conditions<\/legend>/,
     );
     expect(html).toContain('<div data-testid="checkout-t&amp;c-tos">');
     const tos = checkbox(html, "checkout-t&amp;c-checkbox-tos");
@@ -77,7 +77,7 @@ describe("CheckoutTerms", () => {
     expect(tos).toContain('aria-invalid="true"');
     expect(tos).toContain('aria-describedby="tos-error"');
     expect(html).toMatch(
-      /<p id="tos-error" class="[^"]*text-states-error[^"]*">Please accept the terms\.<\/p>/,
+      /<p id="tos-error"[^>]*>Please accept the terms\.<\/p>/,
     );
   });
 
@@ -124,7 +124,7 @@ describe("CheckoutTerms", () => {
     );
 
     expect(html).toMatch(
-      /<p class="[^"]*">Please note our <a [^>]*href="\/navigation\/cancel"[^>]*>cancellation policy<span class="sr-only">/,
+      /<p[^>]*>Please note our <a [^>]*href="\/navigation\/cancel"[^>]*>cancellation policy<span class="sr-only">/,
     );
   });
 

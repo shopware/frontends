@@ -48,12 +48,14 @@ describe("SwPagination", () => {
     expect(html).toContain('data-testid="listing-pagination-next-button"');
   });
 
-  it("rounds the right corner on the last page", async () => {
+  it("marks the current last page and drops the next control", async () => {
     const html = await renderToHtml(
       <SwPagination total={2} current={2} onChangePage={() => {}} />,
     );
 
-    expect(html).toContain("rounded-r-md");
+    expect(html).toMatch(
+      /aria-current="page"[^>]*><span class="sr-only">Page <\/span>2<\/button>/,
+    );
     expect(html).not.toContain("Next");
     expect(html).toContain('<span class="sr-only">Page </span>');
   });

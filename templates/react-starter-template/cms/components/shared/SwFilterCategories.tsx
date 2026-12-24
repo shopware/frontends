@@ -51,28 +51,22 @@ export function SwFilterCategories({
 
   return (
     <SwFilterAccordion label={t.listing.categories} displayMode={displayMode}>
-      <fieldset className="self-stretch flex flex-col justify-start items-start gap-4">
+      <fieldset className="self-stretch flex flex-col justify-start items-start gap-3">
         <legend className="sr-only">{t.listing.categories}</legend>
         {categoryOptions.map((option) => (
           <label
             key={option.id}
             htmlFor={`${idPrefix}${option.id}`}
-            className="self-stretch inline-flex justify-start items-start gap-2 cursor-pointer"
+            className="self-stretch inline-flex justify-start items-center gap-3 cursor-pointer text-sm text-surface-on-surface hover:text-surface-on-surface-variant transition-colors"
           >
-            <div className="w-4 self-stretch pt-[3px] flex justify-start items-start gap-2.5">
-              <Checkbox
-                id={`${idPrefix}${option.id}`}
-                checked={isChecked(option.id)}
-                onChange={() => selectValue(option.id)}
-              />
-            </div>
-            <div className="flex-1 inline-flex flex-col justify-start items-start gap-0.5">
-              <div className="inline-flex justify-start items-center gap-1">
-                <div className="flex-1 text-surface-on-surface text-base font-normal leading-normal">
-                  {getTranslatedProperty(option, "name")}
-                </div>
-              </div>
-            </div>
+            <Checkbox
+              id={`${idPrefix}${option.id}`}
+              checked={isChecked(option.id)}
+              onChange={() => selectValue(option.id)}
+            />
+            <span className="flex-1 leading-snug">
+              {getTranslatedProperty(option, "name")}
+            </span>
           </label>
         ))}
       </fieldset>

@@ -13,7 +13,8 @@
       "taxIncluded": "w tym {rate}% VAT",
       "taxExcluded": "plus {rate}% VAT",
       "shippingEstimate": "Koszty wysyłki obliczono dla dostawy do kraju: {country}. Ostateczne koszty zostaną potwierdzone przy kasie."
-    }
+    },
+    "itemCount": "{count} produkt | {count} produkty | {count} produktów"
   },
   "errors": {
     "promotion-not-eligible-not-logged-in": "Zaloguj się, aby skorzystać z tego kodu promocyjnego.",

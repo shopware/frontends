@@ -20,8 +20,10 @@ function inputWithTestId(html: string, testId: string): string {
   return match?.[0] ?? "";
 }
 
-function requiredLabel(id: string, text: string): string {
-  return `<label for="${id}" class="mb-1 block text-sm text-surface-on-surface">${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
+function requiredLabel(id: string, text: string): RegExp {
+  return new RegExp(
+    `<label for="${id}"[^>]*>${text}<span aria-hidden="true"[^>]*>\\*</span></label>`,
+  );
 }
 
 describe("CustomerBaseInfo", () => {
@@ -42,7 +44,7 @@ describe("CustomerBaseInfo", () => {
     expect(email).toContain('type="email"');
     expect(email).toContain('autoComplete="email"');
     expect(email).toContain('placeholder="Enter email address"');
-    expect(html).toContain(requiredLabel("email", "Email address"));
+    expect(html).toMatch(requiredLabel("email", "Email address"));
     expect(html).toMatch(
       /<button type="button"[^>]*data-testid="checkout-create-account-toggle"[^>]*>.*Create customer account/,
     );
@@ -107,7 +109,7 @@ describe("CustomerAddress", () => {
       const input = inputWithTestId(html, testId);
       expect(input).toContain(`id="${id}"`);
       expect(input).toContain(`autoComplete="${autoComplete}"`);
-      expect(html).toContain(requiredLabel(id, label));
+      expect(html).toMatch(requiredLabel(id, label));
     }
     expect(inputWithTestId(html, "country-select")).toContain(
       'role="combobox"',
@@ -235,7 +237,7 @@ describe("customer form in other locales", () => {
       ),
     );
 
-    expect(html).toContain(requiredLabel("email", "Adres e-mail"));
+    expect(html).toMatch(requiredLabel("email", "Adres e-mail"));
     expect(inputWithTestId(html, "checkout-pi-email-input")).toContain(
       'placeholder="Wprowadź adres e-mail"',
     );
@@ -258,8 +260,8 @@ describe("customer form in other locales", () => {
       ),
     );
 
-    expect(html).toContain(requiredLabel("first-name", "Vorname"));
-    expect(html).toContain(requiredLabel("zipcode", "Postleitzahl"));
+    expect(html).toMatch(requiredLabel("first-name", "Vorname"));
+    expect(html).toMatch(requiredLabel("zipcode", "Postleitzahl"));
     expect(inputWithTestId(html, "checkout-pi-city-input")).toContain(
       'placeholder="Stadt eingeben"',
     );

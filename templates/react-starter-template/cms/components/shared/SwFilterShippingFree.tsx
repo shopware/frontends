@@ -47,20 +47,14 @@ export function SwFilterShippingFree({
       displayMode={displayMode}
       panelClassName="self-stretch"
     >
-      <div className="pt-6 space-y-4">
-        <div className="self-stretch inline-flex justify-start items-start gap-2 w-full">
-          <div className="flex-1 pt-[3px]">
-            <SwitchButton
-              checked={currentFilterData}
-              onChange={handleRadioUpdate}
-              name={filter.code}
-              ariaLabel={filter.label}
-              label={filter.label}
-              description={description || t.listing.freeShipping}
-            />
-          </div>
-        </div>
-      </div>
+      <SwitchButton
+        checked={currentFilterData}
+        onChange={handleRadioUpdate}
+        name={filter.code}
+        ariaLabel={t.listing.freeShipping}
+        label={t.listing.freeShipping}
+        description={description}
+      />
     </SwFilterAccordion>
   );
 }

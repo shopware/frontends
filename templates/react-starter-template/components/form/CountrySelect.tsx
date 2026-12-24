@@ -244,7 +244,7 @@ export function CountrySelect({
     <p
       id={errorId}
       role={loadError ? "alert" : undefined}
-      className="mt-1 block text-xs text-states-error"
+      className="mt-2 block text-xs text-states-error"
     >
       {fieldError}
     </p>
@@ -255,7 +255,7 @@ export function CountrySelect({
       <div ref={rootRef} className={cx("relative", className)}>
         <link rel="preconnect" href={FLAG_CDN} />
         {labelElement}
-        <div className="flex items-center gap-2 rounded-md border border-outline-outline-variant bg-surface-surface-disabled px-3 py-2">
+        <div className="flex h-12 items-center gap-2 rounded-sm border border-outline-outline-variant bg-surface-surface-disabled px-3 py-3">
           <Flag key={singleCountry.id} iso={singleCountry.iso} />
           <input
             id={id}
@@ -284,8 +284,10 @@ export function CountrySelect({
       {labelElement}
       <div
         className={cx(
-          "flex items-center gap-2 rounded-md border bg-surface-surface px-3 py-2 text-sm focus-within:border-brand-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-outline-outline-focus",
-          fieldError ? "border-states-error" : "border-outline-outline-variant",
+          "flex h-12 items-center gap-2 rounded-sm border bg-surface-surface px-3 py-3 text-sm transition-colors duration-300 ease-editorial focus-within:border-shell-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-outline-outline-focus motion-reduce:transition-none",
+          fieldError
+            ? "border-states-error bg-states-error/5"
+            : "border-outline-outline hover:border-shell-ink",
         )}
       >
         {selected && !isOpen ? (
@@ -353,7 +355,7 @@ export function CountrySelect({
           id={listboxId}
           role="listbox"
           aria-label={label}
-          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-lg border border-outline-outline-variant bg-surface-surface p-1 shadow-lg"
+          className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-sm border border-shell-ink bg-surface-surface p-1 shadow-sm"
         >
           {filtered.length === 0 ? (
             <div
@@ -375,7 +377,7 @@ export function CountrySelect({
                   tabIndex={-1}
                   aria-selected={isHighlighted}
                   className={cx(
-                    "flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm text-surface-on-surface transition-colors hover:bg-surface-surface-container",
+                    "flex min-h-10 w-full items-center gap-3 rounded-sm px-3 py-2 text-left text-sm text-surface-on-surface transition-colors hover:bg-surface-surface-container",
                     isHighlighted &&
                       "bg-surface-surface-container outline-2 -outline-offset-2 outline-outline-outline-focus outline-solid forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
                     isSelected && "font-medium",

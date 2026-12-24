@@ -3,6 +3,7 @@ import { getSlotContent } from "../../helpers/slots";
 import type { CmsComponentProps } from "../../registry";
 import type { CmsBlockCenterText as CmsBlockCenterTextContent } from "../../types";
 import { CmsGenericElement } from "../core/CmsGenericElement";
+import { FEATURE_TYPE } from "./editorial";
 
 export function CmsBlockCenterText({
   content,
@@ -17,7 +18,8 @@ export function CmsBlockCenterText({
   return (
     <div
       className={cx(
-        "cms-block-center-text grid md:grid-cols-3 gap-10 content-center",
+        "cms-block-center-text grid items-center md:grid-cols-3 gap-8 md:gap-12 content-center",
+        FEATURE_TYPE,
         "[&_.cms-element-image]:self-stretch [&_.cms-element-image]:min-h-12",
         className,
       )}

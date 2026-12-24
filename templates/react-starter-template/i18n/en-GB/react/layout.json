@@ -21,10 +21,26 @@
       "changed": "Currency changed to {currency}."
     },
     "footer": {
-      "builtWith": "Built with Shopware Frontends and Next.js"
+      "builtWith": "Built with Shopware Frontends and Next.js",
+      "wordmark": "Frontends",
+      "newsletter": {
+        "kicker": "The newsletter"
+      }
     },
     "notFound": {
-      "backToHomepage": "Back to homepage"
+      "backToHomepage": "Back to homepage",
+      "kicker": "Error 404",
+      "description": "This piece has moved on, sold out or never existed. Start again from the new season."
+    },
+    "announcements": {
+      "label": "Announcements",
+      "newSeason": "New season — now in store",
+      "freeReturns": "Free returns within 30 days",
+      "giftWrapping": "Complimentary gift wrapping",
+      "pause": "Pause"
+    },
+    "navigation": {
+      "shopAll": "Shop all {category}"
     }
   }
 }

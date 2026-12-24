@@ -14,16 +14,19 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "type"> & {
   type?: "button" | "submit" | "reset";
 };
 
+const BASE_CLASS =
+  "inline-flex items-center justify-center rounded-full transition-colors duration-300 ease-editorial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus";
+
 const STYLES: Record<IconButtonVariant, string> = {
   primary:
-    "bg-brand-primary hover:focus:bg-brand-primary-hover text-brand-on-primary",
+    "bg-brand-primary hover:bg-brand-primary-hover text-brand-on-primary",
   secondary:
-    "bg-brand-secondary hover:focus:bg-brand-secondary-hover text-brand-on-secondary",
+    "bg-brand-secondary hover:bg-brand-secondary-hover text-brand-on-secondary",
   tertiary:
-    "bg-brand-tertiary hover:focus:bg-brand-tertiary-hover text-brand-on-tertiary",
+    "bg-brand-tertiary hover:bg-brand-tertiary-hover text-brand-on-tertiary",
   outline:
-    "text-brand-primary bg-transparent hover:focus:bg-surface-surface-container outline outline-2 outline-offset-[-2px] outline-brand-primary",
-  ghost: "bg-transparent hover:focus:bg-surface-surface-container",
+    "border border-brand-primary text-brand-primary bg-transparent hover:bg-brand-primary hover:text-brand-on-primary",
+  ghost: "bg-transparent hover:bg-surface-surface-container",
 };
 
 export function IconButton({
@@ -40,6 +43,7 @@ export function IconButton({
       type={type}
       disabled={disabled}
       className={cx(
+        BASE_CLASS,
         STYLES[variant],
         disabled &&
           "bg-surface-on-surface-disabled text-surface-surface-disabled",

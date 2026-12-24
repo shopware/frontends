@@ -225,8 +225,11 @@ export function RegistrationForm({
           </span>
         ) : null}
       </output>
-      <div className="mb-6">
-        <h2 id="sign-up-heading" className="text-2xl font-bold">
+      <div className="mb-8">
+        <h2
+          id="sign-up-heading"
+          className="mb-5 font-serif text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-surface-on-surface"
+        >
           {t("account.signUpHeader")}
         </h2>
         <p className="text-sm text-surface-on-surface-variant">
@@ -437,7 +440,7 @@ export function RegistrationForm({
 
         <h3
           id="address-heading"
-          className="mb-5 block border-b border-outline-outline-variant pb-2 font-bold"
+          className="mt-4 mb-6 block border-b border-shell-line pb-3 font-serif text-2xl leading-none"
         >
           {t("account.yourAddress")}
         </h3>
@@ -615,13 +618,14 @@ export function RegistrationForm({
             ))}
           </div>
         ) : null}
-        <div className="mb-5 text-right">
+        <div className="mt-8 mb-5">
           <BaseButton
             type="submit"
             data-testid="registration-submit-button"
             aria-busy={busy}
             aria-disabled={busy || undefined}
-            className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            block
+            className="h-12 tracking-[0.14em] uppercase aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             {t("form.submit")}
           </BaseButton>

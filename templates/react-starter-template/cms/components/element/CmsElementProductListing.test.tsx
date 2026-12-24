@@ -101,9 +101,7 @@ describe("CmsElementProductListing", () => {
       />,
     );
 
-    expect(html).toContain(
-      'class="max-w-2xl mx-auto lg:max-w-full custom-slot"',
-    );
+    expect(html).toMatch(/class="(?:[^"]* )?custom-slot(?: [^"]*)?"/);
     expect(
       html.match(/data-testid="product-box-product-name-link"/g),
     ).toHaveLength(2);
@@ -180,5 +178,42 @@ describe("CmsElementProductListing", () => {
     expect(useListingNavigationSpy).toHaveBeenCalledWith({
       isProductSearch: true,
     });
+  });
+
+  it("heads a category listing with the category name and the product count", async () => {
+    const html = await renderToHtml(
+      <CmsElementProductListing
+        content={content(listing())}
+        ctx={createCmsContext({
+          registry,
+          category: {
+            id: "dresses",
+            name: "Dresses",
+            translated: { name: "Kleider" },
+          } as unknown as Schemas["Category"],
+        })}
+      />,
+    );
+
+    expect(html).toMatch(/<h1[^>]*>Kleider<\/h1>/);
+    expect(html).toMatch(/>31 products<\/p>/);
+  });
+
+  it("leaves the heading to the search page on the search listing", async () => {
+    const html = await renderToHtml(
+      <CmsElementProductListing
+        content={content(listing())}
+        ctx={createCmsContext({
+          registry,
+          isProductSearch: true,
+          category: {
+            id: "root",
+            translated: { name: "Catalogue" },
+          } as unknown as Schemas["Category"],
+        })}
+      />,
+    );
+
+    expect(html).not.toContain("<h1");
   });
 });

@@ -346,7 +346,13 @@ describe("CheckoutPageContent", () => {
 
     expect(query(container, "h1").textContent).toBe("Checkout");
     expect(queryAll(container, "section h2").map((h) => h.textContent)).toEqual(
-      ["Your address", "Shipping", "Payment information", "Summary"],
+      [
+        "Your address",
+        "Shipping",
+        "Payment information",
+        "Review and order",
+        "Summary",
+      ],
     );
     expect(
       queryAll(container, '[data-testid="checkout-shipping-method"]'),
@@ -2213,7 +2219,13 @@ describe("CheckoutPageContent in other locales", () => {
 
     expect(query(container, "h1").textContent).toBe("Kasse");
     expect(queryAll(container, "section h2").map((h) => h.textContent)).toEqual(
-      ["Ihre Adresse", "Versand", "Zahlungsinformationen", "Zusammenfassung"],
+      [
+        "Ihre Adresse",
+        "Versand",
+        "Zahlungsinformationen",
+        "Prüfen und bestellen",
+        "Zusammenfassung",
+      ],
     );
     expect(query(container, PLACE_ORDER).textContent).toBe("Bestellen");
 

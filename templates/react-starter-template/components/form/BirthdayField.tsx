@@ -61,7 +61,7 @@ export function BirthdayField({
 
   return (
     <fieldset className={cx("min-w-0", className)}>
-      <legend className="mb-1 block text-sm text-surface-on-surface">
+      <legend className="mb-2 block text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">
         {t("form.birthday")}
         {required ? (
           <span aria-hidden="true" className="ml-0.5 text-states-error">
@@ -108,7 +108,7 @@ export function BirthdayField({
         })}
       </div>
       {error ? (
-        <p id={errorId} className="mt-1 block text-xs text-states-error">
+        <p id={errorId} className="mt-2 block text-xs text-states-error">
           {error}
         </p>
       ) : null}
