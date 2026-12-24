@@ -19,14 +19,14 @@
     "@shopware/api-client": "canary",
     "js-cookie": "3.0.7",
     "vue": "3.5.47",
-    "vue-router": "5.6.1"
+    "vue-router": "5.7.2"
   },
   "devDependencies": {
     "@shopware/api-gen": "canary",
     "@types/node": "22.13.14",
     "@vitejs/plugin-vue": "6.1.1",
-    "vite": "8.4.2",
-    "vue-tsc": "3.4.1",
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.3",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }
