@@ -8,7 +8,7 @@
     "generate": "nuxt generate",
     "lint": "oxlint -A no-unused-vars app scripts src types nuxt.config.ts && oxfmt --check app scripts src types nuxt.config.ts package.json tsconfig.json",
     "lint:fix": "oxlint --fix -A no-unused-vars app scripts src types nuxt.config.ts && oxfmt --write app scripts src types nuxt.config.ts package.json tsconfig.json",
-    "typecheck": "nuxt prepare && vue-tsc --noEmit && node ./scripts/check-docs-code-examples.mjs"
+    "typecheck": "nuxt prepare && tsc -p tsconfig.json --noEmit --runExternalCode && node ./scripts/check-docs-code-examples.mjs"
   },
   "dependencies": {
     "@shopware/api-client": "canary",
@@ -24,9 +24,10 @@
     "@types/js-cookie": "3.0.6",
     "@types/node": "22.13.14",
     "@unocss/nuxt": "66.14.0",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "@vueuse/core": "15.1.0",
-    "typescript": "5.9.3",
-    "vue-tsc": "3.4.1",
+    "defu": "6.1.7",
+    "typescript": "7.1.2",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }

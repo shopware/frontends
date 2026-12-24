@@ -2,7 +2,7 @@
 import Image from "./components/Image.vue";
 </script>
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     <Suspense>
       <div>
         <div

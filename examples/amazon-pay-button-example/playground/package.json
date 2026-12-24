@@ -8,15 +8,17 @@
     "generate": "nuxi generate",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "nuxt prepare && vue-tsc --noEmit"
+    "typecheck": "tsc -p tsconfig.module.json --noEmit --runExternalCode"
   },
   "dependencies": {
     "@shopware/composables": "canary",
     "@shopware/nuxt-module": "canary",
-    "nuxt": "4.7.0"
+    "nuxt": "4.7.1"
   },
   "devDependencies": {
-    "oxfmt": "0.55.0",
-    "oxlint": "1.70.0"
+    "@vue/content-mapper": "4.0.0-alpha.17",
+    "oxfmt": "0.78.0",
+    "oxlint": "1.93.0",
+    "typescript": "7.1.2"
   }
 }

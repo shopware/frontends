@@ -165,7 +165,7 @@ watch(query, (value) => {
 });
 </script>
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     {{ csvFile?.files }}
     <div class="w-full mb-2">
       <button

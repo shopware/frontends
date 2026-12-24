@@ -10,6 +10,13 @@ const { size = "large" } = defineProps<{
 const { t } = useI18n();
 const inputId = useId();
 
+// An emptied number input reports "", which `v-model` would store in a
+// number. Keep the last number instead.
+function onQtyInput(event: Event) {
+  const value = (event.target as HTMLInputElement).valueAsNumber;
+  if (!Number.isNaN(value)) qty.value = value;
+}
+
 function increaseQty() {
   qty.value++;
 }
@@ -46,7 +53,8 @@ const sizeClasses = {
         :class="sizeClasses[size]"
         class="self-stretch text-center justify-start text-surface-on-surface text-xs font-bold leading-[18px] appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
         type="number"
-        v-model="qty"
+        :value="qty"
+        @input="onQtyInput"
         :name="inputId"
         :aria-label="t('form.quantitySelect.label')"
       />

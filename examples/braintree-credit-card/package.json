@@ -7,7 +7,7 @@
     "build": "nuxt prepare && nuxt build",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "nuxt prepare && nuxi typecheck",
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode",
     "generate": "nuxt generate",
     "generate-types": "shopware-api-gen generate --apiType=store"
   },
@@ -18,10 +18,12 @@
     "@shopware/composables": "canary",
     "@shopware/nuxt-module": "canary",
     "@unocss/nuxt": "66.14.0",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "braintree-web-drop-in": "^1.46.0",
+    "defu": "6.1.7",
     "nuxt": "4.7.1",
-    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
-    "oxlint": "1.93.0"
+    "oxlint": "1.93.0",
+    "typescript": "7.1.2"
   }
 }

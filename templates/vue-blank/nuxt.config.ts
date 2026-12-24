@@ -16,6 +16,12 @@ export default defineNuxtConfig({
   typescript: {
     // typeCheck: true,
     strict: true,
+    // `pnpm typecheck` runs TypeScript 7.1, which checks the `.vue` files
+    // through this content mapper. pkg-types' `TSConfig` does not list
+    // `contentMappers` yet, hence the cast.
+    tsConfig: {
+      contentMappers: [{ package: "@vue/content-mapper" }],
+    } as Record<string, unknown>,
   },
   telemetry: false,
 });

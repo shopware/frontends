@@ -34,7 +34,7 @@
   "scripts": {
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
-    "typecheck": "pnpm nuxt prepare && tsgo --noEmit",
+    "typecheck": "pnpm nuxt prepare && tsc -p tsconfig.json --noEmit --runExternalCode",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -62,13 +62,12 @@
   },
   "devDependencies": {
     "@nuxt/schema": "4.7.1",
-    "@typescript/native-preview": "7.0.0-dev.20260205.1",
     "@vitest/coverage-v8": "5.1.0",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "nuxt": "4.7.1",
     "tsconfig": "workspace:*",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.0",
-    "vue-router": "5.6.1",
-    "vue-tsc": "3.4.1"
+    "vue-router": "5.6.1"
   }
 }

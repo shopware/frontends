@@ -30,6 +30,7 @@ Every development instance / setup template is pre-configured with a public demo
 For an ideal development experience, we recommend using [VSCode](https://code.visualstudio.com/download) with the following extensions
 
 - Vue Language Features (`Vue.volar`)
+- TypeScript (Native Preview) (`TypeScriptTeam.native-preview`), with `"typescript.experimental.useTsgo": true` and `"js/ts.contentMappers.enabled": true`, so the editor checks `.vue` files with TypeScript 7 and `@vue/content-mapper`, like `pnpm typecheck`
 - Oxc - Code Formatter and linter (`oxc.oxc-vscode`)
 - TS and JS Language Features (`vscode.typescript-language-features`)
 

@@ -32,9 +32,10 @@ else
 fi
 
 # Run tasks one at a time. `turbo run build typecheck` would schedule a Nuxt
-# app's `nuxt build` and `nuxi typecheck` together; both write `.nuxt/` and
-# race (TS6053: nuxt.node.d.ts not found). The starter's `test` has the same
-# race with its build, so `turbo.json` orders it after the build.
+# app's `nuxt build` and the `nuxt prepare` of its typecheck together; both
+# write `.nuxt/` and race (TS6053: nuxt.node.d.ts not found). The starter's
+# `test` has the same race with its build, so `turbo.json` orders it after the
+# build.
 echo "turbo filters: ${filters[*]}" >&2
 for task in "$@"; do
   echo "turbo run ${task} ${filters[*]}" >&2

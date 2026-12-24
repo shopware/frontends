@@ -271,7 +271,7 @@
       },
       "node": ">=22.12.0 <26.0.0 || >=26.15.1",
       "devPort": 5173,
-      "buildCommand": "vue-tsc --noEmit && vite build",
+      "buildCommand": "tsc -p tsconfig.json --noEmit --runExternalCode && vite build",
       "devCommand": "vite",
       "typeGeneration": null
     },

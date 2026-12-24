@@ -5,10 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc && vite build",
+    "build": "tsc -p tsconfig.json --noEmit --runExternalCode && vite build",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "vue-tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit --runExternalCode",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -19,9 +19,9 @@
   "devDependencies": {
     "@types/node": "22.13.14",
     "@vitejs/plugin-vue": "6.1.1",
-    "typescript": "5.9.3",
+    "@vue/content-mapper": "4.0.0-alpha.17",
+    "typescript": "7.1.2",
     "vite": "8.4.2",
-    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }

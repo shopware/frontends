@@ -11,5 +11,7 @@
     "app/**/*",
     "src/**/*",
     "types/**/*.d.ts"
-  ]
+  ],
+  // Type-checks the .vue files (TypeScript 7.1, run with --runExternalCode).
+  "contentMappers": [{ "package": "@vue/content-mapper" }]
 }

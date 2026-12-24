@@ -3,6 +3,8 @@ packages:
   - "packages/*"
   - "templates/*"
   - "examples/*"
+  # Type-checks the amazon-pay module with TypeScript 7.1 (see its tsconfig.module.json).
+  - "examples/amazon-pay-button-example/playground"
 
 # Reduciing the risk of installing fresh compromised packages before detected
 minimumReleaseAge: 4320 ## 3 days
@@ -10,6 +12,10 @@ minimumReleaseAgeExclude:
   - "@shopware/*"
   # security fix for GHSA-ghv9-86vm-4v8m, published less than 3 days ago
   - "cross-spawn@7.1.0"
+  # Temporary: the Vue content mapper's newest alpha (published
+  # 2026-12-22T23:29Z), the version the type-check is pinned to. Remove this
+  # entry once it is 3 days old (from 2026-12-26).
+  - "@vue/content-mapper@4.0.0-alpha.17"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"
@@ -20,6 +26,12 @@ overrides:
   "@vueuse/shared": 15.0.0
   "@vueuse/metadata": 15.0.0
   "@vueuse/integrations": 15.0.0
+  # 0.0.21 (pinned by @vueuse/core) clashes with TypeScript 7.1's lib.dom
+  # (TS2300 on BluetoothServiceUUID); 0.0.22 adds a TS 7.1 variant.
+  "@types/web-bluetooth": 0.0.22
+  # Type-checking runs on TypeScript 7.1 + @vue/content-mapper. vue-tsc is only
+  # an optional peer (mkdist, vite-plugin-checker) that pnpm would install.
+  vue-tsc: "-"
   vue: 3.5.46
   "@vue/compiler-core": 3.5.46
   "@vue/compiler-dom": 3.5.46
@@ -35,7 +47,7 @@ overrides:
   "sharp@<0.35.5": 0.35.5
   "astro@<7.4.7": 7.4.7
   "tinypool@<2.1.2": 2.1.2
-  "postcss-selector-parser@<7.1.6": 7.1.6
+  "postcss-selector-parser@<7.1.8": 7.1.8
   "undici@>=7.0.0 <7.30.1": 7.30.1
   "undici@>=8.0.0 <8.12.2": 8.12.3
   "fast-uri@<3.1.9": 3.1.9
@@ -61,6 +73,8 @@ overrides:
   "css-what@<8.1.0": 8.1.0
   "semver@<5.7.3": 5.7.3
   "semver@>=6.0.0 <6.3.2": 6.3.2
+  "parse5@>=7.0.0 <8.1.1": 8.1.1
+  "domutils@>=4.0.0 <4.1.0": 4.1.2
 
 peerDependencyRules:
   ignoreMissing:

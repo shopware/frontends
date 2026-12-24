@@ -9,7 +9,7 @@
     "start": "nuxt start",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
-    "typecheck": "nuxt prepare && nuxi typecheck",
+    "typecheck": "nuxt prepare && tsc -b --noEmit --incremental --runExternalCode",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "analyze": "nuxt analyze",
@@ -39,10 +39,11 @@
     "@iconify/utils": "3.1.8",
     "@nuxtjs/i18n": "10.8.0",
     "@shopware/api-gen": "canary",
+    "@vue/content-mapper": "4.0.0-alpha.17",
     "nuxt": "4.7.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vite": "8.4.2"
   },
   "engines": {

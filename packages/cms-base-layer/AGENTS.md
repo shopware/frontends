@@ -39,6 +39,22 @@ Registration rules for the consuming template — which directories must be
 `components` key of
 [vue-starter-template/nuxt.config.ts](../../templates/vue-starter-template/nuxt.config.ts).
 
+## Type-checking
+
+`typecheck` runs TypeScript 7.1 (`tsc --runExternalCode`) with
+`@vue/content-mapper`, so the `.vue` files are checked too, not only `.ts`.
+The mapper loads the `typescript` that resolves from this package, so its
+`typescript` devDependency is 7.x. Only the root hoist stays on 5.9, for build
+tools that import TypeScript 5's JS API.
+
+- The global component registry comes from `.nuxt/types/components.d.ts`,
+  which is why `nuxt prepare` must run first. A component the consuming app
+  provides (e.g. `AccountRegistrationForm`, which vue-blank lacks) is rendered
+  through a guarded `resolveComponent("Name")`, never as a bare tag: the mapper
+  reports the bare tag as unknown in every app that lacks it.
+- The mapper is stricter than vue-tsc 3: an attribute a component or element
+  does not declare is an error, so is an unresolved component.
+
 ## Images
 
 - **Never add `decoding` or `sizes` props to `NuxtImg`** in product-card or CMS
