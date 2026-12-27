@@ -108,8 +108,16 @@ export function useWishlist(): UseWishlistReturn {
 
   const clearWishlist = async () => {
     if (canSyncWishlist.value) {
-      await Promise.all(items.value.map((id) => removeFromWishlistSync(id)));
-      await getWishlistProductsSync();
+      // Only one page of the wishlist is loaded at a time, so reload and remove
+      // until no product is left that was not removed before.
+      const removedIds = new Set<string>();
+      let idsToRemove = items.value;
+      do {
+        await Promise.all(idsToRemove.map((id) => removeFromWishlistSync(id)));
+        for (const id of idsToRemove) removedIds.add(id);
+        await getWishlistProductsSync();
+        idsToRemove = items.value.filter((id) => !removedIds.has(id));
+      } while (idsToRemove.length);
     } else {
       clearWishlistLocal();
     }
