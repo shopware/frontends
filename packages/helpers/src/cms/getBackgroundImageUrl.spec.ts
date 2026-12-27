@@ -130,3 +130,39 @@ describe("getBackgroundImageUrl, with format and quality options", () => {
     );
   });
 });
+
+describe("getBackgroundImageUrl, with media URLs as Shopware generates them", () => {
+  const element = cmsSectionTestCaseTwo;
+  const imageUrl =
+    "https://cdn.shopware.store/a/B/m/pPkDE/media/78/5f/f9/image";
+
+  it("should extend the existing query of the URL", () => {
+    const result = getBackgroundImageUrl(
+      `url("${imageUrl}.jpg?ts=1596695076")`,
+      element,
+      { format: "webp", quality: 85 },
+    );
+    expect(result).toBe(
+      `url("${imageUrl}.jpg?ts=1596695076&width=1000&fit=crop,smart&format=webp&quality=85")`,
+    );
+  });
+
+  it.each(['"', "'"])(
+    "should keep parentheses in a URL quoted with %s",
+    (quote) => {
+      const result = getBackgroundImageUrl(
+        `url(${quote}${imageUrl}_(1).jpg${quote})`,
+        element,
+      );
+      expect(result).toBe(
+        `url("${imageUrl}_(1).jpg?width=1000&fit=crop,smart")`,
+      );
+    },
+  );
+
+  it("should keep parentheses in a URL without the url() function", () => {
+    expect(getBackgroundImageUrl(`${imageUrl}_(1).jpg`, element)).toBe(
+      `url("${imageUrl}_(1).jpg?width=1000&fit=crop,smart")`,
+    );
+  });
+});
