@@ -38,7 +38,7 @@ async function getProducts() {
 </script>
 
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     <div>
       <a href="https://vitejs.dev" target="_blank">
         <img src="/vite.svg" class="logo" alt="Vite logo" />

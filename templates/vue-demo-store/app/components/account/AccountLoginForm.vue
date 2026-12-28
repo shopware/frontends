@@ -68,7 +68,7 @@ async function invokeLogin(): Promise<void> {
       </div>
       <form class="mt-8 space-y-6" @submit.prevent="invokeLogin">
         <input
-          v-model="formData.remember"
+          :value="formData.remember"
           type="hidden"
           name="remember"
           data-testid="login-remember-input"

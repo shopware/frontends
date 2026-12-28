@@ -68,6 +68,13 @@ function onMinPriceChange(newPrice: number, oldPrice: number) {
 const debounceMinPriceUpdate = useDebounceFn(onMinPriceChange, 500);
 watch(() => prices.min, debounceMinPriceUpdate);
 
+// An emptied number input reports "", which `v-model` would store in a
+// number. Keep the last price instead.
+function onPriceInput(event: Event, bound: "min" | "max") {
+  const value = (event.target as HTMLInputElement).valueAsNumber;
+  if (!Number.isNaN(value)) prices[bound] = value;
+}
+
 function onMaxPriceChange(newPrice: number, oldPrice: number) {
   if (newPrice === oldPrice || oldPrice === 0) return;
   emits("select-value", {
@@ -113,7 +120,8 @@ watch(() => prices.max, debounceMaxPriceUpdate);
             </span>
             <input
               id="min-price"
-              v-model="prices.min"
+              :value="prices.min"
+              @input="onPriceInput($event, 'min')"
               type="number"
               name="min-price"
               class="pl-2 focus:ring-indigo-500 focus:border-indigo-500 flex-1 block w-full rounded-none rounded-r-md sm:text-sm border border-secondary-300"
@@ -128,7 +136,8 @@ watch(() => prices.max, debounceMaxPriceUpdate);
             </span>
             <input
               id="max-price"
-              v-model="prices.max"
+              :value="prices.max"
+              @input="onPriceInput($event, 'max')"
               type="number"
               name="max-price"
               class="pl-2 focus:ring-indigo-500 focus:border-indigo-500 flex-1 block w-full rounded-none rounded-r-md sm:text-sm border border-secondary-300"

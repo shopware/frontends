@@ -23,9 +23,15 @@
   "customizations": {
     "vscode": {
       "settings": {
-        "terminal.integrated.defaultProfile.linux": "bash"
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "typescript.experimental.useTsgo": true,
+        "js/ts.contentMappers.enabled": true
       },
-      "extensions": ["vue.volar", "antfu.unocss"]
+      "extensions": [
+        "vue.volar",
+        "TypeScriptTeam.native-preview",
+        "antfu.unocss"
+      ]
     }
   }
 }

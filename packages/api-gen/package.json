@@ -40,20 +40,20 @@
     "dev": "export NODE_ENV=development && unbuild --stub",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write . && pnpm run typecheck",
-    "typecheck": "tsgo --noEmit",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run --typecheck",
     "test:bench": "vitest bench",
     "test:watch": "vitest --typecheck"
   },
   "devDependencies": {
     "@types/yargs": "17.0.35",
-    "@typescript/native-preview": "7.0.0-dev.20260205.1",
     "@vitest/coverage-v8": "5.1.0",
     "@vitest/expect": "5.1.0",
     "@vitest/utils": "5.1.0",
     "json5": "2.2.3",
     "picocolors": "1.1.1",
     "tsconfig": "workspace:*",
+    "typescript-7": "npm:typescript@7.1.2",
     "unbuild": "3.6.1",
     "vitest": "5.1.0"
   },

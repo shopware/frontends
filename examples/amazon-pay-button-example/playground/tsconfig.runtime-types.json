@@ -1,0 +1,20 @@
+{
+  // Declarations of the module runtime, written next to mkdist's output.
+  // See ../build.config.ts.
+  "extends": "./tsconfig.module.json",
+  "include": ["../src/runtime/**/*", "../.nuxt/nuxt.d.ts"],
+  // The vendored client ships a hand-written client.d.ts, which mkdist copies.
+  "exclude": [
+    "../src/runtime/server/vendor/amazon-pay-api-sdk-nodejs/src/client.js"
+  ],
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "../src/runtime",
+    "outDir": "../dist/runtime"
+  },
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["../src/**/*"] }
+  ]
+}

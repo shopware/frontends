@@ -56,6 +56,13 @@ onMounted(() => {
   prices.max = Math.floor(selectedFilters.price?.max ?? filter.max ?? 0);
 });
 
+// An emptied number input reports "", which `v-model.number` would store in
+// a number. Keep the last price instead.
+function onPriceInput(event: Event, bound: "min" | "max") {
+  const value = (event.target as HTMLInputElement).valueAsNumber;
+  if (!Number.isNaN(value)) prices[bound] = value;
+}
+
 const isFilterVisible = ref<boolean>(false);
 const toggle = () => {
   isFilterVisible.value = !isFilterVisible.value;
@@ -187,7 +194,8 @@ const startDrag = (type: "min" | "max", event: MouseEvent | TouchEvent) => {
               <input
                 type="number"
                 :placeholder="translations.listing.min"
-                v-model.number="prices.min"
+                :value="prices.min"
+                @input="onPriceInput($event, 'min')"
                 class="w-full bg-transparent border-none outline-none text-surface-on-surface text-sm font-normal leading-tight"
                 @change="
                   emits('select-value', {
@@ -205,7 +213,8 @@ const startDrag = (type: "min" | "max", event: MouseEvent | TouchEvent) => {
               <input
                 type="number"
                 :placeholder="translations.listing.max"
-                v-model.number="prices.max"
+                :value="prices.max"
+                @input="onPriceInput($event, 'max')"
                 class="w-full bg-transparent border-none outline-none text-surface-on-surface text-sm font-normal leading-tight"
                 @change="
                   emits('select-value', {

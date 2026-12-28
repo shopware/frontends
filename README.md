@@ -51,7 +51,7 @@ pnpm i -C ../developer-portal
 
 Shopware Frontends is a framework which is divided into separate modules of which some can be used independently.
 
-![Shopware Frontends Architecture](.readme/frontends-architecture.png)
+![Shopware Frontends architecture: your storefront imports packages for Nuxt, Vue and any framework. The packages call Shopware 6 over the Store API. AI agents can optionally use the storefront through WebMCP tools and a UCP checkout handoff.](.readme/frontends-architecture.svg)
 
 **API Client**
 
@@ -118,3 +118,9 @@ or just get creative using all of Tailwind.css’ features.
 Shopware Frontends is fast during development, deployment and production. It applies server-side-rendering
 wherever possible — code splitting, below-the-fold-rendering, and lazy-loading are built into the frontend.
 Common metrics like page speed and lighthouse scores are constantly monitored.
+
+### Agent ready
+
+**For coding agents.** The repo carries [`AGENTS.md`](AGENTS.md) files, at the root and in some packages and templates. The [docs](https://developer.shopware.com/frontends/) are also served as Markdown: use `.md` instead of `.html` in a page URL, or start from [llms.txt](https://developer.shopware.com/llms.txt).
+
+**For shopping agents.** The Vue Starter Template can offer shop tools to AI agents in the browser through [WebMCP](templates/vue-starter-template/README.md#agent-tools-webmcp), and take over a cart that an agent built over [UCP](templates/vue-starter-template/README.md#agent-checkout-handoff-ucp). Both are optional and off by default. The UCP handoff also needs a Shopware instance with UCP enabled. The shopper finishes the checkout in the shop. WebMCP is still a browser proposal, so treat it as experimental.
