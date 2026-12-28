@@ -407,6 +407,7 @@ Because `newsletterStatus` lives per composable instance, every component that r
 - Subscribing calls `subscribeToNewsletter post /newsletter/subscribe` with `option` set to `subscribe` and a `storefrontUrl` the component never provided.
 - The status returned by the subscribe response lands in `newsletterStatus` without a follow-up request.
 - A `notSet` status renders the pending-confirmation hint and leaves `isNewsletterSubscriber` true.
+- A `direct` status renders the subscribed state without the pending-confirmation hint.
 - Opening the confirmation link with `em` and `hash` calls `confirmNewsletter post /newsletter/confirm` and renders a success state.
 - A missing or invalid `em` or `hash` renders an error state instead of a success message.
 - Unsubscribing calls `unsubscribeToNewsletter post /newsletter/unsubscribe` and, for a logged-in customer, refreshes the status afterwards.
