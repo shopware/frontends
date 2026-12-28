@@ -40,6 +40,9 @@ const translationDefaults = {
     addToWishlist: "Add to wishlist",
     removeFromWishlist: "Remove from wishlist",
   },
+  listing: {
+    sale: "Sale",
+  },
   errors: {
     "product-stock-reached":
       "The product {name} is only available {quantity} times",
@@ -65,7 +68,7 @@ export function SwProductCard({
   return (
     <div
       className={cx(
-        "p-px flex flex-col justify-start items-start overflow-hidden",
+        "group p-px flex flex-col justify-start items-start overflow-hidden",
         className,
       )}
       style={style}

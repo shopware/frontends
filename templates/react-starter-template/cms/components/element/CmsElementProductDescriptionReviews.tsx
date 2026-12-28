@@ -41,7 +41,7 @@ export function CmsElementProductDescriptionReviews({
   return (
     <div
       className={cx(
-        "w-full self-stretch inline-flex flex-col justify-start items-start gap-4",
+        "w-full self-stretch inline-flex flex-col justify-start items-start border-t border-outline-outline-variant",
         className,
       )}
       style={style}
@@ -79,7 +79,7 @@ export function CmsElementProductDescriptionReviews({
           product?.categories ? (
             <div>
               {product.categories.map((category) => (
-                <div key={category.id} className="mb-2">
+                <div key={category.id} className="mb-2 text-sm">
                   {getTranslatedProperty(category, "name")}
                 </div>
               ))}

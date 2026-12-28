@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Serif, Inter } from "next/font/google";
 
 import { StorefrontProviders } from "@/features/storefront/components/StorefrontProviders";
 import { locales } from "@/i18n/config";
@@ -11,6 +11,13 @@ import "../globals.css";
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -40,7 +47,10 @@ export default async function RootLayout({
   const locale = await localeFromParams(params);
 
   return (
-    <html lang={locale} className={inter.variable}>
+    <html
+      lang={locale}
+      className={`${inter.variable} ${instrumentSerif.variable}`}
+    >
       <body className="bg-surface-background font-sans text-surface-on-background antialiased">
         <I18nProvider locale={locale} messages={getMessagesFor(locale)}>
           <StorefrontProviders>{children}</StorefrontProviders>

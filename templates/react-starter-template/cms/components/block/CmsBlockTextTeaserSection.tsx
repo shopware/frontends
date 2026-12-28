@@ -2,6 +2,7 @@ import { cx } from "../../helpers/cx";
 import type { CmsComponentProps } from "../../registry";
 import type { CmsBlockTextTeaserSection as CmsBlockTextTeaserSectionContent } from "../../types";
 import { CmsGenericElement } from "../core/CmsGenericElement";
+import { FEATURE_TYPE } from "./editorial";
 
 export function CmsBlockTextTeaserSection({
   content,
@@ -11,7 +12,11 @@ export function CmsBlockTextTeaserSection({
 }: CmsComponentProps<CmsBlockTextTeaserSectionContent>) {
   return (
     <div
-      className={cx("mx-auto grid md:grid-cols-3 gap-4 py-6", className)}
+      className={cx(
+        "mx-auto grid gap-8 py-12 md:grid-cols-3 md:gap-16 md:py-20",
+        FEATURE_TYPE,
+        className,
+      )}
       style={style}
     >
       {content.slots.map((slot, index) => (

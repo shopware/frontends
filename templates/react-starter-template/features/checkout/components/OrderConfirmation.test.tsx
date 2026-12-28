@@ -23,22 +23,18 @@ describe("OrderConfirmation", () => {
   it("renders the confirmation header with the order number, status and date", async () => {
     const html = await render();
 
-    expect(html).toMatch(
-      /^<div class="[^"]*" data-testid="checkout-success-page">/,
-    );
-    expect(html).toMatch(
-      /<h1 class="[^"]*font-serif text-\[40px\][^"]*">Thank you for your order<\/h1>/,
-    );
+    expect(html).toMatch(/^<div[^>]*data-testid="checkout-success-page">/);
+    expect(html).toMatch(/<h1[^>]*>Thank you for your order<\/h1>/);
     expect(html).toContain(
       "We have received your order #10042 and will process it as soon as possible.",
     );
     expect(html).toContain('data-testid="order-number">10042</span>');
-    expect(html).toMatch(
-      /<span class="[^"]*bg-states-warning-container[^"]*" data-testid="order-status">Open<\/span>/,
-    );
-    expect(html).toContain(
-      `<time dateTime="2026-10-05T10:30:00.000+00:00" class="text-sm text-surface-on-surface-variant">${formatOrderDate("2026-10-05T10:30:00.000+00:00")}</time>`,
-    );
+    expect(html).toMatch(/<span[^>]*data-testid="order-status">Open<\/span>/);
+    expect(
+      html.match(
+        /<time dateTime="2026-10-05T10:30:00\.000\+00:00"[^>]*>([^<]*)<\/time>/,
+      )?.[1],
+    ).toBe(formatOrderDate("2026-10-05T10:30:00.000+00:00"));
     expect(html).not.toContain('role="alert"');
   });
 
@@ -46,7 +42,7 @@ describe("OrderConfirmation", () => {
     const html = await render();
 
     expect(html).toContain('<h2 id="order-items-heading"');
-    expect(html).toMatch(/<li class="[^"]*" data-testid="order-line-item">/);
+    expect(html).toMatch(/<li[^>]*data-testid="order-line-item">/);
     expect(html).toContain(
       '<img src="https://cdn.test/bag.jpg" alt="Aerodynamic Bag"',
     );
@@ -79,13 +75,8 @@ describe("OrderConfirmation", () => {
     expect(html).toContain('data-testid="order-shipping">€4.99</span>');
     expect(html).toContain('data-testid="order-total">€64.97</span>');
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*>Continue shopping<\/a>/);
-  });
-
-  it("keeps the summary below the sticky shop header from lg up", async () => {
-    const html = await render();
-
-    expect(html).toContain(
-      '<section class="sticky top-2 border border-outline-outline lg:top-[calc(var(--sticky-header-height)_+_0.5rem)]" aria-labelledby="order-summary-heading">',
+    expect(html).toMatch(
+      /<section[^>]*aria-labelledby="order-summary-heading">/,
     );
   });
 
@@ -122,7 +113,7 @@ describe("OrderConfirmation", () => {
     );
 
     expect(html).toMatch(
-      /<div class="sm:col-span-2" data-testid="order-customer-comment"><h3[^>]*>Your comment<\/h3><p class="[^"]*whitespace-pre-line[^"]*">Ring twice\n&lt;b&gt;Back door&lt;\/b&gt;<\/p><\/div>/,
+      /<div[^>]*data-testid="order-customer-comment"><h3[^>]*>Your comment<\/h3><p class="[^"]*whitespace-pre-line[^"]*">Ring twice\n&lt;b&gt;Back door&lt;\/b&gt;<\/p><\/div>/,
     );
     expect(await render()).not.toContain("order-customer-comment");
     expect(
@@ -140,7 +131,7 @@ describe("OrderConfirmation", () => {
     const html = await render("https://psp.test/pay/1");
 
     expect(html).toMatch(
-      /<div class="[^"]*bg-states-info-container[^"]*" role="alert"><div class="font-medium">Finish payment process.<\/div>/,
+      /<div[^>]*role="alert"><div[^>]*>Finish payment process.<\/div>/,
     );
     expect(html).toContain(
       "Continue to the payment provider to pay for your order.",

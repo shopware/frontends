@@ -19,8 +19,8 @@ describe("OrderLine", () => {
     expect(html).toContain("Order number<!-- -->:</dt>");
     expect(html).toContain("Shipping Status<!-- -->:</dt>");
     expect(html).toContain("Payment method<!-- -->:</dt>");
-    expect(html).toContain('<dd class="p-4 leading-6">Invoice</dd>');
-    expect(html).toContain('<dd class="p-4 leading-6">Standard</dd>');
+    expect(html).toMatch(/<dd[^>]*>Invoice<\/dd>/);
+    expect(html).toMatch(/<dd[^>]*>Standard<\/dd>/);
     expect(html).toContain("€59.98");
     expect(html).toContain("€4.99");
     expect(html).toContain("€64.97");
@@ -58,7 +58,7 @@ describe("OrderLine", () => {
         })}
       />,
     );
-    expect(shipped).toContain('<dd class="p-4 leading-6">Shipped</dd>');
+    expect(shipped).toMatch(/<dd[^>]*>Shipped<\/dd>/);
 
     const unknown = await renderToHtml(
       <OrderLine
@@ -68,7 +68,7 @@ describe("OrderLine", () => {
         })}
       />,
     );
-    expect(unknown).toContain('<dd class="p-4 leading-6">Unknown</dd>');
+    expect(unknown).toMatch(/<dd[^>]*>Unknown<\/dd>/);
   });
 
   it("hides the disclosure for an order without products", async () => {

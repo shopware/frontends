@@ -92,7 +92,7 @@ export function CheckoutTerms({
   const t = useTranslations();
   return (
     <fieldset data-testid="checkout-terms-box" className="mb-10 min-w-0">
-      <legend className="mb-4 text-lg leading-normal font-bold text-surface-on-surface">
+      <legend className="mb-5 text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">
         {t("checkout.terms.heading")}
       </legend>
       <div className="flex flex-col gap-4">

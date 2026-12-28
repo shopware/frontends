@@ -55,8 +55,8 @@ describe("CmsElementYoutubeVideo", () => {
       />,
     );
 
-    expect(html).toContain(
-      'class="cms-element-youtube-video custom-slot" style="margin-top:20px"',
+    expect(html).toMatch(
+      /class="(?:[^"]* )?custom-slot(?: [^"]*)?" style="margin-top:20px"/,
     );
     expect(html).toContain(
       'src="https://www.youtube-nocookie.com/embed/abc123?rel=0&amp;controls=1&amp;start=10&amp;disablekb=1"',

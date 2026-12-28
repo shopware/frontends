@@ -14,6 +14,20 @@ export type SwVariantConfiguratorProps = {
   style?: CSSProperties;
 };
 
+const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+function getSwatches(
+  groups: Schemas["PropertyGroup"][] | null | undefined,
+): Record<string, string> {
+  const swatches: Record<string, string> = {};
+  for (const option of (groups ?? []).flatMap((group) => group.options ?? [])) {
+    if (option.colorHexCode && HEX_COLOR.test(option.colorHexCode)) {
+      swatches[option.id] = option.colorHexCode;
+    }
+  }
+  return swatches;
+}
+
 export function SwVariantConfigurator({
   product,
   optionGroups,
@@ -27,6 +41,7 @@ export function SwVariantConfigurator({
       parentId={product.parentId ?? undefined}
       optionIds={product.optionIds ?? []}
       optionGroups={getVariantOptionGroups(optionGroups)}
+      swatches={getSwatches(optionGroups)}
       urlPrefix={ctx.urlPrefix}
       translations={ctx.translations}
       className={className}

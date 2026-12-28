@@ -40,7 +40,7 @@ export function SwCategoryNavigation({
   if (elements.length === 0) return null;
 
   return (
-    <div className="self-stretch flex flex-col justify-start items-start gap-4">
+    <div className="self-stretch flex flex-col justify-start items-start gap-0.5">
       {elements.map((navigationElement) => (
         <div key={navigationElement.id} className="w-full">
           <SwCategoryNavigationLink

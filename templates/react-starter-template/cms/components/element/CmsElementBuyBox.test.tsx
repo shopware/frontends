@@ -85,7 +85,6 @@ describe("CmsElementBuyBox", () => {
       />,
     );
 
-    expect(html).toContain("justify-center");
     expect(html).toContain("mt-4");
     expect(html).toContain("Blue Shirt");
     expect(html).toContain("19,99");

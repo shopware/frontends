@@ -44,7 +44,7 @@ export function SwFilterRating({
 
   return (
     <SwFilterAccordion label={filter.label} displayMode={displayMode}>
-      <div className="flex flex-row items-center gap-2 mt-2">
+      <div className="flex flex-row items-center gap-1.5">
         {STARS.map((index) => {
           const Star = displayedScore >= index ? StarFilledIcon : StarIcon;
           return (

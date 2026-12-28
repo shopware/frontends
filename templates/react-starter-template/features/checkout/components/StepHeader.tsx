@@ -9,18 +9,18 @@ export type StepHeaderProps = {
 export function StepHeader({ step, label, children }: StepHeaderProps) {
   const headingId = `checkout-step-${step}-heading`;
   return (
-    <section className="mb-10" aria-labelledby={headingId}>
-      <div className="mb-8 flex items-center gap-4 border-b border-outline-outline pb-2">
-        <div
+    <section className="mb-14 md:mb-16" aria-labelledby={headingId}>
+      <div className="mb-8 flex items-baseline gap-5 border-b border-shell-line pb-4">
+        <span
           aria-hidden="true"
-          className="flex size-12.5 shrink-0 items-center justify-center rounded-full bg-brand-secondary text-2xl leading-normal font-normal text-brand-on-secondary"
+          className="text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface-variant tabular-nums"
         >
-          {step}
-        </div>
+          {String(step).padStart(2, "0")}
+        </span>
         <h2
           id={headingId}
           tabIndex={-1}
-          className="text-2xl leading-9 text-surface-on-surface focus:outline-hidden"
+          className="font-serif text-[2rem] leading-none text-surface-on-surface focus:outline-hidden"
         >
           {label}
         </h2>

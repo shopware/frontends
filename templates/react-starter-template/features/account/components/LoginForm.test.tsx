@@ -19,8 +19,8 @@ function elementWithTestId(html: string, testId: string): string {
   return tag(html, new RegExp(`<[a-z]+[^>]*data-testid="${testId}"[^>]*>`));
 }
 
-function requiredLabel(text: string): string {
-  return `>${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
+function requiredLabel(text: string): RegExp {
+  return new RegExp(`>${text}<span aria-hidden="true"[^>]*>\\*</span></label>`);
 }
 
 const REQUIRED_ATTRIBUTE = /\srequired(=""|\s|>)/;
@@ -49,7 +49,7 @@ describe("LoginForm", () => {
     expect(email.toLowerCase()).toContain('autocomplete="username"');
     expect(email).toMatch(REQUIRED_ATTRIBUTE);
     expect(html).toContain('<label for="login-username"');
-    expect(html).toContain(requiredLabel("Email address"));
+    expect(html).toMatch(requiredLabel("Email address"));
 
     const password = elementWithTestId(html, "login-password-input");
     expect(password).toContain('id="login-password"');
@@ -57,7 +57,7 @@ describe("LoginForm", () => {
     expect(password.toLowerCase()).toContain('autocomplete="current-password"');
     expect(password).toMatch(REQUIRED_ATTRIBUTE);
     expect(html).toContain('<label for="login-password"');
-    expect(html).toContain(requiredLabel("Password"));
+    expect(html).toMatch(requiredLabel("Password"));
     expect(html).toContain(
       ">Fields marked with asterisks (*) are required.</p>",
     );

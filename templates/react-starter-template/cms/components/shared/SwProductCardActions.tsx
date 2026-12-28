@@ -4,8 +4,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 
 import { useCmsActions } from "../../actions/CmsActionsContext";
 import type { CmsActions } from "../../actions/CmsActionsContext";
-import { BaseButton } from "../ui/BaseButton";
-import { IconButton } from "../ui/IconButton";
+import { SpinnerIcon } from "../icons";
 import { WishlistIcon } from "../ui/WishlistIcon";
 import { useAddToCart } from "./useAddToCart";
 
@@ -96,8 +95,8 @@ export function SwProductCardWishlistButton({
   }
 
   return (
-    <IconButton
-      variant="secondary"
+    <button
+      type="button"
       aria-label={
         isInWishlist
           ? translations.removeFromWishlist
@@ -105,15 +104,15 @@ export function SwProductCardWishlistButton({
       }
       aria-disabled={isLoading || undefined}
       aria-busy={isLoading || undefined}
-      className="w-10 h-10 right-4 top-4 absolute bg-brand-secondary rounded-full flex items-center justify-center aria-disabled:cursor-progress aria-disabled:opacity-60"
+      className="size-10 right-2 top-2 absolute rounded-full flex items-center justify-center bg-surface-surface/70 text-surface-on-surface backdrop-blur-sm transition-colors hover:bg-surface-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus aria-disabled:cursor-progress aria-disabled:opacity-60"
       data-testid="product-box-toggle-wishlist-button"
       data-in-wishlist={isInWishlist}
       onClick={() => {
         void toggleWishlist();
       }}
     >
-      <WishlistIcon filled={isInWishlist} />
-    </IconButton>
+      <WishlistIcon filled={isInWishlist} className="[&>svg]:size-[1.125rem]" />
+    </button>
   );
 }
 
@@ -130,6 +129,7 @@ export type SwProductCardAddToCartButtonProps = {
   available: boolean;
   cartLink: string;
   translations: SwProductCardAddToCartTranslations;
+  className?: string;
 };
 
 export function SwProductCardAddToCartButton({
@@ -138,6 +138,7 @@ export function SwProductCardAddToCartButton({
   available,
   cartLink,
   translations,
+  className,
 }: SwProductCardAddToCartButtonProps) {
   const { addToCart, isAdding } = useAddToCart({
     productId,
@@ -147,19 +148,21 @@ export function SwProductCardAddToCartButton({
   });
 
   return (
-    <BaseButton
-      variant="primary"
-      size="medium"
-      disabled={!available}
-      loading={isAdding}
-      block
+    <button
+      type="button"
+      disabled={!available || isAdding}
+      aria-busy={isAdding || undefined}
+      className={className}
       data-testid="add-to-cart-button"
       data-product-id={productId}
       onClick={() => {
         void addToCart();
       }}
     >
+      {isAdding ? (
+        <SpinnerIcon className="size-3.5 motion-safe:animate-spin" />
+      ) : null}
       {translations.addToCart}
-    </BaseButton>
+    </button>
   );
 }

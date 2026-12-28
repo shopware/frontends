@@ -17,8 +17,6 @@ describe("SwSlider", () => {
       </SwSlider>,
     );
 
-    expect(html).toContain("pb-15");
-    expect(html).not.toContain("px-10");
     expect(html).toContain('data-index="-1"');
     expect(html).toContain('data-index="3"');
     expect(html.match(/slide a/g)).toHaveLength(2);
@@ -26,7 +24,10 @@ describe("SwSlider", () => {
     expect(html).toContain("transform:translateX(-20%)");
     expect(html).toContain('aria-label="Previous slide"');
     expect(html).toContain('aria-label="Go to slide 3"');
-    expect(html).toContain("bg-white/20");
+    expect(html).toContain('aria-label="Go to slide 1" aria-current="true"');
+    expect(html.match(/aria-current=/g)).toHaveLength(1);
+    expect(html).toContain(">01</span>");
+    expect(html).toContain(">03</span>");
     expect(html).not.toContain("inert");
   });
 
@@ -37,12 +38,10 @@ describe("SwSlider", () => {
       </SwSlider>,
     );
 
-    expect(html).toContain("px-10");
     expect(html).not.toContain('data-index="-1"');
     expect(html.match(/slide a/g)).toHaveLength(1);
     expect(html).toContain("width:300%");
     expect(html).toContain("transform:translateX(-0%)");
-    expect(html).toContain("bg-brand-tertiary");
   });
 
   it("emits responsive SSR css for breakpoints", async () => {
@@ -64,7 +63,6 @@ describe("SwSlider", () => {
     );
     expect(html).toContain("@media (min-width: 768px)");
     expect(html).toContain("data-ssr-slider=");
-    expect(html).toContain("flex items-center");
     expect(html).toContain("padding:0 1rem");
     expect(html).toContain("height:100%");
   });

@@ -75,4 +75,34 @@ describe("SwProductListingFilter", () => {
     expect(html).toContain('data-testid="listing-filter-color"');
     expect(html).toContain("Red");
   });
+
+  it.each([
+    ["price", "Preis"],
+    ["rating", "Bewertung"],
+    ["shipping-free", "Versand"],
+    ["manufacturer", "Marke"],
+  ])(
+    "heads the %s filter with its translated label instead of the code",
+    async (code, label) => {
+      const html = await renderToHtml(
+        <SwProductListingFilter
+          filter={{ ...manufacturerFilter, id: code, code, label: code }}
+          {...selected}
+          translations={{
+            listing: {
+              filterLabels: {
+                price: "Preis",
+                rating: "Bewertung",
+                "shipping-free": "Versand",
+                manufacturer: "Marke",
+              },
+            },
+          }}
+          onFilterChange={() => {}}
+        />,
+      );
+      expect(html).toContain(`>${label}</span>`);
+      expect(html).not.toContain(`>${code}</span>`);
+    },
+  );
 });

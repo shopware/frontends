@@ -24,11 +24,11 @@ export function CheckboxField({
   const errorId = `${id}-error`;
   return (
     <div className={className}>
-      <label htmlFor={id} className="flex items-start gap-2">
+      <label htmlFor={id} className="flex items-start gap-3">
         <input
           id={id}
           type="checkbox"
-          className="mt-1 size-4 shrink-0 accent-brand-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
+          className="mt-1 size-4 shrink-0 accent-shell-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
           data-testid={testId}
           checked={checked}
           required={required}
@@ -37,7 +37,7 @@ export function CheckboxField({
           onChange={(event) => onChange(event.target.checked)}
           onBlur={onBlur}
         />
-        <span className="text-sm text-surface-on-surface">
+        <span className="text-sm leading-6 text-surface-on-surface">
           {label}
           {required ? (
             <span aria-hidden="true" className="ml-0.5 text-states-error">
@@ -47,7 +47,7 @@ export function CheckboxField({
         </span>
       </label>
       {error ? (
-        <p id={errorId} className="mt-1 block text-xs text-states-error">
+        <p id={errorId} className="mt-2 block text-xs text-states-error">
           {error}
         </p>
       ) : null}
