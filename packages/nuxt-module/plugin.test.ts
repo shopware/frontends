@@ -455,6 +455,41 @@ describe("nuxt-module plugin", () => {
     },
   );
 
+  it.each([
+    { header: "*", expected: undefined },
+    { header: "*;q=0.5", expected: undefined },
+    { header: "en_US", expected: undefined },
+    { header: "", expected: undefined },
+    { header: undefined, expected: undefined },
+    { header: "de-DE,de;q=0.9", expected: "de-DE" },
+  ])(
+    "sets browserLocale to $expected for accept-language $header",
+    async ({ header, expected }) => {
+      useRequestHeadersMock.mockReturnValueOnce(
+        header === undefined ? {} : { "accept-language": header },
+      );
+
+      await runPlugin(createNuxtAppMock(true));
+
+      expect(createShopwareContextMock).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ browserLocale: expected }),
+      );
+    },
+  );
+
+  it("leaves browserLocale empty for an invalid navigator.language", async () => {
+    runOnClient();
+    vi.stubGlobal("navigator", { language: "en-US@posix" });
+
+    await runPlugin(createNuxtAppMock(false));
+
+    expect(createShopwareContextMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ browserLocale: undefined }),
+    );
+  });
+
   it.each([true, false])(
     "provides the cart state app-wide (ssr %s)",
     async (ssr) => {
