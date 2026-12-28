@@ -23,11 +23,15 @@ const translationDefaults = {
   },
 };
 
-const PAGE_BUTTON_CLASS =
-  "bg-white border-outline-outline-variant text-surface-on-surface-variant hover:bg-surface-surface-container-low relative inline-flex items-center px-4 py-2 border text-sm font-medium";
+const FOCUS_CLASS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus";
+
+const PAGE_BUTTON_CLASS = `inline-flex items-center justify-center min-w-10 h-10 px-2 text-sm tabular-nums text-surface-on-surface-variant underline-offset-[6px] hover:text-surface-on-surface hover:underline transition-colors ${FOCUS_CLASS}`;
+
+const ARROW_BUTTON_CLASS = `inline-flex items-center justify-center size-10 text-surface-on-surface hover:text-surface-on-surface-variant transition-colors ${FOCUS_CLASS}`;
 
 const ELLIPSIS_CLASS =
-  "relative inline-flex items-center px-4 py-2 border border-outline-outline-variant bg-white text-sm font-medium text-surface-on-surface";
+  "inline-flex items-center justify-center h-10 px-1 text-sm text-surface-on-surface-variant";
 
 export function SwPagination({
   total,
@@ -41,26 +45,19 @@ export function SwPagination({
 
   return (
     <nav
-      className={cx(
-        "relative z-0 inline-flex rounded-md shadow-xs space-x-px",
-        className,
-      )}
+      className={cx("inline-flex items-center gap-1", className)}
       style={style}
       aria-label="Pagination"
     >
       {current - 1 >= 2 && (
         <button
           type="button"
-          className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-outline-outline-variant bg-white text-sm font-medium text-surface-on-surface-variant hover:bg-surface-surface-container-low"
+          className={ARROW_BUTTON_CLASS}
           data-testid="listing-pagination-previous-button"
           onClick={() => onChangePage(current - 1)}
         >
           <span className="sr-only">{t.listing.previous}</span>
-          <ChevronLeftIcon
-            width={20}
-            height={20}
-            className="transition-transform"
-          />
+          <ChevronLeftIcon className="size-4" />
         </button>
       )}
       {current > 2 && (
@@ -78,11 +75,7 @@ export function SwPagination({
       {current > 1 && (
         <button
           type="button"
-          className={cx(
-            PAGE_BUTTON_CLASS,
-            current === 2 &&
-              "rounded-l-md border border-outline-outline-variant",
-          )}
+          className={PAGE_BUTTON_CLASS}
           data-testid="listing-pagination-page-button"
           data-page={current - 1}
           onClick={() => onChangePage(current - 1)}
@@ -96,14 +89,7 @@ export function SwPagination({
         aria-current="page"
         data-testid="listing-pagination-page-button"
         data-page={current}
-        className={cx(
-          "bg-surface-surface-primary border-brand-primary text-brand-primary relative inline-flex items-center px-4 py-2 border text-sm font-medium",
-          current - 1 >= 1
-            ? ""
-            : "rounded-l-md border border-outline-outline-variant",
-          total === current &&
-            "rounded-r-md border border-outline-outline-variant",
-        )}
+        className={`inline-flex items-center justify-center min-w-10 h-10 px-2 text-sm font-medium tabular-nums text-surface-on-surface underline decoration-1 underline-offset-[6px] ${FOCUS_CLASS}`}
       >
         <span className="sr-only">Page </span>
         {current}
@@ -111,11 +97,7 @@ export function SwPagination({
       {current < total && (
         <button
           type="button"
-          className={cx(
-            PAGE_BUTTON_CLASS,
-            total === current + 1 &&
-              "rounded-r-md border border-outline-outline-variant",
-          )}
+          className={PAGE_BUTTON_CLASS}
           data-testid="listing-pagination-page-button"
           data-page={current + 1}
           onClick={() => onChangePage(current + 1)}
@@ -139,16 +121,12 @@ export function SwPagination({
       {total > current + 1 && (
         <button
           type="button"
-          className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-outline-outline-variant bg-white text-sm font-medium text-surface-on-surface-variant hover:bg-surface-surface-container-low"
+          className={ARROW_BUTTON_CLASS}
           data-testid="listing-pagination-next-button"
           onClick={() => onChangePage(current + 1)}
         >
           <span className="sr-only">{t.listing.next}</span>
-          <ChevronRightIcon
-            width={20}
-            height={20}
-            className="transition-transform"
-          />
+          <ChevronRightIcon className="size-4" />
         </button>
       )}
     </nav>

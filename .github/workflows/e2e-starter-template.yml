@@ -113,8 +113,9 @@ jobs:
         id: e2e
         # No continue-on-error: the run has to fail for failed-job-check.yml to
         # notify. Nothing is gated on it, since this is scheduled only.
-        # 13 min for the suite, plus a 30 s cool-down before every retry.
-        timeout-minutes: 30
+        # About 30 min on a normal run: one worker, and every retry waits
+        # out a 30 s cool-down first.
+        timeout-minutes: 40
         env:
           # The leg knows the answer. The specs otherwise ask the app, and a
           # switch that never reached it would pass by skipping.

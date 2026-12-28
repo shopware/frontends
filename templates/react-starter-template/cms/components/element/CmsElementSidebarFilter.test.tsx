@@ -72,7 +72,8 @@ describe("CmsElementSidebarFilter", () => {
 
     expect(html).not.toContain(">Filters<");
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain("manufacturer");
+    expect(html).toContain(">Brand<");
+    expect(html).not.toContain(">manufacturer<");
     expect(html).toContain("Sort");
   });
 

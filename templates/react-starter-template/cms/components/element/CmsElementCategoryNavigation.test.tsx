@@ -105,14 +105,11 @@ describe("CmsElementCategoryNavigation", () => {
   it("renders the subcategories of the current category as the top level", async () => {
     const html = await render();
 
-    expect(html).toContain(
-      'class="self-stretch inline-flex flex-col justify-start items-start gap-3 custom-class"',
-    );
+    expect(html).toMatch(/class="[^"]*\bcustom-class\b[^"]*"/);
     expect(html).toContain("margin-top:10px");
     expect(html).not.toContain('href="/de-DE/Clothing/"');
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Men/" class="flex-1 justify-start text-surface-on-surface text-base leading-normal font-bold">',
-    );
+    expect(html).toContain('<nav aria-label="Categories"');
+    expect(html).toMatch(/<a href="\/de-DE\/Clothing\/Men\/"[^>]*>/);
     expect(html).toContain('href="/de-DE/Clothing/Women/"');
   });
 
@@ -131,7 +128,7 @@ describe("CmsElementCategoryNavigation", () => {
     expect(html).toContain('target="_blank"');
   });
 
-  it("marks the active category bold on nested levels", async () => {
+  it("marks the active category on nested levels as the current page", async () => {
     const html = await renderToHtml(
       <SwCategoryNavigation
         level={1}
@@ -140,11 +137,11 @@ describe("CmsElementCategoryNavigation", () => {
       />,
     );
 
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Men/" class="justify-start text-surface-on-surface text-base leading-normal font-bold">',
+    expect(html).toMatch(
+      /<a href="\/de-DE\/Clothing\/Men\/"[^>]*aria-current="page"[^>]*>/,
     );
-    expect(html).toContain(
-      '<a href="/de-DE/Clothing/Women/" class="justify-start text-surface-on-surface text-base leading-normal font-normal">',
+    expect(html).toMatch(
+      /<a href="\/de-DE\/Clothing\/Women\/"(?![^>]*aria-current)[^>]*>/,
     );
   });
 });

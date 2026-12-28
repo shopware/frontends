@@ -77,7 +77,7 @@ export function PromotionCodeForm({ id, className }: PromotionCodeFormProps) {
       }}
     >
       <FieldLabel htmlFor={inputId} label={t("cart.promotionCode.label")} />
-      <div className="flex gap-2">
+      <div className="flex">
         <input
           ref={inputRef}
           id={inputId}
@@ -90,7 +90,10 @@ export function PromotionCodeForm({ id, className }: PromotionCodeFormProps) {
           aria-invalid={fieldError ? true : undefined}
           aria-describedby={fieldError ? errorId : undefined}
           data-testid="cart-promotion-code-input"
-          className={cx(INPUT_CLASS, "min-w-0 flex-1 px-3")}
+          className={cx(
+            INPUT_CLASS,
+            "min-w-0 flex-1 rounded-r-none border-r-0 px-3",
+          )}
           onChange={(event) => {
             setCode(event.target.value);
             setFieldError(null);
@@ -102,13 +105,13 @@ export function PromotionCodeForm({ id, className }: PromotionCodeFormProps) {
           size="small"
           aria-busy={pending || undefined}
           data-testid="cart-promotion-code-submit"
-          className="shrink-0"
+          className="h-12 shrink-0 rounded-l-none px-5"
         >
           {t("cart.promotionCode.apply")}
         </BaseButton>
       </div>
       {fieldError ? (
-        <p id={errorId} className="mt-1 block text-xs text-states-error">
+        <p id={errorId} className="mt-2 block text-xs text-states-error">
           {fieldError}
         </p>
       ) : null}

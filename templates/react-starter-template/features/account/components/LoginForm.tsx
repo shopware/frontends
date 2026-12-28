@@ -108,9 +108,11 @@ export function LoginForm({
 
   return (
     <div className="flex w-full flex-col gap-3">
-      <div className="mb-4">
+      <div className="mb-6">
         {hideHeading ? null : (
-          <h1 className="text-2xl font-bold">{t("loginForm.header")}</h1>
+          <h1 className="mb-5 font-serif text-[clamp(2.5rem,5vw,4rem)] leading-[0.95] tracking-[-0.02em] text-surface-on-surface">
+            {t("loginForm.header")}
+          </h1>
         )}
         <p className="text-sm text-surface-on-surface-variant">
           {t("loginForm.subHeader")}
@@ -121,7 +123,7 @@ export function LoginForm({
       </div>
       <form
         ref={formRef}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-5"
         data-testid="login-form"
         noValidate
         onSubmit={(event) => {
@@ -169,7 +171,8 @@ export function LoginForm({
           data-testid="login-submit-button"
           aria-busy={busy}
           aria-disabled={busy || undefined}
-          className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          block
+          className="h-12 tracking-[0.14em] uppercase aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         >
           {t("loginForm.submitButtonLabel")}
         </BaseButton>

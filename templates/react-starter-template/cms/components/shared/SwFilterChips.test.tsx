@@ -60,7 +60,7 @@ describe("SwFilterChips", () => {
     expect(html).toContain("Shoes");
     expect(html).toContain("Price: 10 - ∞");
     expect(html).toContain("Rating: 4★");
-    expect(html).toContain("Free Shipping");
+    expect(html).toContain("Free shipping");
     expect(html.match(/<button/g)).toHaveLength(6);
   });
 });

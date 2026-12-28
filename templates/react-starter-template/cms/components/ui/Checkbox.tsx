@@ -20,20 +20,38 @@ export function Checkbox({
   disabled = false,
 }: CheckboxProps) {
   const input = (
-    <input
-      id={id}
-      className="accent-brand-primary w-4 h-4 focus-within:outline-2 focus-within:outline-brand-primary focus-within:outline focus-within:outline-offset-[2px]"
-      type="checkbox"
-      checked={checked}
-      onChange={(event) => onChange(event.target.checked)}
-      disabled={disabled}
-    />
+    <span
+      className={cx(
+        "relative inline-flex size-4 shrink-0",
+        (label || description) && "mt-1",
+      )}
+    >
+      <input
+        id={id}
+        className="peer size-4 cursor-pointer appearance-none rounded-none border border-outline-outline bg-surface-surface transition-colors duration-200 ease-editorial checked:border-brand-primary checked:bg-brand-primary hover:border-surface-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus disabled:cursor-not-allowed disabled:opacity-50"
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        disabled={disabled}
+      />
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        className="pointer-events-none absolute inset-0 hidden size-4 text-brand-on-primary peer-checked:block"
+      >
+        <path d="M3.5 8.5l3 3 6-7" />
+      </svg>
+    </span>
   );
 
   if (!label && !description) return input;
 
   return (
-    <label className="flex items-start gap-2">
+    <label className="flex cursor-pointer items-start gap-3">
       {input}
       <div>
         {label && (

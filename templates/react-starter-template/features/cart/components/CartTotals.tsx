@@ -69,7 +69,7 @@ export function CartTotals({
 
   return (
     <>
-      <dl className="flex flex-col gap-1 border-t border-outline-outline-variant py-4">
+      <dl className="flex flex-col gap-3 border-t border-shell-line py-5">
         <div className="flex justify-between">
           <dt className={LABEL_CLASS}>{t("checkout.subtotal")}</dt>
           <dd>
@@ -109,20 +109,20 @@ export function CartTotals({
         })}
         {taxStatus === "net" ? taxRows("cart.summary.taxExcluded") : null}
       </dl>
-      <dl className="flex justify-between border-t border-outline-outline-variant pt-4">
-        <dt className="text-base leading-normal font-normal text-surface-on-surface">
+      <dl className="flex items-baseline justify-between border-t border-shell-ink pt-5">
+        <dt className="text-[0.6875rem] font-medium tracking-[0.14em] text-surface-on-surface uppercase">
           {t("checkout.total")}
         </dt>
         <dd>
           <Price
             value={totalPrice}
-            className="text-right text-base leading-normal font-normal text-surface-on-surface"
+            className="text-right text-xl leading-normal font-medium text-surface-on-surface"
             data-testid="cart-total"
           />
         </dd>
       </dl>
       {taxStatus === "gross" && taxes.length > 0 ? (
-        <dl className="mt-1 flex flex-col gap-1">
+        <dl className="mt-2 flex flex-col gap-1">
           {taxRows("cart.summary.taxIncluded")}
         </dl>
       ) : null}

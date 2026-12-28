@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 
 import { cx } from "../../helpers/cx";
+import { withTranslationDefaults } from "../../translations";
 import type { CmsTranslations } from "../../translations";
 import type {
   ListingFilter,
@@ -33,8 +34,27 @@ export type SwProductListingFilterProps = {
   style?: CSSProperties;
 };
 
+const defaultTranslations = {
+  listing: {
+    filterLabels: {
+      price: "Price",
+      rating: "Rating",
+      "shipping-free": "Delivery",
+      manufacturer: "Brand",
+    } as Record<string, string>,
+  },
+};
+
+export function getFilterLabel(
+  filter: ListingFilter,
+  translations?: CmsTranslations,
+): string {
+  const t = withTranslationDefaults(translations, defaultTranslations);
+  return t.listing.filterLabels[filter.code] ?? filter.label;
+}
+
 export function SwProductListingFilter({
-  filter,
+  filter: sourceFilter,
   selectedManufacturer,
   selectedProperties,
   selectedCategories = [],
@@ -49,6 +69,10 @@ export function SwProductListingFilter({
   className,
   style,
 }: SwProductListingFilterProps) {
+  const filter = {
+    ...sourceFilter,
+    label: getFilterLabel(sourceFilter, translations),
+  };
   const selectedFilters: SelectedListingFilters = {
     price: { min: selectedMinPrice, max: selectedMaxPrice },
     rating: selectedRating,

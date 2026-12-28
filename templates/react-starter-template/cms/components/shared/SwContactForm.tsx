@@ -17,7 +17,15 @@ import {
   notifyActionError,
 } from "./actionNotifications";
 import {
+  FORM_ALERT_CLASS,
+  FORM_BUSY_CLASS,
+  FORM_LABEL_CLASS,
   FORM_SELECT_CLASS,
+  FORM_SELECT_ERROR_CLASS,
+  FORM_SPINNER_CLASS,
+  FORM_SUBMIT_CLASS,
+  FORM_SUCCESS_CLASS,
+  FORM_TITLE_CLASS,
   FormError,
   FormPrivacyCheckbox,
   FormTextField,
@@ -68,9 +76,6 @@ const defaultTranslations = {
 };
 
 const DEFAULT_TITLE = "Contact";
-
-const SELECT_ERROR_CLASS =
-  "appearance-none relative block w-full px-3 py-2 border placeholder-surface-on-surface-variant text-surface-on-surface rounded-md focus:outline-hidden focus:ring-2 focus:ring-brand-primary focus:z-10 sm:text-sm border-red-600 focus:border-red-600";
 
 type ContactFormValues = {
   salutationId: string;
@@ -264,21 +269,19 @@ export function SwContactForm({
       }}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white/50">
-          <SpinnerIcon className="h-15 w-15 animate-spin text-gray-500" />
+        <div className={FORM_BUSY_CLASS}>
+          <SpinnerIcon className={FORM_SPINNER_CLASS} />
         </div>
       )}
-      <h3 className="pb-3 mb-10 border-b border-gray-300">
-        {title || DEFAULT_TITLE}
-      </h3>
+      <h3 className={FORM_TITLE_CLASS}>{title || DEFAULT_TITLE}</h3>
       {sentMessage === null && (
         <>
           <p className="mb-5 text-sm text-surface-on-surface-variant">
             {t.form.requiredFieldsNote}
           </p>
-          <div className="grid grid-cols-12 gap-5">
-            <div className="col-span-4">
-              <label htmlFor={salutationId}>
+          <div className="grid grid-cols-12 gap-x-5 gap-y-6">
+            <div className="col-span-12 md:col-span-4">
+              <label htmlFor={salutationId} className={FORM_LABEL_CLASS}>
                 {salutation.required
                   ? `${t.form.salutation} *`
                   : t.form.salutation}
@@ -295,7 +298,7 @@ export function SwContactForm({
                 }
                 onBlur={salutation.onBlur}
                 className={
-                  salutation.error ? SELECT_ERROR_CLASS : FORM_SELECT_CLASS
+                  salutation.error ? FORM_SELECT_ERROR_CLASS : FORM_SELECT_CLASS
                 }
               >
                 <option disabled value="">
@@ -311,7 +314,7 @@ export function SwContactForm({
             </div>
             <FormTextField
               {...text("firstName")}
-              className="col-span-4"
+              className="col-span-12 md:col-span-4"
               id={`${idPrefix}first-name`}
               name="first-name"
               autoComplete="given-name"
@@ -320,7 +323,7 @@ export function SwContactForm({
             />
             <FormTextField
               {...text("lastName")}
-              className="col-span-4"
+              className="col-span-12 md:col-span-4"
               id={`${idPrefix}last-name`}
               name="last-name"
               autoComplete="family-name"
@@ -329,7 +332,7 @@ export function SwContactForm({
             />
             <FormTextField
               {...text("email")}
-              className="col-span-6"
+              className="col-span-12 md:col-span-6"
               id={`${idPrefix}email-address`}
               name="email"
               type="email"
@@ -339,7 +342,7 @@ export function SwContactForm({
             />
             <FormTextField
               {...text("phone")}
-              className="col-span-6"
+              className="col-span-12 md:col-span-6"
               id={`${idPrefix}phone`}
               name="phone"
               autoComplete="tel"
@@ -376,7 +379,7 @@ export function SwContactForm({
             <div
               role="alert"
               data-testid="cms-form-error"
-              className="mt-5 p-3 border border-states-error rounded-md"
+              className={FORM_ALERT_CLASS}
             >
               {serverErrors.form.map((message) => (
                 <p key={message} className="text-sm text-states-error">
@@ -388,7 +391,7 @@ export function SwContactForm({
           <div className="flex justify-end mt-10">
             <button
               ref={submitRef}
-              className="group relative flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-brand-primary hover:bg-brand-primary-hover focus:outline-hidden focus:ring-2 focus:ring-brand-primary disabled:opacity-75"
+              className={FORM_SUBMIT_CLASS}
               type="submit"
               disabled={loading}
               data-testid="cms-contact-form-submit"
@@ -404,7 +407,7 @@ export function SwContactForm({
             ref={focusIfFocusWasLost}
             tabIndex={-1}
             data-testid="cms-form-success"
-            className="py-10 text-lg text-center"
+            className={FORM_SUCCESS_CLASS}
           >
             {sentMessage}
           </p>

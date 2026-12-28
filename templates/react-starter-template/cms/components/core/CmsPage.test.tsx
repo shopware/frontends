@@ -49,6 +49,29 @@ afterEach(() => {
 });
 
 describe("CmsPage", () => {
+  it("pads the block wrapper with the horizontal margins so a full-width block cannot overflow", async () => {
+    const registry = createCmsRegistry({
+      sections: { default: CmsSectionDefault },
+      blocks: { text: TestBlock },
+    });
+    const page = {
+      ...cmsPage,
+      sections: [
+        {
+          ...defaultSection,
+          blocks: [{ ...textBlock, marginLeft: "20px", marginRight: "24px" }],
+        },
+      ],
+    } as unknown as Schemas["CmsPage"];
+    const html = await renderToHtml(
+      <CmsPage content={page} ctx={createCmsContext({ registry })} />,
+    );
+
+    expect(html).toMatch(
+      /<div style="[^"]*padding-left:20px;padding-right:24px"><section class="custom-block lg:hidden" style="margin-top:20px"/,
+    );
+  });
+
   it("renders sections, blocks and the layout computed from the CMS data", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const registry = createCmsRegistry({

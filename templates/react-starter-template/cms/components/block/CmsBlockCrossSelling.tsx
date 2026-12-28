@@ -13,7 +13,13 @@ export function CmsBlockCrossSelling({
   const slotContent = getSlotContent(content, "content");
 
   return (
-    <div className={cx("cms-block-cross-selling", className)} style={style}>
+    <div
+      className={cx(
+        "cms-block-cross-selling pt-16 lg:pt-24 mt-8 lg:mt-16 border-t border-outline-outline-variant",
+        className,
+      )}
+      style={style}
+    >
       <CmsGenericElement content={slotContent} ctx={ctx} />
     </div>
   );

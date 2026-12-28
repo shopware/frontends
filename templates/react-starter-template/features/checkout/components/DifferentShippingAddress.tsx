@@ -62,7 +62,7 @@ export function DifferentShippingAddress({
       </div>
       {checked ? (
         <fieldset id={FIELDS_ID} className="mt-4 min-w-0">
-          <legend className="mb-4 leading-normal font-bold text-surface-on-surface">
+          <legend className="mb-6 font-serif text-2xl leading-none text-surface-on-surface">
             {t("checkout.shippingAddressLabel")}
           </legend>
           <CustomerAddress

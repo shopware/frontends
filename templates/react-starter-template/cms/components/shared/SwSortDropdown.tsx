@@ -106,25 +106,21 @@ export function SwSortDropdown({
           aria-expanded={isSortMenuOpen}
           aria-haspopup="true"
           data-testid="listing-sort-button"
-          className="inline-flex justify-center items-center gap-2 rounded font-bold transition-colors focus:outline-hidden focus:ring-2 focus:ring-offset-2 px-4 py-3 text-base bg-transparent text-surface-on-surface-variant hover:text-surface-on-surface focus:ring-surface-on-surface group pr-0"
+          className="inline-flex min-h-11 items-center gap-1.5 bg-transparent text-surface-on-surface text-[0.6875rem] font-medium uppercase tracking-[0.14em] transition-colors hover:text-surface-on-surface-variant focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
         >
-          <span className="inline-flex items-center gap-1">
-            {label}
-            <ChevronDownIcon
-              width={24}
-              height={24}
-              className={cx(
-                "transition-transform",
-                isSortMenuOpen && "rotate-180",
-              )}
-            />
-          </span>
+          {label}
+          <ChevronDownIcon
+            className={cx(
+              "size-3.5 motion-safe:transition-transform",
+              isSortMenuOpen && "rotate-180",
+            )}
+          />
         </button>
         <div
           ref={menuElement}
           className={cx(
             isSortMenuOpen ? "absolute" : "hidden",
-            "origin-top-right right-0 mt-2 w-40 rounded-md shadow-2xl bg-surface-surface ring-1 ring-outline-outline-variant focus:outline-hidden z-50",
+            "origin-top-right right-0 mt-1 w-56 rounded-sm bg-surface-surface border border-outline-outline-variant focus:outline-hidden z-50",
           )}
           role="menu"
           aria-orientation="vertical"
@@ -132,7 +128,7 @@ export function SwSortDropdown({
           tabIndex={-1}
           onKeyDown={handleKeyDown}
         >
-          <div className="py-1" role="none">
+          <div className="py-2" role="none">
             {sortOptions.map((sorting) => (
               <button
                 key={sorting.key}
@@ -140,9 +136,9 @@ export function SwSortDropdown({
                 onClick={(event) => handleSortingClick(sorting.key, event)}
                 className={cx(
                   sorting.key === currentSort
-                    ? "font-medium text-surface-on-surface"
+                    ? "text-surface-on-surface underline underline-offset-4"
                     : "text-surface-on-surface-variant",
-                  "block w-full text-left px-4 py-2 text-sm bg-transparent hover:bg-surface-surface-container focus:bg-surface-surface-container focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-primary",
+                  "block w-full text-left px-5 py-2.5 text-sm bg-transparent hover:text-surface-on-surface hover:bg-surface-surface-container-low focus:bg-surface-surface-container-low focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-outline-outline-focus",
                 )}
                 role="menuitemradio"
                 aria-checked={sorting.key === currentSort}

@@ -2,7 +2,7 @@
 const AccountType = {
   private: "private",
   business: "business",
-};
+} as const;
 
 type AccountTypeValue = (typeof AccountType)[keyof typeof AccountType];
 

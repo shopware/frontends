@@ -3,7 +3,7 @@ import type { MaybeRef } from "vue";
 
 type AccountType = "private" | "business";
 
-const model = defineModel<string>({
+const model = defineModel<AccountType>({
   required: true,
 });
 

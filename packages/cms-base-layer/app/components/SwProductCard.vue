@@ -31,7 +31,6 @@ const { resolveCartError } = useCartErrorParamsResolver();
 const {
   product: productProp,
   layoutType = "standard",
-  displayMode = "standard",
   isProductListing = false,
 } = defineProps<{
   product: Schemas["Product"];

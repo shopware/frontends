@@ -95,13 +95,13 @@ function ModalPanel({
         />
         <div
           className={cx(
-            "relative w-full max-w-md rounded-lg bg-surface-surface p-8 text-left text-surface-on-surface shadow-xl",
+            "relative w-full max-w-md rounded-sm bg-surface-surface p-8 text-left text-surface-on-surface shadow-xl motion-safe:animate-rise md:p-10",
             className,
           )}
         >
           <h2
             id={titleId}
-            className="mb-4 text-2xl font-bold text-surface-on-surface"
+            className="mb-6 font-serif text-[2.5rem] leading-none tracking-[-0.01em] text-surface-on-surface"
           >
             {title}
           </h2>
