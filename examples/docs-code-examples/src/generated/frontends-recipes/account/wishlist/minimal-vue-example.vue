@@ -91,7 +91,7 @@ watch(
           Next page
         </button>
 
-        <button type="button" @click="clear()">Clear this page</button>
+        <button type="button" @click="clear()">Clear wishlist</button>
       </template>
     </template>
   </section>
