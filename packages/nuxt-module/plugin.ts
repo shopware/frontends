@@ -82,6 +82,16 @@ function toTimeout(value: unknown, source: string): number | undefined {
   return undefined;
 }
 
+// Intl formatters throw on an invalid tag, e.g. from "Accept-Language: *".
+// createShopwareContext sets the default locale.
+function toValidLocale(locale: string | undefined): string | undefined {
+  try {
+    return Intl.getCanonicalLocales(locale)[0];
+  } catch {
+    return undefined;
+  }
+}
+
 function setupShopwarePlugin(NuxtApp: ShopwarePluginNuxtApp): {
   provide: ShopwarePluginInjections;
 } {
@@ -186,14 +196,11 @@ function setupShopwarePlugin(NuxtApp: ShopwarePluginNuxtApp): {
   });
 
   // Get browser locale in CSR and SSR
-  let browserLocale = "en-US";
-  if (import.meta.client) {
-    browserLocale = navigator.language;
-  } else {
-    browserLocale =
-      useRequestHeaders()["accept-language"]?.split(",")[0]?.split(";")[0] ??
-      "en-US";
-  }
+  const browserLocale = toValidLocale(
+    import.meta.client
+      ? navigator.language
+      : useRequestHeaders()["accept-language"]?.split(",")[0]?.split(";")[0],
+  );
 
   NuxtApp.vueApp.provide("apiClient", apiClient);
   // Shopware context
