@@ -16,11 +16,11 @@
     "@shopware/nuxt-module": "canary",
     "nuxt": "4.7.1",
     "nuxt-toast": "1.4.0",
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@shopware/api-gen": "canary",
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/nuxt": "66.15.0",
     "typescript": "5.9.3"
   }
 }

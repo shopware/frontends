@@ -18,15 +18,15 @@
     "@shopware/nuxt-module": "canary",
     "js-cookie": "3.0.7",
     "nuxt": "4.7.1",
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@types/js-cookie": "3.0.6",
     "@types/node": "22.13.14",
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/nuxt": "66.15.0",
     "@vueuse/core": "15.1.0",
     "typescript": "5.9.3",
-    "vue-tsc": "3.4.1",
+    "vue-tsc": "3.4.4",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }

@@ -11,11 +11,11 @@
   },
   "dependencies": {
     "nuxt": "4.7.1",
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   },
   "devDependencies": {
     "@nuxtjs/i18n": "10.8.0",
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/nuxt": "66.15.0",
     "typescript": "5.9.3"
   }
 }
