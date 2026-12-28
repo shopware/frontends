@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">Shopware Frontends architecture</title>
+  <desc id="arch-desc">Your storefront imports the Shopware Frontends packages. They come in three groups: Nuxt, Vue and any framework. The packages call Shopware 6 over the Store API. AI agents can use the storefront through WebMCP tools and a UCP checkout handoff. Both are optional.</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif; }
+    .band { fill: #eef4fa; }
+    .card { fill: #ffffff; stroke: #c5d0dc; stroke-width: 2; }
+    .backend { fill: #0b1b2b; stroke: #2a3d52; stroke-width: 2; }
+    .line { fill: none; stroke: #5f6b7a; stroke-width: 2; stroke-linecap: round; }
+    .optional { stroke-dasharray: 4 6; }
+    .head { fill: #5f6b7a; }
+    .title { font-size: 18px; font-weight: 700; fill: #0b1b2b; }
+    .sub { font-size: 14px; fill: #4a5b6e; }
+    .backend-title { font-size: 18px; font-weight: 700; fill: #ffffff; }
+    .backend-sub { font-size: 14px; fill: #b6c4d2; }
+    .caption { font-size: 13px; font-weight: 600; fill: #4a5b6e; }
+    .label { font-size: 13px; fill: #5f6b7a; }
+    .layer { font-size: 16px; font-weight: 700; fill: #04192b; }
+    .pkg { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; font-weight: 600; fill: #04192b; }
+    @media (prefers-color-scheme: dark) {
+      .band { fill: #161b22; }
+      .card { fill: #0d1117; stroke: #3d444d; }
+      .backend { fill: #223347; stroke: #35506b; }
+      .line { stroke: #8b949e; }
+      .head { fill: #8b949e; }
+      .title { fill: #f0f6fc; }
+      .sub, .caption { fill: #9da7b3; }
+      .label { fill: #8b949e; }
+    }
+  </style>
+
+  <rect class="band" x="276" y="0" width="328" height="500" rx="12"/>
+  <text class="caption" x="288" y="27">Shopware Frontends</text>
+
+  <rect x="288" y="44" width="304" height="152" rx="8" fill="#008bdf"/>
+  <text class="layer" x="312" y="84">Nuxt</text>
+  <text class="pkg" x="312" y="112">nuxt-module</text>
+  <text class="pkg" x="312" y="140">cms-base-layer</text>
+  <text class="pkg" x="312" y="168">unocss-design-tokens-layer</text>
+
+  <rect x="288" y="204" width="304" height="96" rx="8" fill="#189eff"/>
+  <text class="layer" x="312" y="244">Vue</text>
+  <text class="pkg" x="312" y="272">composables</text>
+
+  <rect x="288" y="308" width="304" height="180" rx="8" fill="#7fcaff"/>
+  <text class="layer" x="312" y="348">Any framework</text>
+  <text class="pkg" x="312" y="376">api-client</text>
+  <text class="pkg" x="312" y="404">helpers</text>
+  <text class="pkg" x="312" y="432">design-tokens</text>
+  <text class="pkg" x="312" y="460">api-gen</text>
+
+  <rect class="card" x="1" y="1" width="202" height="94" rx="7"/>
+  <text class="title" x="20" y="44">AI agents</text>
+  <text class="sub" x="20" y="65">Browser or headless</text>
+
+  <path class="line optional" d="M102 102V166"/>
+  <path class="head" d="M97 168h10l-5 10z"/>
+  <text class="label" x="88" y="143" text-anchor="end">optional</text>
+  <text class="label" x="116" y="135">WebMCP tools</text>
+  <text class="label" x="116" y="151">UCP checkout handoff</text>
+
+  <rect class="card" x="1" y="183" width="202" height="134" rx="7"/>
+  <text class="title" x="20" y="236">Your storefront</text>
+  <text class="sub" x="20" y="257">Nuxt, Vue, React, Astro</text>
+  <text class="sub" x="20" y="277">or any other framework</text>
+
+  <path class="line" d="M210 250H262"/>
+  <path class="head" d="M262 245v10l10-5z"/>
+  <text class="label" x="240" y="236" text-anchor="middle">imports</text>
+
+  <path class="line" d="M610 250H662"/>
+  <path class="head" d="M662 245v10l10-5z"/>
+  <text class="label" x="640" y="236" text-anchor="middle">Store API</text>
+
+  <rect class="backend" x="677" y="183" width="202" height="134" rx="7"/>
+  <text class="backend-title" x="696" y="246">Shopware 6</text>
+  <text class="backend-sub" x="696" y="267">Cloud or self-hosted</text>
+</svg>
