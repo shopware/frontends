@@ -81,7 +81,7 @@ const onPayButton = async (state: {
 };
 </script>
 <template>
-  <div class="p-4" test-id="test-wrapper">
+  <div class="p-4" data-test-id="test-wrapper">
     <ProgressBar :activeStep="activeStep" />
     <div class="messages">
       <div

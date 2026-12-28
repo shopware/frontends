@@ -2,6 +2,8 @@
   "todo-tree.tree.showBadges": true,
   "css.lint.unknownAtRules": "ignore",
   "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.experimental.useTsgo": true,
+  "js/ts.contentMappers.enabled": true,
   "todo-tree.tree.showCountsInTree": true,
   "oxc.fmt.configPath": ".oxfmtrc.json",
   "[vue]": {

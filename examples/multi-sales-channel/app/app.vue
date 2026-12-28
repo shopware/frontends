@@ -73,7 +73,7 @@ if (languages.value?.elements.length && router.currentRoute.value.name) {
 </script>
 
 <template>
-  <div id="app" test-id="test-wrapper">
+  <div id="app" data-test-id="test-wrapper">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

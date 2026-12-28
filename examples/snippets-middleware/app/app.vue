@@ -10,7 +10,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div id="app" test-id="test-wrapper">
+  <div id="app" data-test-id="test-wrapper">
     <Frontends />
   </div>
 </template>

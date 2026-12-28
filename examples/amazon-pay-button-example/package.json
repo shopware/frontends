@@ -19,13 +19,13 @@
     "dist"
   ],
   "scripts": {
-    "prepack": "pnpm run prepare && nuxt-module-build build",
+    "prepack": "pnpm run prepare && nuxt-module-build build && pnpm --dir playground exec tsc -p tsconfig.runtime-types.json --runExternalCode",
     "dev:playground": "pnpm run prepare && nuxi dev playground",
     "build:playground": "pnpm run prepare && nuxi build playground",
     "build": "pnpm run prepare && nuxt-module-build build --stub && nuxi prepare playground",
     "lint": "oxlint . && oxfmt --check .",
     "lint:fix": "oxlint --fix . && oxfmt --write .",
-    "typecheck": "pnpm run prepare && vue-tsc --noEmit",
+    "typecheck": "pnpm run prepare && pnpm --dir playground run typecheck",
     "prepare": "nuxt-module-build prepare"
   },
   "dependencies": {
@@ -43,7 +43,6 @@
     "nuxt": "4.7.1",
     "typescript": "5.9.3",
     "uuid": "^14.0.0",
-    "vue-tsc": "3.4.1",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }
