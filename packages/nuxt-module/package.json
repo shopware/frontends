@@ -42,7 +42,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nuxt/devtools-kit": "4.3.0",
+    "@nuxt/devtools-kit": "4.4.0",
     "@nuxt/kit": "4.7.1",
     "@shopware/composables": "workspace:*",
     "@shopware/helpers": "workspace:*",
