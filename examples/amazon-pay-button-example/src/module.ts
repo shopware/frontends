@@ -32,6 +32,11 @@ export type AmazonPayModuleOptions = {
   };
 };
 
+type AmazonPayPublicOptions = Pick<
+  AmazonPayModuleOptions,
+  "merchantId" | "sandbox" | "webCheckoutDetails"
+>;
+
 declare module "@nuxt/schema" {
   interface NuxtOptions {
     amazonPay: AmazonPayModuleOptions;
@@ -45,10 +50,19 @@ declare module "@nuxt/schema" {
     amazonPay: AmazonPayModuleOptions;
   }
   interface PublicRuntimeConfig {
-    amazonPay: Pick<
-      AmazonPayModuleOptions,
-      "merchantId" | "sandbox" | "webCheckoutDetails"
-    >;
+    amazonPay: AmazonPayPublicOptions;
+  }
+}
+
+// `useRuntimeConfig()` reads the runtime config from `nuxt/schema`, which
+// Nuxt's generated types augment as well. TypeScript 7 does not merge an
+// augmentation of `@nuxt/schema` into the interfaces `nuxt/schema` re-exports.
+declare module "nuxt/schema" {
+  interface RuntimeConfig {
+    amazonPay: AmazonPayModuleOptions;
+  }
+  interface PublicRuntimeConfig {
+    amazonPay: AmazonPayPublicOptions;
   }
 }
 

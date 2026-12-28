@@ -2,6 +2,7 @@
   "recommendations": [
     "esbenp.prettier-vscode",
     "Vue.volar",
+    "TypeScriptTeam.native-preview",
     "Gruntfuggly.todo-tree",
     "oxc.oxc-vscode"
   ]

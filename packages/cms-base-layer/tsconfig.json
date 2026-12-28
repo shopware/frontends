@@ -1,13 +1,31 @@
 {
   "extends": "tsconfig/vue-library.json",
-  "include": ["."],
+  // `.nuxt` is skipped by the "." glob (dot directory). Its components.d.ts
+  // registers the layer's global components, which templates resolve.
+  "include": [".", ".nuxt/types/components.d.ts"],
   "compilerOptions": {
     "jsx": "preserve",
     "resolveJsonModule": true,
     "lib": ["dom"],
+    // The preset's outDir and tsBuildInfoFile resolve next to the preset, so
+    // every package would share packages/tsconfig/{temp,.tsbuildinfo}. The
+    // content mapper also needs outDir inside this "type": "module" package
+    // (TS18125 otherwise).
+    "outDir": "./temp",
+    // The layer ships its sources, it emits no declarations. With declaration
+    // checks on, the mapper's generated component types report TS2883 (types
+    // they cannot name, such as NuxtImg's slot props).
+    "declaration": false,
+    "declarationMap": false,
+    "tsBuildInfoFile": "./node_modules/.cache/typecheck.tsbuildinfo",
     "paths": {
       "#imports": ["./types/imports.d.ts"],
       "#shopware": ["./types/api-types.ts"]
     }
-  }
+  },
+  // Type-checks the SFCs (TypeScript 7.1, run with --runExternalCode).
+  // `include` keeps .vue files shipped in node_modules on their declarations.
+  "contentMappers": [
+    { "package": "@vue/content-mapper", "include": ["app/**/*"] }
+  ]
 }

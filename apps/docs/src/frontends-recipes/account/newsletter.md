@@ -53,7 +53,7 @@ const steps = [
     title: "Store API",
     action: "Create the recipient",
     detail:
-      "The subscribe route acts on the option value. With subscribe, Shopware sends a confirmation email whose link points back at the storefrontUrl you sent.",
+      "The subscribe route acts on the option value. When double opt-in applies, Shopware sends a confirmation email whose link points back at the storefrontUrl you sent.",
     code: 'apiClient.invoke("subscribeToNewsletter post /newsletter/subscribe")',
     state: "newsletter recipient",
     typeKeys: [
@@ -107,11 +107,21 @@ const steps = [
 
 ## Goal
 
-Build a newsletter subscription: a form for any visitor and a subscription toggle on the account page. The important part is not the form, but the double opt-in lifecycle behind `status` — a subscribe request that succeeds has not subscribed anybody yet, and the status it returns lives per composable instance rather than in shared state.
+Build a newsletter subscription: a form for any visitor and a subscription toggle on the account page. The important part is not the form, but the double opt-in lifecycle behind `status` - a subscribe request that succeeds may still need a confirmation, and the status it returns lives per composable instance rather than in shared state.
 
 ## Shopware Flow
 
-`subscribeToNewsletter post /newsletter/subscribe` creates the recipient and returns `success` and `status`. It does not complete the subscription on its own: with `option` set to `subscribe`, the Store API sends a confirmation email, and the subscription only becomes active once `confirmNewsletter post /newsletter/confirm` is called with the `em` and `hash` values from that email.
+`subscribeToNewsletter post /newsletter/subscribe` creates the recipient and returns `success` and `status`. With `option` set to `subscribe`, the result depends on double opt-in:
+
+- **Double opt-in applies** - the status is `notSet` and the Store API sends a confirmation email. The subscription only becomes active once `confirmNewsletter post /newsletter/confirm` is called with the `em` and `hash` values from that email.
+- **Double opt-in does not apply** - the subscription is active right away and the status is `direct`.
+
+The backend decides which case applies. It uses two settings and the customer behind `sw-context-token`:
+
+- **Guest** - follows `core.newsletter.doubleOptIn`.
+- **Logged-in customer, `core.newsletter.doubleOptInRegistered` on** - double opt-in always applies.
+- **Logged-in customer, only `core.newsletter.doubleOptIn` on** - double opt-in applies only if the submitted email differs from the customer's own email. The comparison is case-sensitive.
+- **Logged-in customer, both settings off** - double opt-in does not apply.
 
 The subscribe and unsubscribe routes are secured with the sales channel access token alone, so a guest can subscribe. `readNewsletterRecipient post /account/newsletter-recipient` is an account route secured with the context token, which is why `getNewsletterStatus()` belongs behind the login and the other two calls do not.
 
@@ -159,7 +169,7 @@ Five things the generated reference will not tell you:
 - `newsletterStatus` is a plain `ref` created inside the function body. There is no `useContext` key and no module-level state behind it, so a footer subscribe box and an account toggle each get their own status and never see each other's updates.
 - The three calls disagree about who writes that ref. `newsletterSubscribe` and `getNewsletterStatus` both store the status they received; `newsletterUnsubscribe` resolves with `void` and leaves it untouched, so the UI keeps rendering the previous state until you reload the status.
 - `isNewsletterSubscriber` is true for every status except `optOut` and `undefined`, and `confirmationNeeded` is true only for `notSet`. A recipient in `notSet` is therefore reported as a subscriber **and** as awaiting confirmation at the same time — check `confirmationNeeded` first.
-- `SUBSCRIBE_KEY` and `UNSUBSCRIBE_KEY` are typed `string`, and `option` in the request body is a plain `string` too, so nothing type-checks the value. The operation description also documents `direct`, which activates the subscription without a confirmation mail, and `confirmSubscribe`.
+- `SUBSCRIBE_KEY` and `UNSUBSCRIBE_KEY` are typed `string`, and `option` in the request body is a plain `string` too, so nothing type-checks the value. The operation description also documents `direct` and `confirmSubscribe`. Neither skips double opt-in: when it applies, both behave like `subscribe` and return `notSet`. Otherwise the subscription is active right away, with the status `direct` or `optIn`.
 - `getNewsletterStatus()` performs no session check of its own. It posts to an account route, so without a customer session the request fails rather than returning an empty status.
 
 The [composables reference](../../packages/composables/) is generated from source and lists every member.
@@ -397,6 +407,7 @@ Because `newsletterStatus` lives per composable instance, every component that r
 - Subscribing calls `subscribeToNewsletter post /newsletter/subscribe` with `option` set to `subscribe` and a `storefrontUrl` the component never provided.
 - The status returned by the subscribe response lands in `newsletterStatus` without a follow-up request.
 - A `notSet` status renders the pending-confirmation hint and leaves `isNewsletterSubscriber` true.
+- A `direct` status renders the subscribed state without the pending-confirmation hint.
 - Opening the confirmation link with `em` and `hash` calls `confirmNewsletter post /newsletter/confirm` and renders a success state.
 - A missing or invalid `em` or `hash` renders an error state instead of a success message.
 - Unsubscribing calls `unsubscribeToNewsletter post /newsletter/unsubscribe` and, for a logged-in customer, refreshes the status afterwards.

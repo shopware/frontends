@@ -43,7 +43,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     <div
       class="max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-md dark:bg-gray-800 dark:border-gray-700"
     >

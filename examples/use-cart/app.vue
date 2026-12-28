@@ -40,7 +40,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     <div
       v-if="product"
       class="w-full max-w-sm bg-white rounded-lg shadow-md dark:bg-gray-800 dark:border-gray-700"
@@ -125,7 +125,7 @@ onMounted(async () => {
                 <input
                   class="w-12 ml-6 border-2 border-gray-300 rounded-lg text-center"
                   type="number"
-                  v-model="cartItem.quantity"
+                  :value="cartItem.quantity"
                   :id="cartItem.id"
                   @change="changeItemQuantity"
                 />
