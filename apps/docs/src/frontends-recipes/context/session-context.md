@@ -146,7 +146,7 @@ Seven things the generated reference will not tell you:
 - `useInternationalization().changeLanguage(languageId)` sends the same `updateContext patch /context`, returns the response body and deliberately does **not** refresh the shared context, because a language switch ends in a redirect. `setLanguage()` is the same patch with the response thrown away and a refresh added, so it can never show you a `redirectUrl`. If you call `changeLanguage()` and stay on the page, follow it with `refreshSessionContext()` yourself — the [Language and Currency Switch recipe](language-and-currency.html) covers that flow.
 - `countryStateId` is part of the patch body but has no setter. Reaching it means calling `apiClient.invoke("updateContext patch /context", { body: { countryStateId } })` directly and refreshing afterwards.
 - `salesChannelLanguageId` and `currentLanguageId` are the current names of `languageId` and `languageIdChain`, which are deprecated aliases of the very same computed properties. `currentLanguageId` reads the first entry of `context.languageIdChain` and falls back to an empty string at runtime — but it is declared `ComputedRef<string | undefined>`, so you still have to narrow it before passing it somewhere that wants a `string`.
-- `setContext` exists for state that arrives outside the request cycle. The deprecated `vue-demo-store` reference template uses it to apply a context pushed over a `BroadcastChannel` from another tab.
+- `setContext` exists for state that arrives outside the request cycle. The [Broadcasting guide](../../guides/features/broadcasting.html) uses it to apply a context that another tab sent.
 
 The [composables reference](../../packages/composables/) is generated from source and lists every member.
 
