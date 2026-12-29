@@ -56,6 +56,15 @@ jobs:
         if: steps.pending.outputs.found == 'true'
         run: pnpm run build --filter='./packages/*'
 
+      # Without this a snapshot holds only packages with a pending changeset. The
+      # `canary` tag of the others stays on an old build, and a scaffolded
+      # template installs two copies of @shopware/api-client (#2987).
+      - name: Add every package to the snapshot
+        if: steps.pending.outputs.found == 'true'
+        run: |
+          packages=$(jq -r 'select(.private | not) | .name' packages/*/package.json | paste -sd, -)
+          pnpm changeset add --patch "$packages" -m "canary"
+
       - name: Generate shapshot
         if: steps.pending.outputs.found == 'true'
         run: |
