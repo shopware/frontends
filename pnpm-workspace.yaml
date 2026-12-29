@@ -16,6 +16,10 @@ minimumReleaseAgeExclude:
   # 2026-12-26T18:30Z. Remove this entry once it is 3 days old (from
   # 2026-12-29 18:30 UTC).
   - "@vue/content-mapper@4.0.0-alpha.20"
+  # Temporary: node-forge 1.5.0 is a security fix (GHSA-9qhm-wq3j-j774 and
+  # others) published on 2026-12-27T18:29Z. Remove this entry once it is 3 days
+  # old (from 2026-12-30 18:30 UTC).
+  - "node-forge@1.5.0"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"
@@ -63,7 +67,7 @@ overrides:
   "@intlify/core-base@<11.4.22": 11.4.22
   "@intlify/shared@<11.4.22": 11.4.22
   "seroval@<1.6.11": 1.6.12
-  "node-forge": 1.4.4
+  "node-forge": 1.5.0
   "follow-redirects": 1.16.2
   "minimatch": 11.0.10
   "glob": 14.0.6
