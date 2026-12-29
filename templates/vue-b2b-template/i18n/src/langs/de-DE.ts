@@ -1,0 +1,58 @@
+export default () => ({
+  search: {
+    placeholder: "Produkt oder Artikelnummer",
+  },
+  b2b: {
+    order: {
+      incomplete:
+        "Einige Artikel konnten nicht hinzugefügt werden. Prüfen Sie Ihren Warenkorb.",
+      each: "pro Stück",
+      from: "ab {count}",
+      pieces: "Stück",
+      total: "Summe",
+      less: "Eins weniger: {label}",
+      more: "Eins mehr: {label}",
+      quantity: "Anzahl: {label}",
+      sizes: "Größen wählen",
+      remove: "Entfernen",
+      add: "In den Warenkorb",
+      addCount: "{count} Stück in den Warenkorb",
+      added: "{count} Stück im Warenkorb.",
+      sizeTable: "Mehrere Größen auf einmal bestellen",
+      nextTier: "Noch {count} und jedes Stück kostet {price}",
+      loadError: "Die Größen konnten nicht geladen werden.",
+      retry: "Erneut versuchen",
+      inclTax: "Preise inkl. MwSt. zzgl. Versandkosten",
+      exclTax: "Preise exkl. MwSt. zzgl. Versandkosten",
+    },
+    crew: {
+      kit: "Art der Arbeit",
+      kits: {
+        site: "Baustelle",
+        warehouse: "Lager",
+        winter: "Winterschicht",
+        cleaning: "Reinigung",
+      },
+      figure: "Ausstattung für: {kit}",
+      people: "Personen im Team",
+      perPerson: "pro Person",
+      pieces: "Das bekommt jede Person",
+      chooseSizes: "Größen wählen",
+      back: "Zurück zum Set",
+      spread: "Gleichmäßig verteilen",
+      open: "{count} ohne Größe",
+      over: "{count} zu viel",
+      done: "Vollständig",
+      add: "Set für 1 Person hinzufügen | Set für {count} Personen hinzufügen",
+      added:
+        "Set für 1 Person im Warenkorb. | Set für {count} Personen im Warenkorb.",
+      empty: "Wählen Sie mindestens ein Produkt.",
+      error: "Das Set konnte nicht geladen werden.",
+    },
+    header: {
+      account: "Konto",
+      wishlist: "Merkliste",
+      cart: "Warenkorb",
+    },
+  },
+});

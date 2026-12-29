@@ -1,0 +1,88 @@
+html body {
+  background: #fff;
+  font-family:
+    "Archivo Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+}
+
+.b2b-display,
+.font-serif,
+.cms-element-text :is(h1, h2),
+[role="heading"] > .font-serif {
+  font-stretch: 116%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.b2b-number {
+  appearance: textfield;
+}
+
+.b2b-number::-webkit-inner-spin-button,
+.b2b-number::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+header:has([data-b2b-header]) {
+  position: relative;
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  html {
+    scroll-padding-top: 9rem;
+  }
+
+  header:has([data-b2b-header]) {
+    position: sticky;
+    top: -2.25rem;
+  }
+}
+
+header > .bg-surface-surface-primary {
+  padding-block: 0;
+  background: #071426;
+  color: #fff;
+}
+
+header > .bg-surface-surface-primary .container {
+  color: inherit;
+}
+
+header > .bg-surface-surface-primary label {
+  border-color: transparent;
+  background: transparent;
+}
+
+header > .bg-surface-surface-primary option {
+  color: #0b1d36;
+}
+
+.cms-element-product-slider [style*="min-height"] {
+  min-height: 0 !important;
+}
+
+[role="heading"][aria-level="1"] > .font-serif {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.05;
+}
+
+.my-4:has(> div > section) {
+  margin-block: 0;
+}
+
+main > nav:has(+ * .crew-stage) {
+  display: none;
+}
+
+.b2b-stepper :is(button, input):focus-visible,
+.b2b-card-link:focus-visible {
+  outline: 3px solid #0b1d36;
+  outline-offset: -3px;
+}
+
+body > .fixed.inset-0 {
+  z-index: 50;
+}

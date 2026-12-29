@@ -21,9 +21,9 @@ Bug fixes, docs, chores and refactors skip the questions. They go where the code
 
 "The starter" is `templates/vue-starter-template`.
 
-`templates/manifest.json` lists what we ship today. Read `supportLevel` and `notes` there. Only the starter is a model for new work. `vue-starter-template-extended` (Lumora) is `supported` too, but it shows shop projects how to extend the starter as a Nuxt layer. It is not a shape these questions produce.
+`templates/manifest.json` lists what we ship today. Read `supportLevel` and `notes` there. Only the starter is a model for new work. `vue-starter-template-extended` (Lumora) is `supported` too, but it shows shop projects how to extend the starter as a Nuxt layer. It is not a shape these questions produce. `vue-b2b-template` extends the starter the same way, see [Example: B2B](#example-b2b).
 
-If templates move to their own repository (see "Must a template live in this monorepo?" in [#2634](https://github.com/shopware/frontends/issues/2634)), the starter and Lumora move together.
+If templates move to their own repository (see "Must a template live in this monorepo?" in [#2634](https://github.com/shopware/frontends/issues/2634)), the starter, Lumora and `vue-b2b-template` move together.
 
 ### 1. Store API logic, no UI, used by two apps?
 
@@ -98,15 +98,21 @@ A template is cheap to change but costly to keep in sync with the starter. A lay
 
 ## Example: B2B
 
-B2B is planned as its own template ([decision](https://github.com/shopware/frontends/issues/2657#issuecomment-5928341830)). Status and bug-fix routing live in [#2657](https://github.com/shopware/frontends/issues/2657).
+B2B is its own template, `vue-b2b-template`. It extends the starter as a Nuxt layer, like Lumora. This differs from the [spike decision](https://github.com/shopware/frontends/issues/2657#issuecomment-5928341830), which planned a self-contained app. Status and bug-fix routing live in [#2657](https://github.com/shopware/frontends/issues/2657).
 
 Question 2 was open, because nobody had checked whether the demo backend runs the commercial B2B suite, and [#2657](https://github.com/shopware/frontends/issues/2657) asked whether B2B is a template or a Nuxt layer. So it started as a spike, which settled question 2 as no: the suite is there. The second pass answered yes to question 4. Login is required, and every page shows company prices, so the starter's shared page cache must be off everywhere.
 
-The B2B layer built in the spike showed why a layer does not fit:
+The B2B layer built in the spike showed why B2B does not fit as a layer that the starter extends:
 
 - A layer cannot make `cacheableReads: false` the default. The starter sets `true` in `runtimeConfig.public.shopware`, and the app wins. `NUXT_PUBLIC_SHOPWARE_CACHEABLE_READS=false` switches it off at runtime, but every deployment has to remember it, and forgetting it leaks guest prices. A template ships `false` itself.
 - A layer cannot relax the starter's `/**` ISR rule, by the precedence in question 5, and B2B needs the cache off on every path, so users silently see guest prices.
 - The starter's `/account` and `/checkout` pages win over the layer's pages, with no warning.
+
+`vue-b2b-template` turns this around: it is the app and the starter is the layer, so its config values, route rules and pages win. What that costs:
+
+- It has no scaffold command. It extends `../vue-starter-template` by relative path, so it only runs inside this repo.
+- It inherits the starter's route rules. It sets `cacheableReads: false` and turns off the `/**` ISR rule itself, but a more specific cached route added to the starter applies here too.
+- Starter changes reach it at once, including the ones that break B2B.
 
 Its bug fixes are separate parts and go upstream first. Overriding `useUser` in a template reaches every consumer, including `@shopware/cms-base-layer`.
 
@@ -162,7 +168,7 @@ Then follow the steps for the shape.
 
 1. Post a decision note on the issue: the answers, why the starter cannot hold it, and an owner and a backup.
 2. Get sign-off in [#2634](https://github.com/shopware/frontends/issues/2634) before any code.
-3. Build `templates/<id>` as a plain Nuxt app. Put feature code in `app/**/<feature>` folders, with no `layers/` folder and no hidden overrides.
+3. Build `templates/<id>` as a plain Nuxt app. Put feature code in `app/**/<feature>` folders, with no `layers/` folder and no hidden overrides. `vue-b2b-template` is the exception, see [Example: B2B](#example-b2b).
 4. Fix shared bugs upstream first, and install `@shopware/*` from `canary`.
 5. Add the entry to `manifest.json` and run `pnpm run check:templates`.
 6. Make caching correct by default: `ssr: false` for personalized routes, and no personalized data in ISR HTML.
