@@ -18,16 +18,16 @@
     "@shopware/helpers": "canary",
     "@shopware/api-client": "canary",
     "js-cookie": "3.0.7",
-    "vue": "3.5.47",
-    "vue-router": "5.6.1"
+    "vue": "3.5.48",
+    "vue-router": "5.7.7"
   },
   "devDependencies": {
     "@shopware/api-gen": "canary",
     "@types/node": "22.13.14",
-    "@vitejs/plugin-vue": "6.1.1",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vue/content-mapper": "4.0.0-alpha.20",
     "typescript": "7.1.2",
-    "vite": "8.4.2",
+    "vite": "8.4.6",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   }

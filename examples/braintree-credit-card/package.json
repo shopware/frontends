@@ -17,7 +17,7 @@
     "@shopware/api-gen": "canary",
     "@shopware/composables": "canary",
     "@shopware/nuxt-module": "canary",
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/nuxt": "66.15.0",
     "@vue/content-mapper": "4.0.0-alpha.20",
     "braintree-web-drop-in": "^1.46.0",
     "defu": "6.1.7",

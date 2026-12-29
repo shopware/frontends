@@ -11,16 +11,16 @@
     "preview": "nuxt preview"
   },
   "devDependencies": {
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/nuxt": "66.15.0",
     "@vue/content-mapper": "4.0.0-alpha.20",
     "@vueuse/core": "15.1.0",
     "nuxt": "4.7.1",
     "typescript": "7.1.2",
-    "unocss": "66.14.0",
+    "unocss": "66.15.0",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0"
   },
   "dependencies": {
-    "vue": "3.5.47"
+    "vue": "3.5.48"
   }
 }
