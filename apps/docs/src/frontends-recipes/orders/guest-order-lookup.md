@@ -383,7 +383,7 @@ There is one exception to that adoption. A response marked `Cache-Control: publi
 - `zipcode` is the postal code of the order's **billing** address. A customer who reads it off a delivery label may enter the wrong one.
 - A customer who is already logged in reaches the same route with a session, and the lookup resolves on the first request. The form never renders for them, because no `CHECKOUT__GUEST_NOT_AUTHENTICATED` arrives.
 - The email and postal code are order data, not account credentials. Do not store them, and do not offer to remember them.
-- Any response that carries a different `sw-context-token` replaces the client's session, so a successful guest login swaps whatever session the tab had. Treat the guest lookup as a route that can change the current visitor, not as a read-only page.
+- Any response that carries a new `sw-context-token` replaces the client's session, so a successful guest login swaps whatever session the tab had. Treat the guest lookup as a route that can change the current visitor, not as a read-only page.
 - The credentials survive only as long as the resulting session. A reload without them starts the two-request dance again.
 
 ## Common Mistakes
