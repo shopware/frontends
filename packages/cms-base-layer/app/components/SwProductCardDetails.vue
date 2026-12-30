@@ -13,9 +13,6 @@ type Translations = {
     addToCart: string;
     details: string;
   };
-  errors: {
-    [key: string]: string;
-  };
 };
 
 const props = defineProps<{
@@ -25,14 +22,18 @@ const props = defineProps<{
   translations: Translations;
   fromPrice?: number;
   addToCartProxy: () => Promise<void>;
+  isAddingToCart?: boolean;
+  hideBuyButton?: boolean;
   productLink: UrlRouteOutput;
   layoutType?: BoxLayout;
 }>();
 
 const isMinimalLayout = computed(() => props.layoutType === "minimal");
 const { displayFrom } = useProductPrice(toRef(props, "product"));
-const showBuyButton = computed(() =>
-  shouldShowBuyButton(props.product, displayFrom.value),
+const showBuyButton = computed(
+  () =>
+    !props.hideBuyButton &&
+    shouldShowBuyButton(props.product, displayFrom.value),
 );
 </script>
 <template>
@@ -82,6 +83,7 @@ const showBuyButton = computed(() =>
         v-if="showBuyButton"
         size="medium"
         :disabled="!product?.available"
+        :loading="isAddingToCart"
         block
         data-testid="add-to-cart-button"
         @click="addToCartProxy"

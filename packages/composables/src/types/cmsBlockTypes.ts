@@ -78,6 +78,7 @@ export type CmsBlockProductSlider = BlockType<"productSlider">;
 export type CmsBlockGalleryBuybox = BlockType<TWO_COLUMNS>;
 export type CmsBlockProductDescriptionReviews = BlockType<"content">;
 export type CmsBlockCrossSelling = BlockType<"content">;
+export type CmsBlockRecommendedBundles = BlockType<"content">;
 
 export type CmsBlockForm = BlockType<"content">;
 export type CmsBlockHtml = BlockType<"content">;

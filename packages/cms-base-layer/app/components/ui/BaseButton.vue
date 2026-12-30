@@ -76,9 +76,11 @@ const buttonClasses = computed(() => {
 });
 
 const handleClick = (event: MouseEvent) => {
-  if (!disabled && !loading) {
-    emit("click", event);
+  if (loading) {
+    event.preventDefault();
+    return;
   }
+  if (!disabled) emit("click", event);
 };
 </script>
 
@@ -86,7 +88,9 @@ const handleClick = (event: MouseEvent) => {
   <button
     :type="type"
     :class="buttonClasses"
-    :disabled="disabled || loading"
+    :disabled="disabled"
+    :aria-disabled="loading || undefined"
+    :aria-busy="loading || undefined"
     @click="handleClick"
     v-bind="$attrs"
   >

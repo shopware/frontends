@@ -95,6 +95,7 @@ const hasVerticalAlignment = computed(
             :product="product"
             :layout-type="getConfigValue('boxLayout')"
             :display-mode="getConfigValue('displayMode')"
+            :hide-buy-button="getConfigValue('cta') === false"
           />
         </SwSlider>
       </div>

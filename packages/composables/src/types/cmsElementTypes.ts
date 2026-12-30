@@ -274,6 +274,7 @@ type ProductSliderElementConfig = {
   verticalAlign: ElementConfig<VerticalAlign>;
   productStream: ElementConfig<string>;
   productStreamSorting: ElementConfig<string>;
+  cta?: ElementConfig<boolean>;
 };
 
 export type CmsElementProductSlider = Omit<Schemas["CmsSlot"], "config"> & {
@@ -392,6 +393,43 @@ export type CmsElementCrossSelling = Omit<Schemas["CmsSlot"], "config"> & {
     apiAlias: "cms_cross_selling";
     crossSellings: Schemas["CrossSellingElement"][];
   };
+};
+
+// Recommended Bundles
+
+type RecommendedBundlesElementConfig = Pick<
+  ProductSliderElementConfig,
+  | "title"
+  | "border"
+  | "rotate"
+  | "boxLayout"
+  | "elMinWidth"
+  | "displayMode"
+  | "verticalAlign"
+> & {
+  product: ElementConfig<string>;
+  showCurrentProductFirstInBundle: ElementConfig<boolean>;
+  cta: ElementConfig<boolean>;
+  showBundleName: ElementConfig<boolean>;
+  limitInitiallyShownBundles: ElementConfig<boolean>;
+  maxVisibleBundles: ElementConfig<number>;
+  navigationArrows: ElementConfig<"inside" | "outside" | null>;
+  autoplayTimeout: ElementConfig<number>;
+  speed: ElementConfig<number>;
+};
+
+export type CmsElementRecommendedBundles = Omit<
+  Schemas["CmsSlot"],
+  "config"
+> & {
+  type: "recommended-bundles";
+  config: RecommendedBundlesElementConfig;
+  data:
+    | {
+        bundle: Schemas["Product"] | null;
+        bundleItems: Schemas["Product"][] | null;
+      }[]
+    | null;
 };
 
 // Form (newsletter and contact form types)
