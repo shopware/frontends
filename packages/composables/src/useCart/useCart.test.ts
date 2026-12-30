@@ -129,6 +129,23 @@ describe("useCart", () => {
     },
   );
 
+  it("keeps a given cart when an older read answers late", async () => {
+    const oldRead = Promise.withResolvers<{ data: { token: string } }>();
+    injections.apiClient.invoke.mockReturnValueOnce(oldRead.promise);
+
+    const read = vm.refreshCart();
+    await vm.refreshCart({ token: "given-cart" } as Schemas["Cart"]);
+    oldRead.resolve({ data: { token: "old-cart" } });
+    await read;
+    expect(vm.cart?.token).toBe("given-cart");
+
+    injections.apiClient.invoke.mockResolvedValueOnce({
+      data: { token: "new-cart" },
+    });
+    await vm.refreshCart();
+    expect(vm.cart?.token).toBe("new-cart");
+  });
+
   it("add set of products", async () => {
     await vm.addProducts(itemsMock.items);
     expect(injections.apiClient.invoke).toHaveBeenCalledWith(

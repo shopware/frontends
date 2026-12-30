@@ -55,7 +55,7 @@ export type UseCartReturn = {
   /**
    * Refreshes the cart object and related data
    * If @param newCart is provided, it will be used as a new cart object
-   * A late answer does not replace the cart of a newer request
+   * A read that started earlier and answers later does not replace the new cart
    */
   refreshCart(newCart?: Schemas["Cart"]): Promise<Schemas["Cart"]>;
   /**
@@ -134,6 +134,7 @@ export function useCartFunction(): UseCartReturn {
     newCart?: Schemas["Cart"],
   ): Promise<Schemas["Cart"]> {
     if (newCart) {
+      lastStored = ++lastSent;
       _storeCart.value = newCart;
       return newCart;
     }
