@@ -79,19 +79,20 @@ describe("@shopware/nuxt-module", () => {
     shared: true,
   };
 
-  it("should inject default shopware.d.ts in all type contexts when project has no custom types", async () => {
+  it("should reference the default shopware.d.ts in place in all type contexts when project has no custom types", async () => {
     existsSyncMock.mockReturnValue(false);
     const setup = await getModuleSetup();
 
     await setup({}, createNuxtMock("/tmp/test-project"));
 
-    expect(addTypeTemplateMock).toHaveBeenCalledWith(
-      {
-        filename: "shopware.d.ts",
-        src: "/mocked-module-dir/../shopware.d.ts",
-      },
-      ALL_TYPE_CONTEXTS,
+    const [template, context] = addTypeTemplateMock.mock.calls[0] as [
+      { getContents: () => string },
+      Record<string, boolean>,
+    ];
+    expect(template.getContents()).toContain(
+      '/// <reference path="/mocked-module-dir/../shopware.d.ts" />',
     );
+    expect(context).toEqual(ALL_TYPE_CONTEXTS);
   });
 
   it("should reference the project's own shopware.d.ts in all type contexts when it exists", async () => {

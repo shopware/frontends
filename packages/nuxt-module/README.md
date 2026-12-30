@@ -17,27 +17,28 @@ If you want to use these packages with a different Vue.js framework, see [the gu
 
 ## Setup
 
-Install npm package:
+Install the npm packages:
 
 ```bash
 # Using pnpm
-pnpm add -D @shopware/nuxt-module
+pnpm add -D @shopware/nuxt-module @shopware/composables
 
 # Using yarn
-yarn add --dev @shopware/nuxt-module
+yarn add --dev @shopware/nuxt-module @shopware/composables
 
 # Using npm
-npm i @shopware/nuxt-module --save-dev
+npm i @shopware/nuxt-module @shopware/composables --save-dev
 ```
 
-Then, register the module by editing `nuxt.config.js` or (`.ts`) file (by extending `modules` array):
+Then extend the composables layer and register the module in your `nuxt.config.ts`:
 
 ```js
 /* nuxt.config.ts */
 
 export default defineNuxtConfig({
   /* ... */
-  modules: [, /* ... */ "@shopware/nuxt-module"],
+  extends: ["@shopware/composables/nuxt-layer"],
+  modules: ["@shopware/nuxt-module"],
   // set the module config
   shopware: {
     // connect to your Shopware 6 API instance
