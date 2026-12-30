@@ -14,6 +14,7 @@ const { handleApiError } = useApiErrorsResolver("account_newsletter_form");
 
 const newsletter = ref(false);
 const newsletterDisabled = ref(false);
+const newsletterAvailable = ref(true);
 
 async function handleNewsletterChange() {
   newsletterDisabled.value = true;
@@ -37,8 +38,13 @@ async function handleNewsletterChange() {
 }
 
 onBeforeMount(async () => {
-  await getNewsletterStatus();
-  newsletter.value = isNewsletterSubscriber.value;
+  try {
+    await getNewsletterStatus();
+    newsletter.value = isNewsletterSubscriber.value;
+  } catch (error) {
+    newsletterAvailable.value = false;
+    console.error("[Account] reading the newsletter status failed", error);
+  }
 });
 </script>
 <template>
@@ -61,7 +67,11 @@ onBeforeMount(async () => {
         />
       </div>
 
-      <div class="mb-10">
+      <div
+        v-if="newsletterAvailable"
+        class="mb-10"
+        data-testid="account-newsletter-section"
+      >
         <AccountSectionHeader
           class="mb-4"
           :title="$t('account.overview.newsletter.subscriptionSectionHeader')"

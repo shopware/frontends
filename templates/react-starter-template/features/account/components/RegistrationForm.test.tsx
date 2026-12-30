@@ -48,8 +48,8 @@ function elementWithTestId(html: string, testId: string): string {
   return tag(html, new RegExp(`<[a-z]+[^>]*data-testid="${testId}"[^>]*>`));
 }
 
-function requiredLabel(text: string): string {
-  return `>${text}<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>`;
+function requiredLabel(text: string): RegExp {
+  return new RegExp(`>${text}<span aria-hidden="true"[^>]*>\\*</span></label>`);
 }
 
 const REQUIRED_ATTRIBUTE = /\srequired(=""|\s|>)/;
@@ -124,21 +124,21 @@ describe("RegistrationForm", () => {
     expect(html).toContain(">Private</option>");
     expect(html).toContain(">Company</option>");
     expect(html).toContain('<label for="firstName"');
-    expect(html).toContain(requiredLabel("First name"));
+    expect(html).toMatch(requiredLabel("First name"));
     expect(html).toContain('<label for="lastName"');
-    expect(html).toContain(requiredLabel("Last name"));
+    expect(html).toMatch(requiredLabel("Last name"));
     expect(html).toContain('<label for="emailAddress"');
-    expect(html).toContain(requiredLabel("Email address"));
+    expect(html).toMatch(requiredLabel("Email address"));
     expect(html).toContain('<label for="password"');
-    expect(html).toContain(requiredLabel("Password"));
+    expect(html).toMatch(requiredLabel("Password"));
     expect(html).toContain('<label for="street"');
-    expect(html).toContain(requiredLabel("Street address"));
+    expect(html).toMatch(requiredLabel("Street address"));
     expect(html).toContain('<label for="zipcode"');
-    expect(html).toContain(requiredLabel("ZIP / Postal code"));
+    expect(html).toMatch(requiredLabel("ZIP / Postal code"));
     expect(html).toContain('<label for="city"');
-    expect(html).toContain(requiredLabel("City"));
+    expect(html).toMatch(requiredLabel("City"));
     expect(html).toContain('<label for="country"');
-    expect(html).toContain(requiredLabel("Country"));
+    expect(html).toMatch(requiredLabel("Country"));
     expect(html).toContain('placeholder="Choose country..."');
     expect(html).toContain(">Submit</span>");
   });
@@ -321,7 +321,7 @@ describe("RegistrationForm with the shop settings", () => {
     for (const testId of SETTINGS_TEST_IDS) {
       expect(html).not.toContain(`data-testid="${testId}"`);
     }
-    expect(html).not.toContain('<fieldset class="min-w-0');
+    expect(html).not.toContain("<legend");
   });
 
   it("renders every field the shop asks for with its label, rule and autocomplete", async () => {
@@ -358,8 +358,8 @@ describe("RegistrationForm with the shop settings", () => {
     expect(title).not.toMatch(REQUIRED_ATTRIBUTE);
     expect(html).toContain(">Title</label>");
 
-    expect(html).toContain(
-      'Date of birth<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></legend>',
+    expect(html).toMatch(
+      /Date of birth<span aria-hidden="true"[^>]*>\*<\/span><\/legend>/,
     );
     for (const part of ["day", "month", "year"]) {
       expect(
@@ -375,7 +375,7 @@ describe("RegistrationForm with the shop settings", () => {
     expect(emailConfirmation).toContain('type="email"');
     expect(emailConfirmation.toLowerCase()).toContain('autocomplete="email"');
     expect(emailConfirmation).toMatch(REQUIRED_ATTRIBUTE);
-    expect(html).toContain(requiredLabel("Confirm e-mail"));
+    expect(html).toMatch(requiredLabel("Confirm e-mail"));
 
     const passwordConfirmation = elementWithTestId(
       html,
@@ -386,7 +386,7 @@ describe("RegistrationForm with the shop settings", () => {
       'autocomplete="new-password"',
     );
     expect(passwordConfirmation).toMatch(REQUIRED_ATTRIBUTE);
-    expect(html).toContain(requiredLabel("Password confirmation"));
+    expect(html).toMatch(requiredLabel("Password confirmation"));
 
     expect(
       elementWithTestId(html, "registration-street-input").toLowerCase(),
@@ -397,20 +397,20 @@ describe("RegistrationForm with the shop settings", () => {
     );
     expect(line1.toLowerCase()).toContain('autocomplete="address-line2"');
     expect(line1).toMatch(REQUIRED_ATTRIBUTE);
-    expect(html).toContain(requiredLabel("Additional address line 1"));
+    expect(html).toMatch(requiredLabel("Additional address line 1"));
     const line2 = elementWithTestId(
       html,
       "registration-additional-address-line2-input",
     );
     expect(line2.toLowerCase()).toContain('autocomplete="address-line3"');
-    expect(html).toContain(requiredLabel("Additional address line 2"));
+    expect(html).toMatch(requiredLabel("Additional address line 2"));
 
     const phone = elementWithTestId(html, "registration-phone-input");
     expect(phone).toContain('type="tel"');
     expect(phone.toLowerCase()).toContain('autocomplete="tel"');
     expect(phone.toLowerCase()).toContain('maxlength="40"');
     expect(phone).toMatch(REQUIRED_ATTRIBUTE);
-    expect(html).toContain(requiredLabel("Phone number"));
+    expect(html).toMatch(requiredLabel("Phone number"));
 
     const privacy = elementWithTestId(
       html,
@@ -418,8 +418,8 @@ describe("RegistrationForm with the shop settings", () => {
     );
     expect(privacy).toContain('type="checkbox"');
     expect(privacy).toMatch(REQUIRED_ATTRIBUTE);
-    expect(html).toContain(
-      'I have read the data protection information.<span aria-hidden="true" class="ml-0.5 text-states-error">*</span>',
+    expect(html).toMatch(
+      /I have read the data protection information\.<span aria-hidden="true"[^>]*>\*<\/span>/,
     );
   });
 
@@ -537,8 +537,8 @@ describe("RegistrationForm with the shop settings", () => {
     );
     expect(polish).toContain(">Tytuł</label>");
     expect(polish).toContain(">Data urodzenia");
-    expect(polish).toContain(requiredLabel("Potwierdzenie hasła"));
-    expect(polish).toContain(requiredLabel("Dodatkowa linia adresu 1"));
+    expect(polish).toMatch(requiredLabel("Potwierdzenie hasła"));
+    expect(polish).toMatch(requiredLabel("Dodatkowa linia adresu 1"));
     expect(tag(polish, /<p id="password-hint"[^>]*>[^<]*<\/p>/)).toContain(
       ">Co najmniej 12 znaków</p>",
     );
@@ -550,8 +550,8 @@ describe("RegistrationForm with the shop settings", () => {
       ),
     );
     expect(german).toContain(">Titel</label>");
-    expect(german).toContain(requiredLabel("Passwort-Bestätigung"));
-    expect(german).toContain(requiredLabel("Adresszusatz 2"));
+    expect(german).toMatch(requiredLabel("Passwort-Bestätigung"));
+    expect(german).toMatch(requiredLabel("Adresszusatz 2"));
     expect(german).toContain(
       "Ich habe die Datenschutzinformationen gelesen.<span",
     );

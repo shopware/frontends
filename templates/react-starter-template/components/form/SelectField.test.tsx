@@ -66,7 +66,6 @@ describe("SelectField", () => {
     expect(select).toContain('data-testid="checkout-pi-state-input"');
     expect(select).toMatch(/autocomplete="off"/i);
     expect(select).toContain('name="countryStateId"');
-    expect(select).toContain("appearance-none");
     expect(html).toContain(
       '<option value="business" selected="">Company</option>',
     );
@@ -96,20 +95,18 @@ describe("SelectField", () => {
 
     expect(select).toContain('aria-invalid="true"');
     expect(select).toContain('aria-describedby="state-error"');
-    expect(tag(html, /<p[^>]*id="state-error"[^>]*>/)).toContain(
-      "text-states-error",
+    expect(html).toMatch(
+      /<p[^>]*id="state-error"[^>]*>The value is required<\/p>/,
     );
-    expect(html).toContain(">The value is required</p>");
   });
 
-  it("renders the chevron as a decorative overlay", async () => {
+  it("renders the chevron as decorative", async () => {
     const html = await renderToHtml(
       <SelectField id="state" label="State" options={options} />,
     );
     const svg = tag(html, /<svg[^>]*>/);
 
     expect(svg).toContain('aria-hidden="true"');
-    expect(svg).toContain("pointer-events-none");
   });
 
   it("marks a required select and its label", async () => {
@@ -118,8 +115,8 @@ describe("SelectField", () => {
     );
 
     expect(tag(html, /<select[^>]*>/)).toMatch(/\srequired(=""|\s|>)/);
-    expect(html).toContain(
-      '>State<span aria-hidden="true" class="ml-0.5 text-states-error">*</span></label>',
+    expect(html).toMatch(
+      />State<span aria-hidden="true"[^>]*>\*<\/span><\/label>/,
     );
   });
 

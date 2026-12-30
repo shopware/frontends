@@ -66,27 +66,21 @@ function SectionToggle({ title, open, testId, onToggle }: SectionToggleProps) {
     <div className="self-stretch flex flex-col justify-center items-center">
       <button
         type="button"
-        className="self-stretch py-3 border-b border-outline-outline-variant inline-flex justify-start items-center gap-1 cursor-pointer hover:bg-surface-surface-variant transition-colors text-left"
+        className="group self-stretch py-5 border-b border-outline-outline-variant inline-flex justify-between items-center gap-4 cursor-pointer text-left text-surface-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
         aria-expanded={open}
         aria-label={title}
         data-testid={testId}
         onClick={onToggle}
       >
-        <div className="flex-1 flex items-center gap-2.5">
-          <div className="flex-1 text-surface-on-surface text-base font-bold leading-normal">
-            {title}
-          </div>
-        </div>
-        <div className="w-6 h-6 relative">
-          <div className="w-2.5 h-1.5 left-[7px] top-[9.50px] absolute">
-            <ChevronDownIcon
-              className={cx(
-                "transition-transform duration-200",
-                open && "rotate-180",
-              )}
-            />
-          </div>
-        </div>
+        <span className="text-[0.6875rem] font-medium uppercase tracking-[0.14em] underline-offset-4 decoration-1 group-hover:underline">
+          {title}
+        </span>
+        <ChevronDownIcon
+          className={cx(
+            "w-4 h-4 shrink-0 motion-safe:transition-transform motion-safe:duration-500 ease-editorial",
+            open && "rotate-180",
+          )}
+        />
       </button>
     </div>
   );
@@ -96,7 +90,8 @@ type PanelPhase = "closed" | "opening" | "open" | "closing";
 
 const PANEL_MAX_HEIGHT = "500px";
 const PANEL_TRANSITION_FALLBACK_MS = 400;
-const PANEL_MOTION = "overflow-hidden transition-all duration-300 ease-in-out";
+const PANEL_MOTION =
+  "overflow-hidden motion-safe:transition-all motion-safe:duration-300 ease-editorial";
 
 const panelPhaseClasses: Record<Exclude<PanelPhase, "closed">, string> = {
   opening: `${PANEL_MOTION} max-h-[500px] opacity-100 translate-y-0 starting:max-h-0 starting:opacity-0 starting:-translate-y-2.5`,
@@ -154,7 +149,7 @@ function SectionPanel({
       )}
       onTransitionEnd={handleTransitionEnd}
     >
-      <div className="self-stretch text-surface-on-surface text-base font-normal leading-normal">
+      <div className="self-stretch max-w-prose py-6 text-surface-on-surface text-base font-normal leading-relaxed">
         {children}
       </div>
     </div>
@@ -256,7 +251,7 @@ export function CmsElementProductDescriptionReviewsTabs({
           <div
             ref={customerLeft ? focusIfFocusWasLost : undefined}
             tabIndex={-1}
-            className="mt-4 p-3 bg-surface-surface-container border border-surface-on-surface-variant rounded-md flex gap-2 md:gap-3 items-center"
+            className="mt-6 py-4 border-t border-outline-outline-variant flex gap-3 items-center"
           >
             <div className="w-5 h-5 text-surface-on-surface-variant flex-shrink-0">
               <UserIcon width={20} height={20} aria-label="User" />
@@ -271,7 +266,7 @@ export function CmsElementProductDescriptionReviewsTabs({
             ref={focusIfFocusWasLost}
             tabIndex={-1}
             data-testid="review-success-message"
-            className="mt-4 p-3 bg-surface-surface-container border border-states-success rounded-md flex gap-2 md:gap-3 items-center"
+            className="mt-6 py-4 border-t border-outline-outline-variant flex gap-3 items-center"
           >
             <div className="w-5 h-5 text-states-success flex-shrink-0">
               <CheckCircleIcon width={20} height={20} aria-label="Success" />

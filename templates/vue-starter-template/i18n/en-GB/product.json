@@ -22,6 +22,16 @@
     "messages": {
       "reviewAdded": "Thank you! Your review has been submitted successfully.",
       "loginToReview": "Please log in to write a review"
+    },
+    "share": {
+      "price": "Price",
+      "availability": "Availability"
+    },
+    "availability": {
+      "InStock": "In stock",
+      "LimitedAvailability": "Available to order",
+      "OutOfStock": "Out of stock",
+      "PreOrder": "Pre-order"
     }
   }
 }

@@ -22,7 +22,7 @@ onMounted(async () => {
 });
 </script>
 <template>
-  <div test-id="test-wrapper">
+  <div data-test-id="test-wrapper">
     <Transition mode="out-in">
       <ProductView v-if="product" :product="product" />
     </Transition>

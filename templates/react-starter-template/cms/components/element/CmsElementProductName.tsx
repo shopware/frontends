@@ -6,7 +6,7 @@ import type { CmsElementProductName as CmsElementProductNameContent } from "../.
 import { CmsElementText } from "./CmsElementText";
 
 const PRODUCT_NAME_CLASS =
-  "self-stretch text-surface-on-surface text-4xl font-normal font-serif leading-[60px]";
+  "self-stretch text-surface-on-surface text-4xl lg:text-5xl font-normal font-serif leading-[1.05] tracking-[-0.02em] text-balance";
 
 export function CmsElementProductName({
   content,

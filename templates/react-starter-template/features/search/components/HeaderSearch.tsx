@@ -155,9 +155,9 @@ export function HeaderSearch({
           aria-controls={boxOpen ? boxId : undefined}
           onChange={handleChange}
           onFocus={handleFocus}
-          className="w-full rounded-full border border-transparent bg-shell-sand py-2.5 pr-4 pl-11 text-sm text-shell-ink transition-colors placeholder:text-surface-on-surface-variant hover:border-shell-line focus-visible:border-shell-ink focus-visible:ring-1 focus-visible:ring-shell-ink focus-visible:outline-hidden"
+          className="w-full rounded-none border-0 border-b border-shell-line bg-transparent py-2.5 pr-4 pl-8 text-sm text-shell-ink transition-colors placeholder:text-[0.6875rem] placeholder:font-medium placeholder:tracking-[0.14em] placeholder:text-surface-on-surface-variant placeholder:uppercase hover:border-shell-ink focus-visible:border-shell-ink focus-visible:shadow-[0_1px_0_0_var(--color-shell-ink)] focus-visible:outline-hidden"
         />
-        <SearchSmallIcon className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-shell-ink" />
+        <SearchSmallIcon className="pointer-events-none absolute top-1/2 left-1 size-4 -translate-y-1/2 text-shell-ink" />
         <output className="sr-only">{statusText}</output>
         {boxOpen ? (
           <SearchSuggestBox

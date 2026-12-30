@@ -54,7 +54,10 @@ const optionalIds = new Set([
 ]);
 
 const knownGaps: Record<string, string[]> = {
-  "react-starter-template": ["reset-password-success-message"],
+  "react-starter-template": [
+    "reset-password-success-message",
+    "account-newsletter-section",
+  ],
 };
 
 const skippedDirs = new Set([

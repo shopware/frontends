@@ -9,7 +9,8 @@
   "checkout": {
     "steps": {
       "shipping": "Wysyłka",
-      "payment": "Informacje o płatności"
+      "payment": "Informacje o płatności",
+      "review": "Sprawdź i zamów"
     },
     "success": {
       "pageTitle": "Potwierdzenie zamówienia"

@@ -9,15 +9,26 @@ const ELEMENT_HEIGHT = 100;
 const { lineItem } = defineProps<{
   lineItem: Schemas["OrderLineItem"];
 }>();
+
+const cover = computed(() => getSmallestThumbnailUrl(lineItem.cover));
+const placeholderSvg = useImagePlaceholder();
 </script>
 
 <template>
   <div class="flex gap-4 p-4">
     <div class="overflow-hidden">
       <NuxtImg
-        :src="getSmallestThumbnailUrl(lineItem.cover)"
+        v-if="cover"
+        :src="cover"
         :alt="`${lineItem.label} item`"
         fit="inside"
+        class="object-cover"
+        :style="`height: ${ELEMENT_HEIGHT}px; width: ${ELEMENT_WIDTH}px;`"
+      />
+      <img
+        v-else
+        :src="placeholderSvg"
+        alt=""
         class="object-cover"
         :style="`height: ${ELEMENT_HEIGHT}px; width: ${ELEMENT_WIDTH}px;`"
       />

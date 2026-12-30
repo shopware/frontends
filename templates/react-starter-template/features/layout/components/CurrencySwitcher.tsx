@@ -179,13 +179,13 @@ function CurrencyMenu({
         aria-controls={menuId}
         aria-busy={pending !== null || undefined}
         data-testid="currency-switcher-button"
-        className="inline-flex h-9 items-center gap-2 rounded-md border border-shell-on-ink/25 bg-transparent px-3 text-sm font-medium text-shell-on-ink transition-colors hover:bg-shell-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent"
+        className="inline-flex h-8 items-center gap-1.5 rounded-sm bg-transparent px-2 text-[0.6875rem] font-medium tracking-[0.14em] text-shell-on-ink uppercase transition-colors hover:bg-shell-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-accent"
         onClick={() => {
           setChanged(null);
           setOpen((previous) => !previous);
         }}
       >
-        <CurrencyIcon className="size-[1.125rem]" />
+        <CurrencyIcon className="size-4" />
         <span className="sr-only">
           {t("layout.ariaLabels.currencySwitcher")}:{" "}
         </span>
@@ -204,7 +204,7 @@ function CurrencyMenu({
       {open ? (
         <ul
           id={menuId}
-          className="absolute top-full right-0 z-40 mt-1 min-w-44 rounded-md border border-shell-line bg-shell-sand py-1 text-shell-ink shadow-lg"
+          className="absolute top-full right-0 z-40 mt-1 min-w-44 rounded-sm border border-shell-line bg-shell-sand py-1 text-shell-ink"
         >
           {currencies.map((currency) => {
             const current = currency.id === currentId;

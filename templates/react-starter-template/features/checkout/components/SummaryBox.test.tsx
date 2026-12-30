@@ -25,10 +25,10 @@ describe("SummaryBox", () => {
     const html = await renderToHtml(<SummaryBox />);
 
     expect(html).toMatch(
-      /^<section class="sticky top-2 border border-outline-outline" aria-labelledby="checkout-summary-heading">/,
+      /^<section[^>]*aria-labelledby="checkout-summary-heading">/,
     );
     expect(html).toMatch(
-      /<h2 id="checkout-summary-heading" class="[^"]*font-serif text-\[40px\][^"]*">Summary<\/h2>/,
+      /<h2 id="checkout-summary-heading"[^>]*>Summary<\/h2>/,
     );
     expect(
       html.match(/<li><div[^>]*data-testid="checkout-product-tile-item"/g),

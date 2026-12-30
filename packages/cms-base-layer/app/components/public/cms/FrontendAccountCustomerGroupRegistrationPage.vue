@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { ApiClientError } from "@shopware/api-client";
 
+import {
+  computed,
+  createError,
+  resolveComponent,
+  useAsyncData,
+  useSeoMeta,
+  useShopwareContext,
+} from "#imports";
+
 import { sanitizeHtml } from "../../../helpers/cms/sanitizeHtml";
 
 const props = defineProps<{
@@ -8,6 +17,11 @@ const props = defineProps<{
 }>();
 
 const { apiClient } = useShopwareContext();
+
+// The consuming app provides the form (vue-starter-template and vue-demo-store
+// do, vue-blank does not). Nuxt turns this call into a direct import when the
+// app has the component; otherwise it stays a name and nothing is rendered.
+const registrationForm = resolveComponent("AccountRegistrationForm");
 
 const { data: registrationResponse, error } = await useAsyncData(
   `cmsNavigation${props.navigationId}`,
@@ -76,7 +90,9 @@ useSeoMeta({
         class="cms-element-text px-6 sm:px-4 mb-6"
         v-html="registrationIntroduction"
       />
-      <AccountRegistrationForm
+      <component
+        :is="registrationForm"
+        v-if="typeof registrationForm !== 'string'"
         :customer-group-id="registrationResponse?.id"
         :company-only="
           registrationResponse?.translated?.registrationOnlyCompanyRegistration

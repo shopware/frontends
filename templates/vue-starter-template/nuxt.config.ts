@@ -103,7 +103,7 @@ export default defineNuxtConfig({
         // header are live. Turn it on once Shopware runs the plugin.
         enabled: false,
       },
-      // Public URL of the storefront. /sitemap.xml builds its links from it.
+      // Public URL of the storefront, for /sitemap.xml, the canonical link and og:url.
       siteUrl: "",
       // WebMCP agent tools, off by default: NUXT_PUBLIC_WEBMCP_ENABLED=true.
       webmcpEnabled: false,
@@ -133,6 +133,21 @@ export default defineNuxtConfig({
   ],
   typescript: {
     strict: true,
+    // `pnpm typecheck` runs TypeScript 7.1, which checks the `.vue` files
+    // through this content mapper. `useControlAttrs` reads `useAttrs()` for
+    // the form components with `inheritAttrs: false`; listing it tells the
+    // mapper that they accept attributes they do not declare. pkg-types'
+    // `TSConfig` does not list `contentMappers` yet, hence the cast.
+    tsConfig: {
+      contentMappers: [
+        {
+          package: "@vue/content-mapper",
+          options: {
+            composables: { useAttrs: ["useAttrs", "useControlAttrs"] },
+          },
+        },
+      ],
+    } as Record<string, unknown>,
   },
   features: {
     inlineStyles: true,

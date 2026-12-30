@@ -22,6 +22,16 @@
     "messages": {
       "reviewAdded": "Vielen Dank! Ihre Bewertung wurde erfolgreich übermittelt.",
       "loginToReview": "Bitte melden Sie sich an, um eine Bewertung zu schreiben"
+    },
+    "share": {
+      "price": "Preis",
+      "availability": "Verfügbarkeit"
+    },
+    "availability": {
+      "InStock": "Auf Lager",
+      "LimitedAvailability": "Bestellbar",
+      "OutOfStock": "Nicht vorrätig",
+      "PreOrder": "Vorbestellbar"
     }
   }
 }

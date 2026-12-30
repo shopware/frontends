@@ -104,21 +104,21 @@ export function WishlistProductTile({
   return (
     <li
       data-testid="wishlist-product-box"
-      className={cx("flex flex-col gap-3", className)}
+      className={cx("group flex flex-col gap-3", className)}
     >
       <div className="relative">
         <LocaleLink
           href={href}
           tabIndex={-1}
           aria-hidden="true"
-          className="block aspect-square overflow-hidden rounded-md bg-surface-surface-container"
+          className="block aspect-[3/4] overflow-hidden bg-surface-surface-container-low"
         >
           {cover ? (
             <img
               src={cover}
               alt=""
               loading="lazy"
-              className="size-full object-cover object-center"
+              className="size-full object-cover object-center motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-editorial motion-safe:group-hover:scale-[1.04]"
             />
           ) : null}
         </LocaleLink>
@@ -129,7 +129,7 @@ export function WishlistProductTile({
           aria-describedby={nameId}
           aria-disabled={removing || undefined}
           aria-busy={removing || undefined}
-          className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus aria-disabled:cursor-progress aria-disabled:opacity-60"
+          className="absolute top-2 right-2 flex size-10 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus aria-disabled:cursor-progress aria-disabled:opacity-60"
           onClick={() => {
             void removeProduct();
           }}
@@ -141,13 +141,13 @@ export function WishlistProductTile({
         id={nameId}
         href={href}
         lang={contentLang}
-        className="line-clamp-2 text-base font-bold text-surface-on-surface hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
+        className="mt-1 line-clamp-2 text-sm leading-snug text-surface-on-surface underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline-outline-focus"
       >
         {name}
       </LocaleLink>
       <Price
         value={product.calculatedPrice?.totalPrice}
-        className="text-surface-on-surface"
+        className="text-sm font-medium text-surface-on-surface"
       />
       <BaseButton
         data-testid="wishlist-add-to-cart-button"
@@ -155,7 +155,7 @@ export function WishlistProductTile({
         block
         aria-busy={adding || undefined}
         aria-disabled={adding || undefined}
-        className="aria-disabled:cursor-progress aria-disabled:opacity-60"
+        className="mt-1 h-12 tracking-[0.14em] uppercase aria-disabled:cursor-progress aria-disabled:opacity-60"
         onClick={() => {
           void addToCart();
         }}
@@ -176,10 +176,10 @@ export function WishlistProductTileSkeleton({
       aria-hidden="true"
       className={cx("flex animate-pulse flex-col gap-3", className)}
     >
-      <div className="aspect-square rounded-md bg-surface-surface-container" />
-      <div className="h-5 w-3/4 rounded bg-surface-surface-container" />
-      <div className="h-5 w-1/3 rounded bg-surface-surface-container" />
-      <div className="h-12 rounded-md bg-surface-surface-container" />
+      <div className="aspect-[3/4] bg-surface-surface-container" />
+      <div className="h-5 w-3/4 rounded-sm bg-surface-surface-container" />
+      <div className="h-5 w-1/3 rounded-sm bg-surface-surface-container" />
+      <div className="h-12 rounded-sm bg-surface-surface-container" />
     </li>
   );
 }

@@ -29,7 +29,7 @@ function StarIcon({ filled, size }: { filled: boolean; size: number }) {
         fillRule="evenodd"
         clipRule="evenodd"
         d={filled ? STAR_FILLED_PATH : STAR_EMPTY_PATH}
-        fill="#696470"
+        fill="currentColor"
       />
     </svg>
   );
@@ -49,7 +49,7 @@ export function SwProductRating({
   return (
     <div className={cx("flex items-center", className)}>
       <div
-        className="flex items-center gap-1.5"
+        className="flex items-center gap-0.5 text-surface-on-surface"
         role="img"
         aria-label={`${rating} out of 5 stars`}
       >
@@ -62,7 +62,7 @@ export function SwProductRating({
         ))}
       </div>
       {showCount && reviewCount > 0 ? (
-        <span className="ml-1 text-surface-on-surface-variant text-base leading-normal">
+        <span className="ml-2 text-surface-on-surface-variant text-xs tabular-nums leading-normal">
           {`(${reviewCount})`}
         </span>
       ) : null}

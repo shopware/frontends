@@ -1,7 +1,6 @@
 <template>
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    xmlns:xlink="http://www.w3.org/1999/xlink"
     width="552"
     height="383"
     viewBox="0 0 552 383"
@@ -45,7 +44,7 @@
       </g>
     </defs>
     <use
-      xlink:href="#icons-default-placeholder"
+      href="#icons-default-placeholder"
       fill="#758CA3"
       fill-rule="evenodd"
     ></use>

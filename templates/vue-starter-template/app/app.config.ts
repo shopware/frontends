@@ -1,4 +1,7 @@
 export default defineAppConfig({
+  // Shown after the page title and as og:site_name - can be overridden in child layers
+  shopName: "Shopware Frontends Demo Store",
+
   // Prefer build-time UnoCSS; enable only when CMS classes must be generated in the browser.
   unocssRuntime: false,
 

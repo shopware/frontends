@@ -24,9 +24,13 @@ export type SearchResultsProps = {
   languageId: string | null;
 };
 
-const CONTAINER_CLASS = "mx-auto mb-8 w-full max-w-screen-2xl px-4";
+const CONTAINER_CLASS = "mx-auto mb-16 w-full max-w-screen-2xl px-4 md:px-8";
 
-const HEADING_CLASS = "mt-8 mb-8 text-center text-3xl lg:mt-0";
+const HEADING_CLASS =
+  "mt-6 mb-10 lg:mb-16 font-serif text-surface-on-surface text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em]";
+
+const MICRO_LABEL_CLASS =
+  "text-surface-on-surface-variant font-sans text-[0.6875rem] font-medium uppercase tracking-[0.14em]";
 
 export async function SearchResults({
   searchParams,
@@ -49,7 +53,7 @@ export async function SearchResults({
         {trail}
         <div data-testid="search-results-container" className={CONTAINER_CLASS}>
           <h1 className={HEADING_CLASS}>{t("breadcrumbs.search")}</h1>
-          <p className="text-center text-surface-on-surface-variant">
+          <p className="text-surface-on-surface-variant">
             {t("search.emptyTerm")}
           </p>
         </div>
@@ -77,20 +81,28 @@ export async function SearchResults({
     <>
       {trail}
       <div data-testid="search-results-container" className={CONTAINER_CLASS}>
-        <h1 className={HEADING_CLASS}>
-          {total > 0 ? (
-            <>
-              {t("search.resultsHeader")} &quot;<strong>{term}</strong>&quot;
-            </>
-          ) : (
-            t("search.noResults")
-          )}
-        </h1>
+        {total > 0 ? (
+          <header className="mt-6 mb-10 lg:mb-16 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <h1 className="flex flex-col gap-4 min-w-0">
+              <span className={MICRO_LABEL_CLASS}>
+                {t("search.resultsHeader")}
+              </span>
+              <span className="font-serif text-surface-on-surface text-[clamp(2.5rem,7vw,7rem)] leading-[0.9] tracking-[-0.02em] break-words">
+                &ldquo;<strong className="font-normal">{term}</strong>&rdquo;
+              </span>
+            </h1>
+            <p className={`pb-2 tabular-nums ${MICRO_LABEL_CLASS}`}>
+              {t("listing.productCount", { count: total }, total)}
+            </p>
+          </header>
+        ) : (
+          <h1 className={HEADING_CLASS}>{t("search.noResults")}</h1>
+        )}
         {total > 0 || filtersActive ? (
-          <div className="flex flex-col gap-8 lg:flex-row lg:gap-16">
+          <div className="flex flex-col gap-8 lg:flex-row lg:gap-16 xl:gap-24">
             <aside
               aria-label={t("listing.filters")}
-              className="w-full shrink-0 lg:w-72 xl:w-80"
+              className="w-full shrink-0 lg:w-64 xl:w-72"
             >
               <SwProductListingFilters
                 filters={getClientListingFilters(listing.aggregations)}

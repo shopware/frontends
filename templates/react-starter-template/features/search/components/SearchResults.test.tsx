@@ -115,8 +115,9 @@ describe("SearchResults", () => {
     expect(readSalesChannelContext).toHaveBeenCalledWith("language-1");
     expect(html).toContain('data-testid="search-results-container"');
     expect(html).toMatch(
-      /<h1[^>]*>Search Result for(<!-- -->)? &quot;<strong>shirt<\/strong>&quot;<\/h1>/,
+      /<h1[^>]*><span[^>]*>Search Result for<\/span><span[^>]*>“<strong[^>]*>shirt<\/strong>”<\/span><\/h1>/,
     );
+    expect(html).toMatch(/>2 products<\/p>/);
     expect(count(html, "product-box-product-name-link")).toBe(2);
     expect(html).toContain('href="/Linen-Shirt/product-1"');
   });
@@ -223,7 +224,7 @@ describe("SearchResults", () => {
     const html = await render({ locale: "pl-PL" });
 
     expect(html).toMatch(
-      /<h1[^>]*>Wynik wyszukiwania dla(<!-- -->)? &quot;<strong>shirt<\/strong>&quot;<\/h1>/,
+      /<h1[^>]*><span[^>]*>Wynik wyszukiwania dla<\/span><span[^>]*>“<strong[^>]*>shirt<\/strong>”<\/span><\/h1>/,
     );
     expect(html).toMatch(/<span aria-current="page">Wyszukiwanie<\/span>/);
     expect(html).toContain('href="/pl-PL/Linen-Shirt/product-1"');

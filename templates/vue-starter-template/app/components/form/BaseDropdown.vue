@@ -1,11 +1,11 @@
-<script lang="ts" setup>
+<script lang="ts" setup generic="T extends string">
 defineOptions({ inheritAttrs: false });
 
 const { variant = "default" } = defineProps<{
   placeholder?: string;
   options: {
     label: string;
-    value: string;
+    value: T;
   }[];
   id: string;
   invalid?: boolean;
@@ -14,7 +14,7 @@ const { variant = "default" } = defineProps<{
   variant?: "default" | "control";
 }>();
 
-const model = defineModel<string>({
+const model = defineModel<T>({
   required: true,
 });
 

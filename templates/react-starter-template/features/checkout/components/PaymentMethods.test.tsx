@@ -67,9 +67,7 @@ describe("PaymentMethods", () => {
       </ContentLanguageProvider>,
     );
 
-    expect(
-      html.match(/<span class="flex flex-col" lang="en-US">/g),
-    ).toHaveLength(2);
+    expect(html.match(/<span[^>]*lang="en-US">/g)).toHaveLength(2);
     expect(html).toContain(
       '<legend class="sr-only">Zahlungsinformationen</legend>',
     );

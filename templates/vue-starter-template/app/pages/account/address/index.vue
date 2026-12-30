@@ -3,8 +3,8 @@ import { ApiClientError } from "@shopware/api-client";
 
 import type { Schemas } from "#shopware";
 
-const { user, defaultBillingAddressId, defaultShippingAddressId, refreshUser } =
-  useUser();
+const { user, defaultBillingAddressId, defaultShippingAddressId } = useUser();
+const { refreshSessionContext } = useSessionContext();
 const { resolveApiErrors } = useApiErrorsResolver("account_addresses");
 const { pushError } = useNotifications();
 
@@ -32,7 +32,7 @@ async function handleDeleteAddress(addressId: string) {
   try {
     await deleteCustomerAddress(addressId);
     await loadCustomerAddresses();
-    await refreshUser();
+    await refreshSessionContext();
   } catch (error) {
     if (error instanceof ApiClientError) {
       const errors = resolveApiErrors(error.details.errors);
@@ -49,7 +49,7 @@ async function handleSetAsDefaultBillingAddress(addressId: string) {
   try {
     await setDefaultCustomerBillingAddress(addressId);
     await loadCustomerAddresses();
-    await refreshUser();
+    await refreshSessionContext();
   } catch (error) {
     if (error instanceof ApiClientError) {
       const errors = resolveApiErrors(error.details.errors);
@@ -64,7 +64,7 @@ async function handleSetAsDefaultShippingAddress(addressId: string) {
   try {
     await setDefaultCustomerShippingAddress(addressId);
     await loadCustomerAddresses();
-    await refreshUser();
+    await refreshSessionContext();
   } catch (error) {
     if (error instanceof ApiClientError) {
       const errors = resolveApiErrors(error.details.errors);

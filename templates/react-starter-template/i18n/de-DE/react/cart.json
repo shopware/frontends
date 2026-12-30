@@ -13,7 +13,8 @@
       "taxIncluded": "inkl. {rate} % MwSt.",
       "taxExcluded": "zzgl. {rate} % MwSt.",
       "shippingEstimate": "Die Versandkosten sind für eine Lieferung nach {country} berechnet. Die endgültigen Kosten sehen Sie an der Kasse."
-    }
+    },
+    "itemCount": "{count} Artikel"
   },
   "errors": {
     "promotion-not-eligible-not-logged-in": "Bitte melden Sie sich an, um diesen Gutschein einzulösen.",

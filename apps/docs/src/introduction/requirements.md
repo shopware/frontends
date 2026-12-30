@@ -30,6 +30,7 @@ Every development instance / setup template is pre-configured with a public demo
 For an ideal development experience, we recommend using [VSCode](https://code.visualstudio.com/download) with the following extensions
 
 - Vue Language Features (`Vue.volar`)
+- TypeScript (Native Preview) (`TypeScriptTeam.native-preview`), with `"typescript.experimental.useTsgo": true` and `"js/ts.contentMappers.enabled": true`, so the editor checks `.vue` files with TypeScript 7 and `@vue/content-mapper`, like `pnpm typecheck`
 - Oxc - Code Formatter and linter (`oxc.oxc-vscode`)
 - TS and JS Language Features (`vscode.typescript-language-features`)
 
@@ -45,11 +46,13 @@ Supported versions:
 
 - **v22.22.3** or newer
 - **v24.15** or newer
-- **v26** or newer
+- **v26.15.1** or newer (Active LTS, used in our CI)
 
-The floor comes from Nuxt 4.6. Node v18 and v20 are end of life and no longer
-supported. Each template declares its own range in `package.json`, and its
-manifest entry repeats it in the `node` field.
+The v22 and v24 floors come from Nuxt 4.6. The v26 floor is the release with the
+[security fix for `JSON.parse`](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability).
+Node v18 and v20 are end of life and no longer supported. Each template
+declares its own range in `package.json`, and its manifest entry repeats it in
+the `node` field.
 
 :::tip
 Use [Node Version Manager](https://github.com/nvm-sh/nvm) to manage a Node.js version locally.

@@ -26,6 +26,7 @@ export type SwVariantConfiguratorOptionsProps = {
   parentId?: string;
   optionIds: string[];
   optionGroups: SwVariantOptionGroup[];
+  swatches?: Record<string, string>;
   urlPrefix: string;
   translations?: CmsTranslations;
   allowRedirect?: boolean;
@@ -96,6 +97,7 @@ export function SwVariantConfiguratorOptions({
   parentId,
   optionIds,
   optionGroups,
+  swatches = {},
   urlPrefix,
   translations: translationsInput,
   allowRedirect = true,
@@ -251,10 +253,10 @@ export function SwVariantConfiguratorOptions({
       style={style}
     >
       {isResolving ? (
-        <div className="absolute inset-0 flex items-center justify-center z-10 bg-white/75">
+        <div className="absolute inset-0 flex items-center justify-center z-10 bg-surface-surface/75">
           <SpinnerIcon
             data-testid="loading"
-            className="h-15 w-15 animate-spin text-gray-500"
+            className="h-8 w-8 animate-spin text-surface-on-surface"
           />
         </div>
       ) : null}
@@ -265,28 +267,48 @@ export function SwVariantConfiguratorOptions({
           </p>
           <div aria-busy={isResolving || undefined}>
             {optionGroups.map((optionGroup) => (
-              <div key={optionGroup.id} className="mt-6">
-                <div className="text-sm text-gray-900 font-medium">
-                  {optionGroup.name}
+              <div key={optionGroup.id} className="mt-6 first:mt-0">
+                <div className="flex items-baseline gap-2 text-[0.6875rem] font-medium uppercase tracking-[0.14em]">
+                  <span className="text-surface-on-surface-variant">
+                    {optionGroup.name}
+                  </span>
+                  <span aria-hidden="true" className="text-surface-on-surface">
+                    {
+                      optionGroup.options.find((option) =>
+                        isOptionSelected(optionGroup.id, option.id),
+                      )?.name
+                    }
+                  </span>
                 </div>
-                <fieldset className="mt-4 flex-1" aria-describedby={hintId}>
+                <fieldset className="mt-3 flex-1" aria-describedby={hintId}>
                   <legend className="sr-only">
                     {translations.product.chooseA} {optionGroup.name}
                   </legend>
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-2">
                     {optionGroup.options.map((option) => {
                       const isSelected = isOptionSelected(
                         optionGroup.id,
                         option.id,
                       );
+                      const swatch = swatches[option.id];
                       return (
                         <label
                           key={option.id}
                           data-testid="product-variant"
                           data-selected={isSelected}
+                          title={swatch ? option.name : undefined}
                           className={cx(
-                            "group relative border rounded-md py-3 px-4 flex items-center justify-center text-sm font-medium uppercase hover:bg-gray-50 sm:flex-1 bg-white shadow-xs text-gray-900 cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-primary has-[:focus-visible]:ring-offset-2",
-                            isSelected && "border-[3px] border-brand-primary",
+                            "group relative flex items-center justify-center cursor-pointer border motion-safe:transition-colors motion-safe:duration-300 ease-editorial has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-outline-outline-focus",
+                            swatch
+                              ? "w-10 h-10 rounded-full p-[3px]"
+                              : "min-w-12 h-12 px-3 rounded-sm text-xs font-medium uppercase tracking-[0.08em]",
+                            isSelected
+                              ? swatch
+                                ? "border-brand-primary"
+                                : "border-brand-primary bg-brand-primary text-brand-on-primary"
+                              : swatch
+                                ? "border-transparent hover:border-outline-outline"
+                                : "border-outline-outline bg-surface-surface text-surface-on-surface hover:border-surface-on-surface",
                           )}
                         >
                           <input
@@ -321,9 +343,17 @@ export function SwVariantConfiguratorOptions({
                               commitSelection(optionGroup, option.id);
                             }}
                           />
+                          {swatch ? (
+                            <span
+                              aria-hidden="true"
+                              className="block w-full h-full rounded-full border border-overlay-dark-low"
+                              style={{ backgroundColor: swatch }}
+                            />
+                          ) : null}
                           <p
                             id={`${option.id}-choice-label`}
                             data-testid="product-variant-text"
+                            className={swatch ? "sr-only" : undefined}
                           >
                             {option.name}
                           </p>

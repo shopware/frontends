@@ -14,7 +14,7 @@
     "test:watch": "vitest"
   },
   "engines": {
-    "node": "^24.11.0 || >=26.0.0"
+    "node": "^24.11.0 || >=26.15.1"
   },
   "dependencies": {
     "@shopware/api-client": "canary",

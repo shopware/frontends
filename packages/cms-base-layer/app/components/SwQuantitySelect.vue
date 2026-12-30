@@ -48,6 +48,13 @@ const {
 const generatedId = useId();
 const inputId = computed(() => propId || generatedId);
 
+// An emptied number input reports "", which `v-model` would store in a
+// number. Keep the last number instead.
+function onQuantityInput(event: Event) {
+  const value = (event.target as HTMLInputElement).valueAsNumber;
+  if (!Number.isNaN(value)) quantity.value = value;
+}
+
 function increaseQty() {
   quantity.value++;
 }
@@ -86,7 +93,8 @@ const sizeClasses = {
 
       <input
         :id="inputId"
-        v-model="quantity"
+        :value="quantity"
+        @input="onQuantityInput"
         type="number"
         :min="min"
         :max="max"

@@ -3,6 +3,8 @@ packages:
   - "packages/*"
   - "templates/*"
   - "examples/*"
+  # Type-checks the amazon-pay module with TypeScript 7.1 (see its tsconfig.module.json).
+  - "examples/amazon-pay-button-example/playground"
 
 # Reduciing the risk of installing fresh compromised packages before detected
 minimumReleaseAge: 4320 ## 3 days
@@ -10,6 +12,14 @@ minimumReleaseAgeExclude:
   - "@shopware/*"
   # security fix for GHSA-ghv9-86vm-4v8m, published less than 3 days ago
   - "cross-spawn@7.1.0"
+  # Temporary: @vue/content-mapper 4.0.0-alpha.20 was published on
+  # 2026-12-26T18:30Z. Remove this entry once it is 3 days old (from
+  # 2026-12-29 18:30 UTC).
+  - "@vue/content-mapper@4.0.0-alpha.20"
+  # Temporary: node-forge 1.5.0 is a security fix (GHSA-9qhm-wq3j-j774 and
+  # others) published on 2026-12-27T18:29Z. Remove this entry once it is 3 days
+  # old (from 2026-12-30 18:30 UTC).
+  - "node-forge@1.5.0"
 
 overrides:
   "@vercel/blob>undici": "^6.29.1"
@@ -20,6 +30,13 @@ overrides:
   "@vueuse/shared": 15.0.0
   "@vueuse/metadata": 15.0.0
   "@vueuse/integrations": 15.0.0
+  # 0.0.21 (pinned by @vueuse/core) clashes with TypeScript 7.1's lib.dom
+  # (TS2300 on BluetoothServiceUUID); 0.0.22 adds a TS 7.1 variant.
+  "@types/web-bluetooth": 0.0.22
+  # Type-checking runs on TypeScript 7.1 + @vue/content-mapper. vue-tsc is only
+  # an optional peer of mkdist and vite-plugin-checker; this keeps it out of
+  # the lockfile entirely.
+  vue-tsc: "-"
   vue: 3.5.46
   "@vue/compiler-core": 3.5.46
   "@vue/compiler-dom": 3.5.46
@@ -35,7 +52,7 @@ overrides:
   "sharp@<0.35.5": 0.35.5
   "astro@<7.4.7": 7.4.7
   "tinypool@<2.1.2": 2.1.2
-  "postcss-selector-parser@<7.1.6": 7.1.6
+  "postcss-selector-parser@<7.1.8": 7.1.8
   "undici@>=7.0.0 <7.30.1": 7.30.1
   "undici@>=8.0.0 <8.12.2": 8.12.3
   "fast-uri@<3.1.9": 3.1.9
@@ -50,15 +67,21 @@ overrides:
   "@intlify/core-base@<11.4.22": 11.4.22
   "@intlify/shared@<11.4.22": 11.4.22
   "seroval@<1.6.11": 1.6.12
-  "node-forge": 1.4.4
+  "node-forge": 1.5.0
   "follow-redirects": 1.16.2
-  "minimatch": 11.0.10
+  "minimatch": 11.0.28
   "glob": 14.0.6
   "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
-  "tar@<8.0.2": 8.0.2
+  "tar@<8.2.1": 8.2.2
   "ws@>=8.0.0 <8.23.0": 8.23.1
   "terser@>=5.0.0 <5.51.3": 5.51.4
   "css-what@<8.1.0": 8.1.0
+  "css-select@<7.0.0": 7.0.0
+  "domutils@<4.1.0": 4.1.2
+  "parse5@>=7.0.0 <8.1.1": 8.1.1
+  "koa@<3.3.1": 3.3.1
+  "semver@<5.7.3": 5.7.3
+  "semver@>=6.0.0 <6.3.2": 6.3.2
 
 peerDependencyRules:
   ignoreMissing:

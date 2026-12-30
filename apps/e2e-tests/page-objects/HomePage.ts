@@ -10,6 +10,9 @@ export class HomePage {
   readonly signedIn: Locator;
   readonly myAccountLink: Locator;
   readonly suggestResultLink: Locator;
+  readonly suggestBox: Locator;
+  readonly suggestLinks: Locator;
+  readonly suggestImages: Locator;
   readonly navigationLinks: Locator;
   readonly content: Locator;
 
@@ -25,6 +28,9 @@ export class HomePage {
     this.suggestResultLink = page.getByTestId(
       "layout-search-result-box-more-link",
     );
+    this.suggestBox = page.getByTestId("layout-search-result-box");
+    this.suggestLinks = page.getByTestId("layout-search-suggest-link");
+    this.suggestImages = page.getByTestId("layout-search-suggest-image");
     this.navigationLinks = page.getByTestId("header-navigation-link");
     this.content = page.locator("body");
   }
@@ -154,12 +160,15 @@ export class HomePage {
     await this.suggestResultLink.click();
   }
 
-  private async fillSearchPhrase(phrase: string) {
-    const resultBox = this.page.getByTestId("layout-search-result-box");
+  async openSuggestions(phrase: string) {
+    await this.fillSearchPhrase(phrase);
+    await this.suggestLinks.first().waitFor({ state: "visible" });
+  }
 
+  private async fillSearchPhrase(phrase: string) {
     await expect(async () => {
       await this.searchBar.fill(phrase, { timeout: 5000 });
-      await resultBox.waitFor({ state: "visible", timeout: 5000 });
+      await this.suggestBox.waitFor({ state: "visible", timeout: 5000 });
     }).toPass({ intervals: [500, 1000, 2000], timeout: 45000 });
   }
 

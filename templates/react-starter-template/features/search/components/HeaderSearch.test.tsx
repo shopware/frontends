@@ -37,7 +37,7 @@ describe("HeaderSearch", () => {
   it("renders a labelled search input with the e2e test id inside a search landmark", async () => {
     const html = await render({ className: "w-full" });
 
-    expect(html).toMatch(/^<search class="relative w-full">/);
+    expect(html).toMatch(/^<search class="[^"]*\bw-full\b[^"]*">/);
     const form = tag(html, /<form[^>]*>/);
     expect(form).toContain('method="get"');
     expect(form).toContain('action="/search"');
@@ -70,22 +70,6 @@ describe("HeaderSearch", () => {
 
     expect(tag(html, /<input[^>]*>/)).toContain('value="shirt"');
     expect(html).not.toContain("layout-search-result-box");
-  });
-
-  it("renders a sand pill with the search icon on the left and an ink focus edge", async () => {
-    const html = await render();
-
-    const input = tag(html, /<input[^>]*>/);
-    expect(input).toContain("rounded-full");
-    expect(input).toContain("border-transparent");
-    expect(input).toContain("bg-shell-sand");
-    expect(input).toContain("pl-11");
-    expect(input).toContain("focus-visible:border-shell-ink");
-    expect(input).toContain("focus-visible:ring-shell-ink");
-
-    const icon = tag(html, /<svg[^>]*>/);
-    expect(icon).toContain("left-4");
-    expect(icon).not.toContain("right-");
   });
 
   it("submits to the prefixed search page with the Polish label and placeholder under the pl-PL provider", async () => {

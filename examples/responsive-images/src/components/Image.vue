@@ -18,7 +18,7 @@ const srcset = coverMedia?.thumbnails
 </script>
 <template>
   <img
-    :srcSet="srcset"
+    :srcset="srcset"
     :src="coverMedia?.url"
     :alt="coverMedia?.alt"
     :title="coverMedia?.title"
