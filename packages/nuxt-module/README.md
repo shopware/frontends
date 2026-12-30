@@ -17,27 +17,28 @@ If you want to use these packages with a different Vue.js framework, see [the gu
 
 ## Setup
 
-Install npm package:
+Install the npm packages:
 
 ```bash
 # Using pnpm
-pnpm add -D @shopware/nuxt-module
+pnpm add -D @shopware/nuxt-module @shopware/composables
 
 # Using yarn
-yarn add --dev @shopware/nuxt-module
+yarn add --dev @shopware/nuxt-module @shopware/composables
 
 # Using npm
-npm i @shopware/nuxt-module --save-dev
+npm i @shopware/nuxt-module @shopware/composables --save-dev
 ```
 
-Then, register the module by editing `nuxt.config.js` or (`.ts`) file (by extending `modules` array):
+Then extend the composables layer and register the module in your `nuxt.config.ts`:
 
 ```js
 /* nuxt.config.ts */
 
 export default defineNuxtConfig({
   /* ... */
-  modules: [, /* ... */ "@shopware/nuxt-module"],
+  extends: ["@shopware/composables/nuxt-layer"],
+  modules: ["@shopware/nuxt-module"],
   // set the module config
   shopware: {
     // connect to your Shopware 6 API instance
@@ -86,7 +87,7 @@ All composable functions are fully typed with TypeScript and they are registed g
 
 ## 📦 Advanced packaging
 
-Internally, the module uses [API Client](https://npmjs.com/package/@shopware/api-client) and [Composables](https://npmjs.com/package/@shopware/composables) packages, configured together to make everything working well. If you need to check how it's working on a different version of one of them, install a package locally in your project (to be installed and available in project's `package.json` file), then the Nuxt module will use yours. Keep in mind that the different configuration may lead to unexpected behavior.
+Internally, the module uses the [API Client](https://npmjs.com/package/@shopware/api-client) and [Composables](https://npmjs.com/package/@shopware/composables) packages. The composables come from the version in your project. The API Client and its types come with the module. To try another version of it, set it in the `overrides` of your package manager. Keep in mind that a different combination may not work as expected.
 
 ## API Default Headers
 
