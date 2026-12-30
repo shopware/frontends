@@ -420,6 +420,8 @@ async function loadMainNavigation() {
 
 Set a header to `""` to leave a default header out of one request. Example: `headers: { "sw-context-token": "" }`. Header names match case-insensitively. A response to a request that drops `sw-context-token` this way never changes the client's token.
 
+A late response cannot bring an old session back either: the client ignores a `sw-context-token` that only repeats the token it had when the request was sent.
+
 ### Uploading files (`multipart/form-data`) and other binary bodies
 
 Some endpoints accept binary uploads sent as `multipart/form-data` - for example the Admin API `uploadV2 post /_action/media/upload`. For these requests, build a [`FormData`](https://developer.mozilla.org/en-US/docs/Web/API/FormData) instance and pass it as `body`:

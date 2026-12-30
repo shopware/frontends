@@ -129,6 +129,32 @@ describe("useCart", () => {
     },
   );
 
+  it.each(["read", "write"])(
+    "keeps the new cart when a %s from before a logout answers late",
+    async (kind) => {
+      const session = injections.apiClient.defaultHeaders as Record<
+        string,
+        string
+      >;
+      const late = Promise.withResolvers<{ data: { token: string } }>();
+      injections.apiClient.invoke.mockReturnValueOnce(late.promise);
+      session["sw-context-token"] = "customer";
+      const call =
+        kind === "read" ? vm.refreshCart() : vm.addProduct({ id: "product" });
+
+      session["sw-context-token"] = "guest";
+      injections.apiClient.invoke.mockResolvedValueOnce({
+        data: { token: "guest" },
+      });
+      await vm.refreshCart();
+      late.resolve({ data: { token: "customer" } });
+
+      expect((await call).token).toBe("guest");
+      expect(vm.cart?.token).toBe("guest");
+      delete session["sw-context-token"];
+    },
+  );
+
   it("keeps a given cart when an older read answers late", async () => {
     const oldRead = Promise.withResolvers<{ data: { token: string } }>();
     injections.apiClient.invoke.mockReturnValueOnce(oldRead.promise);

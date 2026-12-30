@@ -122,8 +122,14 @@ export function useCartFunction(): UseCartReturn {
   ): Promise<Schemas["Cart"]> {
     const sent = ++lastSent;
     const { data } = await request;
-    // For example a guest's cart that arrives after the customer's cart.
-    if (isRead && sent < lastStored) return _storeCart.value;
+    const sessionToken = apiClient.defaultHeaders["sw-context-token"];
+    // An answer from before a login or logout, or an older read.
+    if (
+      (sessionToken && data.token && data.token !== sessionToken) ||
+      (isRead && sent < lastStored)
+    ) {
+      return _storeCart.value;
+    }
     lastStored = Math.max(lastStored, sent);
     _storeCart.value = data;
     setCartErrors(data);
