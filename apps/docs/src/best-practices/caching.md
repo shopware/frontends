@@ -350,7 +350,7 @@ The frontend layers stop at producing cacheable requests. Whether a GET response
 
 This is where `cacheableReads` pays off. GET reads with a stable `_criteria` URL are cacheable. The backend or proxy handles `Cache-Control`, cache tags, `sw-cache-hash` and invalidation.
 
-`@shopware/api-client` does none of that. It forwards the Store API headers. It takes the context token from non-public responses. It ignores that token on public responses. It also ignores it on responses to a request with an empty `sw-context-token`, which `invokeRead` sends for its GETs. A late response that repeats an older token does not replace a newer one.
+`@shopware/api-client` does none of that. It forwards the Store API headers. It takes the context token from non-public responses. It ignores that token on public responses. It also ignores it on responses to a request with an empty `sw-context-token`, which `invokeRead` sends for its GETs. A late response that only repeats the token the client had when it sent the request does not replace a newer one.
 
 Shopware marks cacheable routes with the `_httpCache` attribute. `CacheResponseSubscriber` then sends a public `Cache-Control` header. The default is `public, max-age=0, s-maxage=1800, stale-while-revalidate=86400, stale-if-error=7200`. Other routes get `no-cache, private`. The backend also sends `sw-language-id`, `sw-currency-id` and `sw-cache-hash`, and adds them to `Vary`. Invalidation uses Shopware's cache tags. See the [HTTP cache concept](https://developer.shopware.com/docs/concepts/framework/http_cache.html) and the [Store API cache strategy](https://developer.shopware.com/docs/resources/references/adr/2025-09-15-store-api-cache-strategy.html) for the full model.
 

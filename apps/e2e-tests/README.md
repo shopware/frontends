@@ -108,11 +108,10 @@ gh workflow run e2e-starter-template.yml --ref <branch> -f base_url=<url>
 
 With `base_url` the workflow skips building and starting the starter. Add `-f grep_invert=@writes-` when the storefront talks to a backend you do not own. A dispatch from a branch other than `main` does not notify Slack when it fails.
 
-`react-starter-template` has no scheduled run; point `BASE_E2E_URL` or the workflow's `base_url` at it. Two specs still fail there, and a third fails now and then:
+`react-starter-template` has no scheduled run; point `BASE_E2E_URL` or the workflow's `base_url` at it. Two specs still fail there:
 
 - `navigation/error-page.spec.ts`: the maintenance page. The spec mocks the browser's `/store-api/**`, and React renders that page on the server.
 - `platform/sitemap.spec.ts` needs the backend setup #2919 documents.
-- `platform/personal-data-isolation.spec.ts`: a cart response that arrives after login can restore the anonymous session (#2944).
 
 #2914 to #2922 track the rest of the work to run one suite against any storefront.
 

@@ -98,7 +98,8 @@ function isPubliclyCacheableResponse(
 }
 
 const ANONYMOUS_REQUEST = Symbol("anonymousRequest");
-const TOKEN_WHEN_SENT = Symbol("tokenWhenSent");
+// The client's own token, not one that a single request sets.
+const CLIENT_TOKEN_WHEN_SENT = Symbol("clientTokenWhenSent");
 
 // asks the merge itself, so it matches the headers that go out
 function hasEmptyContextToken(headers: RequestHeaders | undefined): boolean {
@@ -159,15 +160,14 @@ export function createAPIClient<
         if (ANONYMOUS_REQUEST in context.options) {
           return;
         }
-        const { [TOKEN_WHEN_SENT]: tokenWhenSent } = context.options as {
-          [TOKEN_WHEN_SENT]?: string;
-        };
+        const { [CLIENT_TOKEN_WHEN_SENT]: clientTokenWhenSent } =
+          context.options as { [CLIENT_TOKEN_WHEN_SENT]?: string };
         const newContextToken =
           context.response.headers.get("sw-context-token");
         // A late response repeats the token from before a login or logout.
         if (
           newContextToken !== null &&
-          newContextToken !== tokenWhenSent &&
+          newContextToken !== clientTokenWhenSent &&
           newContextToken !== defaultHeaders["sw-context-token"]
         ) {
           defaultHeaders["sw-context-token"] = newContextToken;
@@ -242,6 +242,11 @@ export function createAPIClient<
       currentParams.body,
     );
 
+    const { "sw-context-token": clientTokenWhenSent } = mergeRequestHeaders(
+      undefined,
+      defaultHeaders,
+    );
+
     // armed last, so nothing between here and the `finally` can leave the
     // timer running
     const releaseTimeout = mergeSignalWithTimeout(fetchOptions, clientTimeout);
@@ -255,8 +260,8 @@ export function createAPIClient<
         body: currentParams.body,
         headers: mergedHeaders as HeadersInit,
         query: currentParams.query,
-        ...(defaultHeaders["sw-context-token"] && {
-          [TOKEN_WHEN_SENT]: defaultHeaders["sw-context-token"],
+        ...(clientTokenWhenSent && {
+          [CLIENT_TOKEN_WHEN_SENT]: clientTokenWhenSent,
         }),
         ...(hasEmptyContextToken(currentParams.headers) && {
           [ANONYMOUS_REQUEST]: true,

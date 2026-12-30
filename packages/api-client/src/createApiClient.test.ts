@@ -451,46 +451,77 @@ describe("createAPIClient", () => {
     expect(client.defaultHeaders["sw-context-token"]).toEqual("login-token");
   });
 
-  it("should NOT go back to the old token when a response arrives after a login", async () => {
-    const cartReleased = Promise.withResolvers<void>();
-    const app = createApp()
-      .use(
-        "/checkout/cart",
-        eventHandler(async (event) => {
-          const { "sw-context-token": sentToken } = getHeaders(event);
-          await cartReleased.promise;
-          setHeader(event, "sw-context-token", String(sentToken));
-          return {};
-        }),
-      )
-      .use(
-        "/account/login",
-        eventHandler(async (event) => {
-          setHeader(event, "sw-context-token", "login-token");
-          return {};
-        }),
-      );
+  it.each([
+    {
+      name: "a login",
+      route: "/account/login",
+      operation: "loginCustomer post /account/login",
+      token: { contextToken: "old-token" },
+    },
+    {
+      name: "a logout",
+      route: "/account/logout",
+      operation: "logoutCustomer post /account/logout",
+      token: { contextToken: "old-token" },
+    },
+    {
+      name: "a login with a default header in another casing",
+      route: "/account/login",
+      operation: "loginCustomer post /account/login",
+      token: { defaultHeaders: { "Sw-Context-Token": "old-token" } },
+    },
+  ] as const)(
+    "should NOT go back to the old token when a response arrives after $name",
+    async ({ route, operation, token }) => {
+      const cartReleased = Promise.withResolvers<void>();
+      const contextTokens: (string | undefined)[] = [];
+      const app = createApp()
+        .use(
+          "/checkout/cart",
+          eventHandler(async (event) => {
+            const { "sw-context-token": sentToken } = getHeaders(event);
+            await cartReleased.promise;
+            setHeader(event, "sw-context-token", String(sentToken));
+            return {};
+          }),
+        )
+        .use(
+          route,
+          eventHandler(async (event) => {
+            setHeader(event, "sw-context-token", "new-token");
+            return {};
+          }),
+        )
+        .use(
+          "/context",
+          eventHandler(async (event) => {
+            contextTokens.push(getHeaders(event)["sw-context-token"]);
+            return {};
+          }),
+        );
 
-    const baseURL = await createPortAndGetUrl(app);
-    const contextChangedMock = vi.fn().mockImplementation(() => {});
+      const baseURL = await createPortAndGetUrl(app);
+      const contextChangedMock = vi.fn().mockImplementation(() => {});
 
-    const client = createAPIClient<operations>({
-      accessToken: "123",
-      contextToken: "guest-token",
-      baseURL,
-    });
-    client.hook("onContextChanged", contextChangedMock);
+      const client = createAPIClient<operations>({
+        accessToken: "123",
+        ...token,
+        baseURL,
+      });
+      client.hook("onContextChanged", contextChangedMock);
 
-    const cart = client.invoke("readCart get /checkout/cart");
-    await client.invoke("loginCustomer post /account/login", {
-      body: { username: "user", password: "pass" },
-    });
-    cartReleased.resolve();
-    await cart;
+      const cart = client.invoke("readCart get /checkout/cart");
+      await client.invoke(operation, {
+        body: { username: "test", password: "test" },
+      });
+      cartReleased.resolve();
+      await cart;
+      await client.invoke("readContext get /context");
 
-    expect(contextChangedMock.mock.calls).toEqual([["login-token"]]);
-    expect(client.defaultHeaders["sw-context-token"]).toEqual("login-token");
-  });
+      expect(contextChangedMock.mock.calls).toEqual([["new-token"]]);
+      expect(contextTokens).toEqual(["new-token"]);
+    },
+  );
 
   it("should adopt the sw-context-token that a request sets itself", async () => {
     const app = createApp().use(
