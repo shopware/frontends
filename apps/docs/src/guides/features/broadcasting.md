@@ -25,7 +25,7 @@ This composable sends every cart and session response of the API client to the o
 
 ```ts [useBroadcastChannelSync.ts]
 import { useBroadcastChannel } from "@vueuse/core";
-import { watch } from "vue";
+import { onScopeDispose, watch } from "vue";
 
 import { useCart, useSessionContext, useShopwareContext } from "#imports";
 import type { Schemas } from "#shopware";
@@ -42,8 +42,10 @@ export function useBroadcastChannelSync() {
   });
 
   // Send every cart and session response to the other tabs.
-  apiClient.hook("onSuccessResponse", (response) => {
+  const stopSending = apiClient.hook("onSuccessResponse", (response) => {
     const state = response._data as SharedState | undefined;
+    // Skip a late response from before a login or logout.
+    if (state?.token !== apiClient.defaultHeaders["sw-context-token"]) return;
     if (
       state?.apiAlias === "cart" ||
       state?.apiAlias === "sales_channel_context"
@@ -51,12 +53,13 @@ export function useBroadcastChannelSync() {
       post(state);
     }
   });
+  onScopeDispose(stopSending);
 
   // Show what another tab has sent.
   watch(data, (state) => {
     if (state?.apiAlias === "cart") {
       refreshCart(state);
-    } else if (state?.apiAlias === "sales_channel_context") {
+    } else if (state?.apiAlias === "sales_channel_context" && state.token) {
       // A login or logout in the other tab has changed the token.
       apiClient.defaultHeaders["sw-context-token"] = state.token;
       setContext(state);
@@ -67,9 +70,9 @@ export function useBroadcastChannelSync() {
 
 <!-- /automd -->
 
-To use it in a Nuxt project:
+To use it in a Nuxt project with the [Nuxt module](../../packages/nuxt-module.html):
 
-1. Add `@vueuse/core` to your dependencies.
+1. Add `@vueuse/core` to your dependencies, if it is not there yet.
 2. Save the code as `app/composables/useBroadcastChannelSync.ts`.
 3. Call `useBroadcastChannelSync()` once, in `app.vue`.
 
