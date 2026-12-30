@@ -102,6 +102,33 @@ describe("useCart", () => {
     expect(vm.totalPrice).toBe(16.11);
   });
 
+  it.each([
+    { sent: ["read", "read"], answered: [1, 0], shown: 1 },
+    { sent: ["read", "write"], answered: [1, 0], shown: 1 },
+    { sent: ["read", "read"], answered: [0, 1], shown: 1 },
+    { sent: ["write", "read"], answered: [1, 0], shown: 0 },
+  ])(
+    "shows cart $shown when $sent are answered in the order $answered",
+    async ({ sent, answered, shown }) => {
+      const answers = sent.map(() =>
+        Promise.withResolvers<{ data: { token: string } }>(),
+      );
+      for (const { promise } of answers) {
+        injections.apiClient.invoke.mockReturnValueOnce(promise);
+      }
+
+      const calls = sent.map((kind) =>
+        kind === "read" ? vm.refreshCart() : vm.addProduct({ id: "product" }),
+      );
+      for (const index of answered) {
+        answers[index]?.resolve({ data: { token: `cart-${index}` } });
+        await calls[index];
+      }
+
+      expect(vm.cart?.token).toBe(`cart-${shown}`);
+    },
+  );
+
   it("add set of products", async () => {
     await vm.addProducts(itemsMock.items);
     expect(injections.apiClient.invoke).toHaveBeenCalledWith(
