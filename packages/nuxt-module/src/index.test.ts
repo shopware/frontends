@@ -85,10 +85,12 @@ describe("@shopware/nuxt-module", () => {
 
     await setup({}, createNuxtMock("/tmp/test-project"));
 
+    expect(addTypeTemplateMock).toHaveBeenCalledTimes(1);
     const [template, context] = addTypeTemplateMock.mock.calls[0] as [
-      { getContents: () => string },
+      { filename: string; getContents: () => string },
       Record<string, boolean>,
     ];
+    expect(template.filename).toBe("shopware.d.ts");
     expect(template.getContents()).toContain(
       '/// <reference path="/mocked-module-dir/../shopware.d.ts" />',
     );

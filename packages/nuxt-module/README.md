@@ -87,7 +87,7 @@ All composable functions are fully typed with TypeScript and they are registed g
 
 ## 📦 Advanced packaging
 
-Internally, the module uses [API Client](https://npmjs.com/package/@shopware/api-client) and [Composables](https://npmjs.com/package/@shopware/composables) packages, configured together to make everything working well. If you need to check how it's working on a different version of one of them, install a package locally in your project (to be installed and available in project's `package.json` file), then the Nuxt module will use yours. Keep in mind that the different configuration may lead to unexpected behavior.
+Internally, the module uses the [API Client](https://npmjs.com/package/@shopware/api-client) and [Composables](https://npmjs.com/package/@shopware/composables) packages. The composables come from the version in your project. The API Client and its types come with the module. To try another version of it, set it in the `overrides` of your package manager. Keep in mind that a different combination may not work as expected.
 
 ## API Default Headers
 
