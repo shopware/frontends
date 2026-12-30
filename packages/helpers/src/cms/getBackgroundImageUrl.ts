@@ -4,13 +4,15 @@ function roundUp(num: number) {
 }
 
 const getUrlFromBackgroundImage = (url: string) => {
-  const regex = /(?:\(['"]?)(.*?)(?:['"]?\))/;
+  // Only a quoted URL can contain parentheses, e.g. "image_(1).jpg", which is how
+  // Shopware names a file when the name is already taken.
+  const regex = /url\((['"]?)(.*?)\1\)/;
   if (url.length > 1000) {
     throw new Error("Url is too long");
   }
-  const match = url.match(regex);
+  const [, , imageUrl = url] = url.match(regex) ?? [];
 
-  return !match ? url : match[1];
+  return imageUrl;
 };
 
 export type BackgroundImageOptions = {
@@ -36,7 +38,9 @@ export function getBackgroundImageUrl<
       ? `width=${roundUp(width > 1920 ? 1900 : width)}`
       : `height=${roundUp(height > 1920 ? 1900 : height)}`;
 
-  let srcPath = `${backgroundImage}?${biggestParam}&fit=crop,smart`;
+  // Shopware appends "?ts=<timestamp>" to media URLs
+  const separator = backgroundImage.includes("?") ? "&" : "?";
+  let srcPath = `${backgroundImage}${separator}${biggestParam}&fit=crop,smart`;
 
   if (options?.format) {
     srcPath += `&format=${options.format}`;
