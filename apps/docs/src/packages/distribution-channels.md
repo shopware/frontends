@@ -62,7 +62,7 @@ Production and any normal app development. This is the default and the only chan
 
 ## Canary
 
-Snapshot pre-releases published to npm under the `canary` dist-tag automatically on every push to `main` by the `publish-canary` job, except for the release commit `chore: next version release`. It publishes only when a changeset is pending. Every package then gets the same snapshot version, so the `canary` tags always fit together.
+Snapshot pre-releases published to npm under the `canary` dist-tag automatically on every push to `main` by the `publish-canary` job, except for the release commit `chore: next version release`. It publishes only when a changeset is pending. Every package then gets the same snapshot version, so the `canary` tags fit together. npm lists new versions some minutes after the upload, so the tags can differ for a short time. If a publish fails, the job tries once more after 10 minutes.
 
 The job runs:
 
