@@ -9,6 +9,7 @@
     "product-out-of-stock": "The product {name} is not available any more",
     "purchase-steps-quantity": "The product {name} is not available in this quantity. The quantity was changed to {quantity}",
     "min-order-quantity": "The quantity of product {name} did not meet the minimum order quantity threshold. The quantity has automatically been increased to {quantity}.",
+    "bundle-insufficient-stock": "{bundleName} could not be added to cart because not all of its products are available in the requested quantity.",
     "shipping-method-blocked": "The shipping method {name} is blocked for your current shopping cart.",
     "shipping-method-changed": "{oldShippingMethodName} shipping is not available for your current cart, the shipping was changed to {newShippingMethodName}.",
     "payment-method-blocked": "The payment method {name} is blocked for your current shopping cart.",

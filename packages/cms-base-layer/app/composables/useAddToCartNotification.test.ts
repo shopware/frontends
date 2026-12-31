@@ -90,6 +90,25 @@ describe("useAddToCartNotification", () => {
     expect(mocks.pushSuccess).not.toHaveBeenCalled();
   });
 
+  it("shows only the reason when a bundle is short of stock", async () => {
+    const { addWithNotification } = useAddToCartNotification();
+    const bundle = { id: "bundle", name: "Outfit" } as Schemas["Product"];
+
+    await addWithNotification(bundle, async () => {
+      mocks.cartErrors.push({
+        key: "bundle-insufficient-stock-bundle",
+        messageKey: "bundle-insufficient-stock",
+        bundleName: "Outfit",
+      });
+      return cart;
+    });
+
+    expect(mocks.pushError).toHaveBeenCalledExactlyOnceWith(
+      "Outfit could not be added to cart because not all of its products are available in the requested quantity.",
+    );
+    expect(mocks.pushSuccess).not.toHaveBeenCalled();
+  });
+
   it("does not show errors left from an earlier cart change", async () => {
     mocks.cartErrors.push({
       key: "product-stock-reachedother",

@@ -37,6 +37,8 @@ const defaultTranslations: Translations = {
       "The product {name} is not available in this quantity. The quantity was changed to {quantity}",
     "min-order-quantity":
       "The quantity of product {name} did not meet the minimum order quantity threshold. The quantity has automatically been increased to {quantity}.",
+    "bundle-insufficient-stock":
+      "{bundleName} could not be added to cart because not all of its products are available in the requested quantity.",
   },
 };
 

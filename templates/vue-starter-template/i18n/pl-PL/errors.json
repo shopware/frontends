@@ -9,6 +9,7 @@
     "product-out-of-stock": "Produkt {name} nie jest już dostępny",
     "purchase-steps-quantity": "Produkt {name} nie jest dostępny w żądanej ilości. Ilość została zmieniona na {quantity}.",
     "min-order-quantity": "Liczba produktów {name} nie osiągnęła minimalnej ilości zamówienia. Ilość została automatycznie zwiększona do {quantity}.",
+    "bundle-insufficient-stock": "Nie można dodać {bundleName} do koszyka, ponieważ nie wszystkie produkty z zestawu są dostępne w żądanej ilości.",
     "shipping-method-blocked": "Metoda wysyłki {name} jest zablokowana dla bieżącego koszyka.",
     "shipping-method-changed": "Metoda wysyłki {oldShippingMethodName} nie jest dostępna dla bieżącego koszyka, metoda wysyłki została zmieniona na {newShippingMethodName}.",
     "payment-method-blocked": "Metoda płatności {name} jest zablokowana dla bieżącego koszyka.",

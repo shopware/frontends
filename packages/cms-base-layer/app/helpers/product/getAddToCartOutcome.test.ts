@@ -39,6 +39,14 @@ describe("getAddToCartOutcome", () => {
     ).toBe("notAdded");
   });
 
+  it("rejects a bundle whose items are short of stock", () => {
+    const insufficientStock = cartError("bundle-insufficient-stock", "-bundle");
+
+    expect(
+      getAddToCartOutcome("bundle", cartWith("item"), [insufficientStock]),
+    ).toEqual({ status: "rejected", errors: [insufficientStock] });
+  });
+
   it("does not take the notice of another bundle as success", () => {
     expect(
       getAddToCartOutcome("other", cartWith("item"), [bundleAdded]).status,
