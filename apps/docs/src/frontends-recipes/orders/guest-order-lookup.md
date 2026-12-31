@@ -371,9 +371,9 @@ Once `order` is set, hand `order.id` to a component built on `useOrderDetails` t
 
 The deep link code is a per-order secret, not a session. On its own it identifies the order to the Store API but does not authorise reading it, which is why the credentials are required.
 
-`login: true` changes that. The Store API answers with an `sw-context-token` response header, and the API client adopts it: `createAPIClient` compares the header against its current default and replaces it when they differ, then fires the `onContextChanged` hook. From that point the visitor has a guest session and ordinary order requests work.
+`login: true` changes that. The Store API answers with an `sw-context-token` response header, and the API client adopts it and fires the `onContextChanged` hook. From that point the visitor has a guest session and ordinary order requests work.
 
-There is one exception to that adoption. A response marked `Cache-Control: public` is ignored for token updates, because a shared cache or CDN can replay a stale guest token and silently replace the caller's session. That guard is why a token never appears from a cached read. It does not affect the guest login, which is a `POST` carrying credentials and is not served from a shared cache.
+The client does not take the token from every response. For example, a cached response can carry a token from another session. The rules are in [Backend HTTP cache and reverse proxy](../../best-practices/caching.html#backend-http-cache-and-reverse-proxy). They do not affect the guest login.
 
 ## Edge Cases
 
@@ -383,7 +383,7 @@ There is one exception to that adoption. A response marked `Cache-Control: publi
 - `zipcode` is the postal code of the order's **billing** address. A customer who reads it off a delivery label may enter the wrong one.
 - A customer who is already logged in reaches the same route with a session, and the lookup resolves on the first request. The form never renders for them, because no `CHECKOUT__GUEST_NOT_AUTHENTICATED` arrives.
 - The email and postal code are order data, not account credentials. Do not store them, and do not offer to remember them.
-- Any response that carries a different `sw-context-token` replaces the client's session, so a successful guest login swaps whatever session the tab had. Treat the guest lookup as a route that can change the current visitor, not as a read-only page.
+- A successful guest login brings a new `sw-context-token`, so it swaps whatever session the tab had. Treat the guest lookup as a route that can change the current visitor, not as a read-only page.
 - The credentials survive only as long as the resulting session. A reload without them starts the two-request dance again.
 
 ## Common Mistakes

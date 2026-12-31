@@ -102,6 +102,76 @@ describe("useCart", () => {
     expect(vm.totalPrice).toBe(16.11);
   });
 
+  it.each([
+    { sent: ["read", "read"], answered: [1, 0], shown: 1 },
+    { sent: ["read", "write"], answered: [1, 0], shown: 1 },
+    { sent: ["read", "read"], answered: [0, 1], shown: 1 },
+    { sent: ["write", "read"], answered: [1, 0], shown: 0 },
+  ])(
+    "shows cart $shown when $sent are answered in the order $answered",
+    async ({ sent, answered, shown }) => {
+      const answers = sent.map(() =>
+        Promise.withResolvers<{ data: { token: string } }>(),
+      );
+      for (const { promise } of answers) {
+        injections.apiClient.invoke.mockReturnValueOnce(promise);
+      }
+
+      const calls = sent.map((kind) =>
+        kind === "read" ? vm.refreshCart() : vm.addProduct({ id: "product" }),
+      );
+      for (const index of answered) {
+        answers[index]?.resolve({ data: { token: `cart-${index}` } });
+        await calls[index];
+      }
+
+      expect(vm.cart?.token).toBe(`cart-${shown}`);
+    },
+  );
+
+  it.each(["read", "write"])(
+    "keeps the new cart when a %s from before a logout answers late",
+    async (kind) => {
+      const session = injections.apiClient.defaultHeaders as Record<
+        string,
+        string
+      >;
+      const late = Promise.withResolvers<{ data: { token: string } }>();
+      injections.apiClient.invoke.mockReturnValueOnce(late.promise);
+      session["sw-context-token"] = "customer";
+      const call =
+        kind === "read" ? vm.refreshCart() : vm.addProduct({ id: "product" });
+
+      session["sw-context-token"] = "guest";
+      injections.apiClient.invoke.mockResolvedValueOnce({
+        data: { token: "guest" },
+      });
+      await vm.refreshCart();
+      late.resolve({ data: { token: "customer" } });
+
+      expect((await call).token).toBe("guest");
+      expect(vm.cart?.token).toBe("guest");
+      delete session["sw-context-token"];
+    },
+  );
+
+  it("keeps a given cart when an older read answers late", async () => {
+    const oldRead = Promise.withResolvers<{ data: { token: string } }>();
+    injections.apiClient.invoke.mockReturnValueOnce(oldRead.promise);
+
+    const read = vm.refreshCart();
+    await vm.refreshCart({ token: "given-cart" } as Schemas["Cart"]);
+    oldRead.resolve({ data: { token: "old-cart" } });
+    await read;
+    expect(vm.cart?.token).toBe("given-cart");
+
+    injections.apiClient.invoke.mockResolvedValueOnce({
+      data: { token: "new-cart" },
+    });
+    await vm.refreshCart();
+    expect(vm.cart?.token).toBe("new-cart");
+  });
+
   it("add set of products", async () => {
     await vm.addProducts(itemsMock.items);
     expect(injections.apiClient.invoke).toHaveBeenCalledWith(

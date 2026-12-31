@@ -55,6 +55,7 @@ export type UseCartReturn = {
   /**
    * Refreshes the cart object and related data
    * If @param newCart is provided, it will be used as a new cart object
+   * A read that started earlier and answers later does not replace the new cart
    */
   refreshCart(newCart?: Schemas["Cart"]): Promise<Schemas["Cart"]>;
   /**
@@ -112,18 +113,41 @@ export function useCartFunction(): UseCartReturn {
     "swCartErrors",
   );
 
+  let lastSent = 0;
+  let lastStored = 0;
+
+  async function storeCart(
+    request: Promise<{ data: Schemas["Cart"] }>,
+    { isRead = false } = {},
+  ): Promise<Schemas["Cart"]> {
+    const sent = ++lastSent;
+    const { data } = await request;
+    const sessionToken = apiClient.defaultHeaders["sw-context-token"];
+    // An answer from before a login or logout, or an older read.
+    if (
+      (sessionToken && data.token && data.token !== sessionToken) ||
+      (isRead && sent < lastStored)
+    ) {
+      return _storeCart.value;
+    }
+    lastStored = Math.max(lastStored, sent);
+    _storeCart.value = data;
+    setCartErrors(data);
+    return data;
+  }
+
   async function refreshCart(
     newCart?: Schemas["Cart"],
   ): Promise<Schemas["Cart"]> {
     if (newCart) {
+      lastStored = ++lastSent;
       _storeCart.value = newCart;
       return newCart;
     }
 
-    const { data } = await apiClient.invoke("readCart get /checkout/cart");
-    _storeCart.value = data;
-    setCartErrors(data);
-    return data;
+    return storeCart(apiClient.invoke("readCart get /checkout/cart"), {
+      isRead: true,
+    });
   }
 
   async function addProduct(params: {
@@ -148,50 +172,37 @@ export function useCartFunction(): UseCartReturn {
   async function addProducts(
     items: operations["addLineItem post /checkout/cart/line-item"]["body"]["items"],
   ): Promise<Schemas["Cart"]> {
-    const { data: addToCartResult } = await apiClient.invoke(
-      "addLineItem post /checkout/cart/line-item",
-      {
+    return storeCart(
+      apiClient.invoke("addLineItem post /checkout/cart/line-item", {
         body: {
           items,
         },
-      },
+      }),
     );
-    _storeCart.value = addToCartResult;
-    setCartErrors(addToCartResult);
-    return addToCartResult;
   }
 
   async function removeItem(lineItem: Schemas["LineItem"]) {
-    const { data } = await apiClient.invoke(
-      "removeLineItem post /checkout/cart/line-item/delete",
-      {
+    return storeCart(
+      apiClient.invoke("removeLineItem post /checkout/cart/line-item/delete", {
         body: { ids: [lineItem.id] },
-      },
+      }),
     );
-    _storeCart.value = data;
-    setCartErrors(data);
-    return data;
   }
 
   async function removeItemById(id: string) {
-    const { data } = await apiClient.invoke(
-      "removeLineItem post /checkout/cart/line-item/delete",
-      {
+    return storeCart(
+      apiClient.invoke("removeLineItem post /checkout/cart/line-item/delete", {
         body: { ids: [id] },
-      },
+      }),
     );
-    _storeCart.value = data;
-    setCartErrors(data);
-    return data;
   }
 
   async function changeProductQuantity(params: {
     id: string;
     quantity: number;
   }) {
-    const { data } = await apiClient.invoke(
-      "updateLineItem patch /checkout/cart/line-item",
-      {
+    return storeCart(
+      apiClient.invoke("updateLineItem patch /checkout/cart/line-item", {
         body: {
           items: [
             {
@@ -200,18 +211,13 @@ export function useCartFunction(): UseCartReturn {
             },
           ],
         },
-      },
+      }),
     );
-    _storeCart.value = data;
-    setCartErrors(data);
-
-    return data;
   }
 
   async function submitPromotionCode(promotionCode: string) {
-    const { data } = await apiClient.invoke(
-      "addLineItem post /checkout/cart/line-item",
-      {
+    return storeCart(
+      apiClient.invoke("addLineItem post /checkout/cart/line-item", {
         body: {
           items: [
             {
@@ -220,11 +226,8 @@ export function useCartFunction(): UseCartReturn {
             },
           ],
         },
-      },
+      }),
     );
-    _storeCart.value = data;
-    setCartErrors(data);
-    return data;
   }
 
   const appliedPromotionCodes = computed(() => {

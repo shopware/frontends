@@ -691,8 +691,8 @@ Next.js code: 16.4 differs from most training data (Cache Components,
 - A link can be confirmed only once, so `confirmOnce` shares one promise per
   hash across StrictMode and remounts and forgets only `failed`.
 - Registration: the island waits until the cart status is no longer
-  `"loading"`. A GET sent with the old token that answers after the confirm
-  echoes that token, the api-client re-adopts it and the customer is logged
-  out (the fix belongs in `@shopware/api-client`).
+  `"loading"`. A GET sent with the old token that answered after the confirm
+  used to log the customer out. The api-client now ignores such an answer.
+  Test the double opt-in flow before you remove the wait.
 - Never show the backend `detail` and never log the error object: the
   not-found codes carry the hash in `detail`.
