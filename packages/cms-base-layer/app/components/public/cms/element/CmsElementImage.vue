@@ -115,7 +115,7 @@ const SwMedia3D = computed(() => {
       controls
       :class="{
         'w-full h-full': true,
-        'absolute inset-0': ['cover', 'stretch'].includes(displayMode),
+        'absolute inset-0': displayMode === 'cover',
         'object-cover': displayMode === 'cover',
         'object-contain': displayMode !== 'cover',
       }"
@@ -134,9 +134,9 @@ const SwMedia3D = computed(() => {
       :width="imageSize"
       :class="{
         'w-full': !imageGallery,
-        'h-full': !imageGallery && ['cover', 'stretch'].includes(displayMode),
+        'h-full': !imageGallery && displayMode === 'cover',
         'w-4/5': imageGallery,
-        'absolute left-0 top-0': ['cover', 'stretch'].includes(displayMode),
+        'absolute left-0 top-0': displayMode === 'cover',
         'object-cover': displayMode === 'cover',
         'object-contain': imageGallery || displayMode !== 'cover',
       }"

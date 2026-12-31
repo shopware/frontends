@@ -17,6 +17,48 @@ describe("useCmsElementImage", () => {
 
         expect(containerStyle.value).toEqual({ minHeight: "100px" });
       });
+      it("should fall back to 340px for a cover image without minHeight", () => {
+        const { containerStyle } = useCmsElementImage({
+          config: {
+            displayMode: {
+              value: "cover",
+            },
+            minHeight: {
+              value: "",
+            },
+          },
+        } as CmsElementImage);
+
+        expect(containerStyle.value).toEqual({ minHeight: "340px" });
+      });
+      it("should keep the configured minHeight for a cover image", () => {
+        const { containerStyle } = useCmsElementImage({
+          config: {
+            displayMode: {
+              value: "cover",
+            },
+            minHeight: {
+              value: "500px",
+            },
+          },
+        } as CmsElementImage);
+
+        expect(containerStyle.value).toEqual({ minHeight: "500px" });
+      });
+      it("should not fall back for a standard image without minHeight", () => {
+        const { containerStyle } = useCmsElementImage({
+          config: {
+            displayMode: {
+              value: "standard",
+            },
+            minHeight: {
+              value: "",
+            },
+          },
+        } as CmsElementImage);
+
+        expect(containerStyle.value).toEqual({ minHeight: "" });
+      });
       it("should return anchorAttrs", () => {
         const { anchorAttrs } = useCmsElementImage({
           config: {
