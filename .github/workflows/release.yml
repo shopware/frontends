@@ -56,6 +56,15 @@ jobs:
         if: steps.pending.outputs.found == 'true'
         run: pnpm run build --filter='./packages/*'
 
+      # Without this a snapshot holds only packages with a pending changeset. The
+      # `canary` tag of the others stays on an old build, and a scaffolded
+      # template installs two copies of @shopware/api-client (#2987).
+      - name: Add every package to the snapshot
+        if: steps.pending.outputs.found == 'true'
+        run: |
+          packages=$(jq -r 'select(.private | not) | .name' packages/*/package.json | paste -sd, -)
+          pnpm changeset add --patch "$packages" -m "canary"
+
       - name: Generate shapshot
         if: steps.pending.outputs.found == 'true'
         run: |
@@ -64,9 +73,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.CHANGESETS_TOKEN }}
 
+      # A publish that fails halfway leaves the `canary` tags split, so try again.
+      # The wait is needed: npm lists a new version only after a scan of some
+      # minutes. Until then a retry fails on the packages that are already uploaded.
       - name: Publish canary packages
         if: steps.pending.outputs.found == 'true'
-        run: pnpm changeset publish --no-git-tag --tag canary
+        run: |
+          publish() { pnpm changeset publish --no-git-tag --tag canary; }
+          publish || { sleep 600; publish; }
 
   release:
     name: Create release PR or publish merged changesets
