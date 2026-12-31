@@ -149,31 +149,21 @@ Modify the Shopware API endpoint to match your local frontend URL.
 
 ## Broadcasting and BFCache Compatibility
 
-### Issue
+### Problem
 
-When Broadcasting is enabled, the BFCache (Back-Forward Cache) functionality is not operational. This incompatibility can lead to suboptimal performance and user experience when navigating back and forth between pages.
+Your shop uses [broadcasting](../guides/features/broadcasting.html). When a user goes back, the browser sometimes loads the page again instead of showing it at once.
 
-### Resolution (vue-demo template)
+### Why it happens
 
-To leverage the benefits of BFCache, we have decided to disable Broadcasting. By turning off Broadcasting, we ensure that the BFCache can function correctly, providing a smoother and faster navigation experience for users.
+The [BFCache](https://developer.mozilla.org/en-US/docs/Glossary/bfcache) (back/forward cache) keeps a page in memory when you leave it, so going back is instant. Chrome and Firefox remove a page from this cache when a message arrives on one of its broadcast channels. The message can come from another tab, or from the next page of the same tab.
 
-<!-- automd:file src="examples/docs-code-examples/src/generated/resources/troubleshooting/resolution-vue-demo-template.txt" code no-name -->
+### Solution
 
-```txt
-...
-runtimeConfig: {
-  broadcasting: true,
-},
-...
-```
+In most shops you can leave it as it is. The page loads again and shows the current cart.
 
-<!-- /automd -->
+If fast back navigation matters more to you than tabs in sync, remove the `useBroadcastChannelSync()` call from your `app.vue`.
 
-### Additional Information
-
-BFCache is a browser optimization that allows pages to be stored in memory, enabling instant loading when users navigate back or forward. While Broadcasting is useful for real-time updates, its current implementation conflicts with BFCache. Disabling Broadcasting allows us to prioritize the performance improvements offered by BFCache.
-
-For more details on BFCache, refer to the [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/Performance/Navigation_and_resource_timing#bfcache), [WHATWG](https://github.com/whatwg/html/issues/7253)
+For more details, see [web.dev](https://web.dev/articles/bfcache) and the [WHATWG discussion](https://github.com/whatwg/html/issues/7253).
 
 ## CORS (Cross-Origin Resource Sharing) Issues
 
