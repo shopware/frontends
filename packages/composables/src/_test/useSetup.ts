@@ -1,7 +1,9 @@
 import { shallowMount } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 import { defu } from "defu";
 import { vi } from "vitest";
 import { defineComponent, h } from "vue";
+import type { ComponentPublicInstance, ShallowUnwrapRef } from "vue";
 
 type Injections = {
   shopware: unknown;
@@ -12,7 +14,18 @@ type Injections = {
   swNotifications?: unknown;
 };
 
-export function useSetup<V>(setup: () => V, customMocks?: Partial<Injections>) {
+type SetupInstance<V> = ComponentPublicInstance & ShallowUnwrapRef<V>;
+
+// Vue 3.5.48 types a component instance through `IfAny` from `@vue/shared`, so
+// an inferred return type cannot be emitted as a declaration (TS2883).
+export function useSetup<V>(
+  setup: () => V,
+  customMocks?: Partial<Injections>,
+): {
+  injections: Injections;
+  wrapper: VueWrapper;
+  vm: SetupInstance<V>;
+} {
   const defaultInjections: Injections = {
     shopware: {},
     apiClient: {
@@ -42,6 +55,6 @@ export function useSetup<V>(setup: () => V, customMocks?: Partial<Injections>) {
   return {
     injections,
     wrapper,
-    vm: wrapper.vm,
+    vm: wrapper.vm as SetupInstance<V>,
   };
 }

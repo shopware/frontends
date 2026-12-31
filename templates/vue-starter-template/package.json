@@ -43,29 +43,29 @@
     "@shopware/helpers": "canary",
     "@shopware/nuxt-module": "canary",
     "@shopware/unocss-design-tokens-layer": "canary",
-    "@unocss/core": "66.14.0",
-    "@unocss/nuxt": "66.14.0",
+    "@unocss/core": "66.15.0",
+    "@unocss/nuxt": "66.15.0",
     "@vueuse/core": "15.1.0",
     "@vueuse/nuxt": "15.1.0",
     "defu": "6.1.7",
     "nuxt": "4.7.1",
     "scule": "1.3.0",
-    "unocss": "66.14.0",
-    "vue": "3.5.47"
+    "unocss": "66.15.0",
+    "vue": "3.5.48"
   },
   "devDependencies": {
-    "@nuxt/devtools": "4.3.0",
+    "@nuxt/devtools": "4.4.0",
     "@nuxt/kit": "4.7.1",
     "@shopware/api-gen": "canary",
-    "@vue/compiler-sfc": "3.5.47",
+    "@vue/compiler-sfc": "3.5.48",
     "@vue/content-mapper": "4.0.0-alpha.20",
     "h3": "1.15.11",
     "oxfmt": "0.78.0",
     "oxlint": "1.93.0",
     "typescript": "7.1.2",
-    "vite": "8.4.2",
+    "vite": "8.4.6",
     "vitest": "5.1.0",
-    "vue-router": "5.6.1"
+    "vue-router": "5.7.7"
   },
   "overrides": {
     "glob": "^13",
