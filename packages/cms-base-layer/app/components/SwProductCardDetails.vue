@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BoxLayout } from "@shopware/composables";
 import { useProductPrice } from "@shopware/composables";
+import { getTranslatedProperty } from "@shopware/helpers";
 import type { UrlRouteOutput } from "@shopware/helpers";
 import { computed, toRef } from "vue";
 
@@ -13,9 +14,6 @@ type Translations = {
     addToCart: string;
     details: string;
   };
-  errors: {
-    [key: string]: string;
-  };
 };
 
 const props = defineProps<{
@@ -25,14 +23,29 @@ const props = defineProps<{
   translations: Translations;
   fromPrice?: number;
   addToCartProxy: () => Promise<void>;
+  isAddingToCart?: boolean;
+  hideBuyButton?: boolean;
+  showVariantOptions?: boolean;
   productLink: UrlRouteOutput;
   layoutType?: BoxLayout;
 }>();
 
 const isMinimalLayout = computed(() => props.layoutType === "minimal");
 const { displayFrom } = useProductPrice(toRef(props, "product"));
-const showBuyButton = computed(() =>
-  shouldShowBuyButton(props.product, displayFrom.value),
+const showBuyButton = computed(
+  () =>
+    !props.hideBuyButton &&
+    shouldShowBuyButton(props.product, displayFrom.value),
+);
+const variantOptions = computed(() =>
+  props.showVariantOptions
+    ? (props.product.options ?? [])
+        .map(
+          (option) =>
+            `${getTranslatedProperty(option.group, "name")}: ${getTranslatedProperty(option, "name")}`,
+        )
+        .join(", ")
+    : "",
 );
 </script>
 <template>
@@ -56,6 +69,14 @@ const showBuyButton = computed(() =>
           >
             {{ productName }}
           </RouterLink>
+
+          <div
+            v-if="variantOptions"
+            class="self-stretch text-surface-on-surface-variant text-sm leading-tight"
+            data-testid="product-box-variant-options"
+          >
+            {{ variantOptions }}
+          </div>
         </div>
       </div>
 
@@ -82,6 +103,7 @@ const showBuyButton = computed(() =>
         v-if="showBuyButton"
         size="medium"
         :disabled="!product?.available"
+        :loading="isAddingToCart"
         block
         data-testid="add-to-cart-button"
         @click="addToCartProxy"

@@ -11,6 +11,7 @@ import { useCmsElementConfig } from "#imports";
 
 const props = defineProps<{
   content: CmsElementProductSlider;
+  showVariantOptions?: boolean;
 }>();
 const { getConfigValue } = useCmsElementConfig(props.content);
 
@@ -95,6 +96,8 @@ const hasVerticalAlignment = computed(
             :product="product"
             :layout-type="getConfigValue('boxLayout')"
             :display-mode="getConfigValue('displayMode')"
+            :hide-buy-button="getConfigValue('cta') === false"
+            :show-variant-options="showVariantOptions"
           />
         </SwSlider>
       </div>

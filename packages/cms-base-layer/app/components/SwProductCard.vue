@@ -9,14 +9,12 @@ import {
   getProductName,
   getProductRoute,
 } from "@shopware/helpers";
-import { getCmsTranslate } from "@shopware/helpers";
 import { defu } from "defu";
 import { computed, ref, toRef } from "vue";
 
 import {
   useAddToCart,
-  useCartErrorParamsResolver,
-  useCartNotification,
+  useAddToCartNotification,
   useNavigationContext,
   useNotifications,
   useProductWishlist,
@@ -25,18 +23,20 @@ import {
 import type { Schemas } from "#shopware";
 
 const { pushSuccess, pushError } = useNotifications();
-const { getErrorsCodes } = useCartNotification();
-const { resolveCartError } = useCartErrorParamsResolver();
 
 const {
   product: productProp,
   layoutType = "standard",
   isProductListing = false,
+  hideBuyButton = false,
+  showVariantOptions = false,
 } = defineProps<{
   product: Schemas["Product"];
   layoutType?: BoxLayout;
   displayMode?: DisplayMode;
   isProductListing?: boolean;
+  hideBuyButton?: boolean;
+  showVariantOptions?: boolean;
 }>();
 
 type Translations = {
@@ -45,9 +45,6 @@ type Translations = {
     removedFromTheWishlist: string;
     reason: string;
     cannotAddToWishlist: string;
-    addedToCart: string;
-    notAddedToCart: string;
-    viewCart: string;
     addToCart: string;
     details: string;
     badges: {
@@ -55,9 +52,6 @@ type Translations = {
     };
     addToWishlist: string;
     removeFromWishlist: string;
-  };
-  errors: {
-    [key: string]: string;
   };
 };
 
@@ -67,9 +61,6 @@ let translations: Translations = {
     removedFromTheWishlist: "has been removed from wishlist.",
     reason: "Reason",
     cannotAddToWishlist: "cannot be added to wishlist.",
-    addedToCart: "has been added to cart.",
-    notAddedToCart: "could not be added to cart.",
-    viewCart: "View cart",
     addToCart: "Add to cart",
     details: "Details",
     badges: {
@@ -77,10 +68,6 @@ let translations: Translations = {
     },
     addToWishlist: "Add to wishlist",
     removeFromWishlist: "Remove from wishlist",
-  },
-  errors: {
-    "product-stock-reached":
-      "The product {name} is only available {quantity} times",
   },
 };
 
@@ -127,38 +114,8 @@ const toggleWishlistProduct = async () => {
   }
 };
 
-const addToCartProxy = async () => {
-  const cart = await addToCart();
-  const errors = getErrorsCodes();
-  for (const element of errors) {
-    const { messageKey, params } = resolveCartError(element);
-    if (translations.errors[messageKey])
-      pushError(getCmsTranslate(translations.errors[messageKey], params));
-  }
-
-  if (errors.length) return;
-
-  // Shopware drops some items without a cart error, e.g. a variant parent.
-  const added =
-    cart?.lineItems?.some((item) => item.referencedId === product.value.id) ??
-    true;
-  if (!added) {
-    pushError(
-      `${product?.value.translated.name} ${translations.product.notAddedToCart}`,
-    );
-    return;
-  }
-
-  pushSuccess(
-    `${product?.value.translated.name} ${translations.product.addedToCart}`,
-    {
-      action: {
-        label: translations.product.viewCart,
-        to: "/checkout/cart",
-      },
-    },
-  );
-};
+const { addWithNotification, pendingProductId } = useAddToCartNotification();
+const addToCartProxy = () => addWithNotification(product.value, addToCart);
 
 const fromPrice = getProductFromPrice(product.value);
 const productName = computed(() => getProductName({ product: product.value }));
@@ -204,6 +161,9 @@ const productLink = computed(() => {
       :translations="translations"
       :fromPrice="fromPrice"
       :addToCartProxy="addToCartProxy"
+      :isAddingToCart="!!pendingProductId"
+      :hideBuyButton="hideBuyButton"
+      :showVariantOptions="showVariantOptions"
       :productLink="productLink"
       :layoutType="layoutType"
     />

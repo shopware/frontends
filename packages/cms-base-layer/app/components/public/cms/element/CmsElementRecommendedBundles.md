@@ -1,0 +1,1 @@
+Render the product bundles that contain the current product, each with a slider of its products and a button that adds the whole bundle to the cart. Requires the Product Bundles feature of Shopware Commercial
