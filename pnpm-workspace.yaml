@@ -48,7 +48,7 @@ overrides:
   "@vue/server-renderer": 3.5.48
   "@vue/shared": 3.5.48
   "@tiptap/core": 3.30.5
-  "js-yaml@>=4.0.0 <4.3.2": 4.3.2
+  "js-yaml@>=4.0.0 <4.3.3": 4.3.3
   "sharp@<0.35.5": 0.35.5
   "astro@<7.4.7": 7.4.7
   "tinypool@<2.1.2": 2.1.2
@@ -70,10 +70,10 @@ overrides:
   "node-forge": 1.5.0
   "follow-redirects": 1.16.2
   "minimatch": 11.0.28
-  "glob": 14.0.6
+  "glob": 15.0.17
   "cross-spawn@>=7.0.0 <7.1.1": 7.1.1
   "tar@<8.2.1": 8.2.2
-  "ws@>=8.0.0 <8.23.0": 8.23.1
+  "ws@>=8.0.0 <8.23.4": 8.23.4
   "terser@>=5.0.0 <5.51.3": 5.51.4
   "css-what@<8.1.0": 8.1.0
   "css-select@<7.0.0": 7.0.0
