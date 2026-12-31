@@ -38,4 +38,21 @@ describe("truncate", () => {
     expect(truncate("abc de", 5)).toBe("abc…");
     expect(truncate("short", 5)).toBe("short");
   });
+
+  it("keeps surrogate pairs whole at the cutoff", () => {
+    expect(truncate("ab😀😀😀cd😀😀ef", 4)).toBe("ab…");
+    expect(truncate("ab😀cd", 5)).toBe("ab😀…");
+    expect(truncate("😀", 1)).toBe("…");
+    expect(truncate("a😀", 3)).toBe("a😀");
+    expect(truncate("a".repeat(253) + "😀more", 255)).toBe(
+      "a".repeat(253) + "…",
+    );
+    expect(truncate("a".repeat(4998) + "😀more", 5000)).toBe(
+      "a".repeat(4998) + "…",
+    );
+  });
+
+  it("keeps existing results for ordinary text and numeric limits", () => {
+    expect(truncate("abcdef", 1_000_000)).toBe("abcdef");
+  });
 });

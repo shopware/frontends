@@ -53,5 +53,12 @@ export function stripTags(html: string): string {
 
 export function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
-  return `${text.slice(0, max - 1).trimEnd()}…`;
+  let prefix = text.slice(0, max - 1);
+  if (
+    /[\uD800-\uDBFF]$/.test(prefix) &&
+    /[\uDC00-\uDFFF]/.test(text.charAt(prefix.length))
+  ) {
+    prefix = prefix.slice(0, -1);
+  }
+  return `${prefix.trimEnd()}…`;
 }
