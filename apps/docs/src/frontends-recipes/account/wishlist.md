@@ -116,7 +116,7 @@ You do not call `useSyncWishlist` directly. `useWishlist` drives the wishlist pa
 | Remove a product                  | `removeFromWishlist()`          | `DELETE /customer/wishlist/delete/{productId}` | <SchemaTypeTooltip type-key='operations["deleteProductOnWishlist delete /customer/wishlist/delete/{productId}"]["response"]' /> |
 | Load a wishlist page              | `getWishlistProducts(criteria)` | `POST /customer/wishlist`                      | <SchemaTypeTooltip type-key='operations["readCustomerWishlist post /customer/wishlist"]["body"]' />                             |
 | Read the loaded page              | `products`, `count`, `limit`    | `POST /customer/wishlist`                      | <SchemaTypeTooltip type-key='operations["readCustomerWishlist post /customer/wishlist"]["response"]' />                         |
-| Empty the loaded page             | `clearWishlist()`               | `DELETE /customer/wishlist/delete/{productId}` | <SchemaTypeTooltip type-key='operations["deleteProductOnWishlist delete /customer/wishlist/delete/{productId}"]["response"]' /> |
+| Empty the whole wishlist          | `clearWishlist()`               | `DELETE /customer/wishlist/delete/{productId}` | <SchemaTypeTooltip type-key='operations["deleteProductOnWishlist delete /customer/wishlist/delete/{productId}"]["response"]' /> |
 | Merge the guest wishlist at login | `mergeWishlistProducts()`       | `POST /customer/wishlist/merge`                | <SchemaTypeTooltip type-key='operations["mergeProductOnWishlist post /customer/wishlist/merge"]["response"]' />                 |
 
 ## Composables
@@ -253,7 +253,7 @@ watch(
           Next page
         </button>
 
-        <button type="button" @click="clear()">Clear this page</button>
+        <button type="button" @click="clear()">Clear wishlist</button>
       </template>
     </template>
   </section>
@@ -275,7 +275,7 @@ That shared state holds exactly one page. `items` contains the ids of the produc
 - `useSyncWishlist().getWishlistProducts()` catches its own errors, logs them, and resets `items`, `products`, and `count` to empty. A failed load is indistinguishable from an empty wishlist, and a `try/catch` around the call never fires.
 - `useProductWishlist().isInWishlist` checks `items`, which holds only the loaded page. On a product listing, a saved product that is not in that page reads as not saved until you load a page large enough to contain it.
 - `useProductWishlist` reloads with no criteria after every add and remove, which resets the wishlist to page 1 with the Store API's default limit, since no `limit` is sent. Toggling a product while the customer is on page 3 of the wishlist moves them back to the first page.
-- `clearWishlist()` sends one `deleteProductOnWishlist delete /customer/wishlist/delete/{productId}` request per id in `items`, so it empties the loaded page and not the whole wishlist.
+- `clearWishlist()` sends one `deleteProductOnWishlist delete /customer/wishlist/delete/{productId}` request per product and reloads the wishlist after each page, until no product is left. A wishlist with several pages therefore takes several rounds of requests, and if a delete request fails, the call rejects and the products removed so far stay removed.
 - `useWishlist().canSyncWishlist` checks `isLoggedIn && !isGuestSession`, while `useProductWishlist` branches on `isLoggedIn` alone. The two checks are equivalent, because `isLoggedIn` is already false for guest sessions, so both the toggle and the wishlist page use the localStorage wishlist for a guest.
 - `useSyncWishlist` returns an `isLoading` ref that the composable never updates. Track loading state in your component.
 - In a guest session `getWishlistProducts()` only reads the ids from localStorage. `items` and `count` describe the guest wishlist, but `products` is filled by the customer wishlist response alone, so a guest wishlist page has to load the products for `items` itself.
@@ -288,7 +288,7 @@ That shared state holds exactly one page. `items` contains the ids of the produc
 - Do not rely on a `try/catch` around `getWishlistProducts` to detect a failed load. The composable swallows the error and empties the state.
 - Do not keep a local `isInWishlist` flag next to `useProductWishlist().isInWishlist`.
 - Do not call `useSyncWishlist` directly from a component. Use `useWishlist` or `useProductWishlist` so the session is taken into account.
-- Do not present `clearWishlist()` as "delete everything" when the wishlist spans more than one page.
+- Do not present `clearWishlist()` as "clear this page". It removes every product on the wishlist, also those on pages the customer has not opened.
 - Do not expose raw API error details from the wishlist routes in the UI.
 
 ## Testing Checklist
@@ -297,7 +297,7 @@ That shared state holds exactly one page. `items` contains the ids of the produc
 - Removing a product calls `deleteProductOnWishlist delete /customer/wishlist/delete/{productId}` and flips `isInWishlist` to false.
 - Loading the wishlist posts a criteria with `total-count-mode` set to `exact` and fills `products`, `count`, `currentPage`, and `limit`.
 - Paging forward and back requests the matching `page` and keeps `count` stable.
-- `clearWishlist()` sends one delete request per id in the loaded page and reloads the wishlist.
+- `clearWishlist()` sends one delete request per product on every page and leaves the wishlist empty.
 - A failing load renders the empty state rather than a broken list.
 - `canSyncWishlist` is false in a guest session, and the wishlist page renders the signed-out state.
 

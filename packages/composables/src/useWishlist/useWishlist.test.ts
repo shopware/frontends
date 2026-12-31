@@ -321,4 +321,59 @@ describe("useWishlist - logged in user", () => {
       getWishlistProductsSyncSpy.mock.invocationCallOrder[0] ?? 0,
     );
   });
+
+  it("clearWishlist removes the products of all pages", async () => {
+    const pageSize = 15;
+    let serverItems = Array.from({ length: 40 }, (_, i) => `api-test-${i}`);
+    const loadedItems = ref<string[]>([]);
+    const getWishlistProductsSyncSpy = vi.fn(async () => {
+      loadedItems.value = serverItems.slice(0, pageSize);
+    });
+    const removeFromWishlistSyncSpy = vi.fn(async (id: string) => {
+      serverItems = serverItems.filter((item) => item !== id);
+    });
+    vi.mocked(useUser).mockReturnValue(getMockedUser(true, false));
+    vi.mocked(useSyncWishlist).mockReturnValue({
+      getWishlistProducts: getWishlistProductsSyncSpy,
+      items: computed(() => loadedItems.value),
+      addToWishlistSync: () => undefined,
+      mergeWishlistProducts: () => undefined,
+      removeFromWishlistSync: removeFromWishlistSyncSpy,
+      count: computed(() => serverItems.length),
+      currentPage: computed(() => 1),
+      limit: computed(() => pageSize),
+      products: computed((): Schemas["Product"][] => []),
+      isLoading: computed(() => false),
+    });
+    const { vm } = useSetup(() => useWishlist());
+    await vm.getWishlistProducts();
+
+    await vm.clearWishlist();
+
+    expect(serverItems).toEqual([]);
+    expect(vm.items).toEqual([]);
+    expect(removeFromWishlistSyncSpy).toHaveBeenCalledTimes(40);
+  });
+
+  it("clearWishlist stops when a removed product is still returned", async () => {
+    const removeFromWishlistSyncSpy = vi.fn().mockResolvedValue(undefined);
+    vi.mocked(useUser).mockReturnValue(getMockedUser(true, false));
+    vi.mocked(useSyncWishlist).mockReturnValue({
+      getWishlistProducts: vi.fn().mockResolvedValue(undefined),
+      items: computed((): string[] => ["api-test-1", "api-test-2"]),
+      addToWishlistSync: () => undefined,
+      mergeWishlistProducts: () => undefined,
+      removeFromWishlistSync: removeFromWishlistSyncSpy,
+      count: computed(() => 2),
+      currentPage: computed(() => 1),
+      limit: computed(() => 15),
+      products: computed((): Schemas["Product"][] => []),
+      isLoading: computed(() => false),
+    });
+    const { vm } = useSetup(() => useWishlist());
+
+    await vm.clearWishlist();
+
+    expect(removeFromWishlistSyncSpy).toHaveBeenCalledTimes(2);
+  });
 });
