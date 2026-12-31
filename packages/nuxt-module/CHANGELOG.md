@@ -1,5 +1,19 @@
 # @shopware/nuxt-module
 
+## 1.7.1
+
+### Patch Changes
+
+- [#2983](https://github.com/shopware/frontends/pull/2983) [`d026e9c`](https://github.com/shopware/frontends/commit/d026e9c8aba54db31633c36f9f132ce6a3e1a22e) Thanks [@mkucmus](https://github.com/mkucmus)! - Fix an HTTP 500 on server-rendered pages when the request has an invalid or wildcard `Accept-Language` header, such as `*`. `browserLocale` now falls back to `en-US`.
+
+- [#2995](https://github.com/shopware/frontends/pull/2995) [`ed7132c`](https://github.com/shopware/frontends/commit/ed7132cb53adf6f8b99e4c85731057e78d1f352f) Thanks [@mkucmus](https://github.com/mkucmus)! - Fix `#shopware` types in projects that do not list `@shopware/api-client` themselves. `Schemas` and `operations` were `any` there, so type errors stayed hidden. The module now references its own `shopware.d.ts` in place instead of copying it into `.nuxt`.
+
+  If your project lists another version of `@shopware/api-client` and has no `shopware.d.ts` of its own, `#shopware` now has the types of the version the module uses.
+
+- Updated dependencies [[`16066dd`](https://github.com/shopware/frontends/commit/16066ddece208d25b6b3b6b2c1687c0e7fbd61f1), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`d97bf4c`](https://github.com/shopware/frontends/commit/d97bf4cc6fd6ba2a0d91e5d034472a916cb7a893), [`b66c79a`](https://github.com/shopware/frontends/commit/b66c79a25275287b0cdec65fb1be30c108844672), [`0727fe2`](https://github.com/shopware/frontends/commit/0727fe2fbb7d611530bee05e13050551a8c462de)]:
+  - @shopware/helpers@1.11.0
+  - @shopware/composables@1.15.2
+
 ## 1.7.0
 
 ### Minor Changes

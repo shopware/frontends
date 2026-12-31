@@ -1,5 +1,11 @@
 # @shopware/unocss-design-tokens-layer
 
+## 1.0.4
+
+### Patch Changes
+
+- [#2986](https://github.com/shopware/frontends/pull/2986) [`0ccc9a3`](https://github.com/shopware/frontends/commit/0ccc9a3835c891e4f89efefc51f175b7fcbf6589) Thanks [@dependabot](https://github.com/apps/dependabot)! - Update the UnoCSS dependencies (`unocss`, `@unocss/core`, `@unocss/nuxt`, `@unocss/preset-wind3`, `@unocss/runtime`) from 66.14.0 to 66.15.0.
+
 ## 1.0.3
 
 ### Patch Changes
