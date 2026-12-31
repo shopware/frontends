@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { BoxLayout } from "@shopware/composables";
 import { useProductPrice } from "@shopware/composables";
+import { getTranslatedProperty } from "@shopware/helpers";
 import type { UrlRouteOutput } from "@shopware/helpers";
 import { computed, toRef } from "vue";
 
@@ -24,6 +25,7 @@ const props = defineProps<{
   addToCartProxy: () => Promise<void>;
   isAddingToCart?: boolean;
   hideBuyButton?: boolean;
+  showVariantOptions?: boolean;
   productLink: UrlRouteOutput;
   layoutType?: BoxLayout;
 }>();
@@ -34,6 +36,16 @@ const showBuyButton = computed(
   () =>
     !props.hideBuyButton &&
     shouldShowBuyButton(props.product, displayFrom.value),
+);
+const variantOptions = computed(() =>
+  props.showVariantOptions
+    ? (props.product.options ?? [])
+        .map(
+          (option) =>
+            `${getTranslatedProperty(option.group, "name")}: ${getTranslatedProperty(option, "name")}`,
+        )
+        .join(", ")
+    : "",
 );
 </script>
 <template>
@@ -57,6 +69,14 @@ const showBuyButton = computed(
           >
             {{ productName }}
           </RouterLink>
+
+          <div
+            v-if="variantOptions"
+            class="self-stretch text-surface-on-surface-variant text-sm leading-tight"
+            data-testid="product-box-variant-options"
+          >
+            {{ variantOptions }}
+          </div>
         </div>
       </div>
 

@@ -146,6 +146,7 @@ const addBundleToCart = (bundle: Schemas["Product"]) =>
             v-if="slider"
             class="min-w-0 lg:col-span-3"
             :content="slider"
+            show-variant-options
           />
           <div class="flex flex-col gap-4">
             <SwListingProductPrice :product="bundle" />

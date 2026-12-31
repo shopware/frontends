@@ -29,12 +29,14 @@ const {
   layoutType = "standard",
   isProductListing = false,
   hideBuyButton = false,
+  showVariantOptions = false,
 } = defineProps<{
   product: Schemas["Product"];
   layoutType?: BoxLayout;
   displayMode?: DisplayMode;
   isProductListing?: boolean;
   hideBuyButton?: boolean;
+  showVariantOptions?: boolean;
 }>();
 
 type Translations = {
@@ -161,6 +163,7 @@ const productLink = computed(() => {
       :addToCartProxy="addToCartProxy"
       :isAddingToCart="!!pendingProductId"
       :hideBuyButton="hideBuyButton"
+      :showVariantOptions="showVariantOptions"
       :productLink="productLink"
       :layoutType="layoutType"
     />
